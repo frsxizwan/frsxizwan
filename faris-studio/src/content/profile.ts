@@ -16,7 +16,7 @@ export const about = {
   principles: [
     {
       title: "Evidence over adjectives",
-      body: "Every project links to its source. If a claim cannot be checked against the repository, it does not appear on this site.",
+      body: "Every project links to its source, or says plainly when the source is private. If a claim cannot be checked against the code, it does not appear on this site.",
     },
     {
       title: "Small, legible systems",
@@ -62,8 +62,8 @@ export const skillGroups: SkillGroup[] = [
     title: "Software",
     skills: [
       { name: "Python", level: "demonstrated", evidence: "SOC Sentinel" },
-      { name: "TypeScript · React", level: "demonstrated", evidence: "All three case studies" },
-      { name: "Tailwind CSS · Vite", level: "demonstrated", evidence: "All three case studies" },
+      { name: "TypeScript · React", level: "demonstrated", evidence: "SOC Sentinel, Villainous Agenda, Shadow Zero" },
+      { name: "Tailwind CSS · Vite", level: "demonstrated", evidence: "SOC Sentinel, Villainous Agenda, Shadow Zero" },
       { name: "Node.js · Express", level: "demonstrated", evidence: "Villainous Agenda" },
       { name: "SQL · Java · C++ · PHP", level: "practiced" },
     ],

@@ -89,6 +89,10 @@ export default async function ProjectPage({ params }: Params) {
               View source <span className="sr-only">(opens in a new tab)</span>
               <ArrowUpRight />
             </a>
+          ) : project.privateSource ? (
+            <p data-testid="private-source" className="self-center text-[15px] text-faint">
+              Source is in a private repository.
+            </p>
           ) : null}
           {project.demo ? (
             <a

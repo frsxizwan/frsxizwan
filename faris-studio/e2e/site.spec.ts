@@ -124,7 +124,12 @@ test.describe("projects", () => {
       await expect(page.getByTestId("screenshot")).toHaveCount(project.caseStudy!.screenshots.length);
       await expect(page.getByTestId("storyboard").locator("> li")).toHaveCount(project.caseStudy!.storyboard.length);
       await expect(page.getByTestId("limitations").locator("> li")).toHaveCount(project.caseStudy!.limitations.length);
-      await expect(page.getByTestId("repo-link")).toHaveAttribute("href", project.repo!);
+      if (project.privateSource) {
+        await expect(page.getByTestId("repo-link")).toHaveCount(0);
+        await expect(page.getByTestId("private-source")).toBeVisible();
+      } else {
+        await expect(page.getByTestId("repo-link")).toHaveAttribute("href", project.repo!);
+      }
 
       // Every screenshot actually loads.
       for (const img of await page.getByTestId("screenshot").locator("img").all()) {

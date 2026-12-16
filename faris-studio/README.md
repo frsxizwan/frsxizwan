@@ -53,7 +53,7 @@ Nothing on the site was invented. Sources:
 
 - **Identity, roles, tagline** — supplied in the project brief.
 - **Experience, education, certifications, recognition, location, contact links** — the public GitHub profile README (`github.com/frsxizwan`).
-- **Projects** — the three public repositories, read at source level. Descriptions state what the code does, and each case study lists its limitations. Where a repository README claimed more than the code contains, the site follows the code.
+- **Projects** — the three public repositories and the private Nexus Body Chronicles repository, read at source level. Descriptions state what the code does, and each case study lists its limitations. Where a repository README claimed more than the code contains, the site follows the code.
 
 ## Editing content
 
