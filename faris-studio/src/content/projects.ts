@@ -90,7 +90,7 @@ export const projects: Project[] = [
       screenshots: [
         {
           src: "/projects/nexus-versus.webp",
-          alt: "Versus fight: Beat Blake and Dexter Defence trading blows in a painted heart-palace arena, with health bars and a round timer",
+          alt: "Versus fight: Beat Blake lands a high kick on Dexter Defence in a painted heart-palace arena, with health bars, a round timer and a 2-hit combo counter",
           caption: "Versus, Beat Blake against Dexter Defence in the heart arena. Captured from the current build at 873 × 393, December 2026.",
           width: 1600,
           height: 720,
