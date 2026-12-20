@@ -111,16 +111,16 @@ export const resume = {
   experience: [
     {
       title: "Business Solution and Operations Executive",
-      organisation: "COEXRT-AI, a Spark Capital Development Berhad group entity",
+      organisation: "COEXRT.AI, Malaysia's Centre of Excellence for Extended Reality and AI",
       period: "Sep 2026 – Present" as string | null,
       points: [
-        "Bridge business strategy and technical execution for the Sihat Ai health-tech product, keeping product work aligned with the parent company's direction",
+        "For Sihat AI, the company's AI health kiosk for preventive screening, live consultation and VR mental wellness, bridge business strategy and technical execution so product work stays aligned with company goals",
         "Turn AI evaluation outcomes and content-operations data into leadership-ready recommendations, giving management a clear basis for product decisions",
       ],
     },
     {
       title: "Information Technology Associate",
-      organisation: "Spark Capital Development Berhad (contract, concurrent role)",
+      organisation: "Spark Capital Development Berhad (contract, concurrent with COEXRT.AI)",
       period: "Sep 2026 – Present" as string | null,
       points: ["Provide on-site computer assistance and IT infrastructure support for staff, resolving issues so daily operations keep running"],
     },
