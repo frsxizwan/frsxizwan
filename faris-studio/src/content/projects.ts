@@ -41,7 +41,7 @@ export const projects: Project[] = [
     slug: "nexus-body-chronicles",
     title: "Nexus Body Chronicles",
     summary:
-      "A mobile-first anime fighting and adventure game for ages 9–14, in which Guardians of the human body fight germs and players pick up everyday health habits.",
+      "An independent game I design, code and ship alone: a mobile-first anime fighting and adventure game for ages 9–14, in which Guardians of the human body fight germs and players pick up everyday health habits.",
     category: "creative",
     status: "in-progress",
     year: "2026",
