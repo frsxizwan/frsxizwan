@@ -38,6 +38,93 @@ const gh = "https://github.com/frsxizwan";
 
 export const projects: Project[] = [
   {
+    slug: "nexus-body-chronicles",
+    title: "Nexus Body Chronicles",
+    summary:
+      "A mobile-first anime fighting and adventure game for ages 9–14, in which Guardians of the human body fight germs and players pick up everyday health habits.",
+    category: "creative",
+    status: "in-progress",
+    year: "2026",
+    stack: ["TypeScript", "React", "Three.js", "Canvas 2D", "Vite", "Python (art pipeline)", "Vitest", "Playwright"],
+    privateSource: true,
+    featured: true,
+    cover: {
+      src: "/projects/nexus-title.webp",
+      alt: "Title illustration: the Guardians riding a winged craft over a fantasy landscape of the human body",
+      caption: "Title cover.",
+      width: 1493,
+      height: 640,
+    },
+    caseStudy: {
+      problem:
+        "Health lessons for 9 to 14 year olds rarely compete with the games they already play. Here the lesson sits inside a real fighting system and a daily routine, rather than in a quiz beside them.",
+      approach: [
+        "Run combat on a deterministic, fixed-step 60 Hz engine kept separate from rendering, with no unseeded randomness: hit-stop, juggles, armour, parries and counters.",
+        "Give each Guardian a body system (Heart, Immune, Lungs, Cells) and keep frame data, move lists and stats as data rather than code.",
+        "Build a Kuala Lumpur flat and street in Three.js where everyday choices happen (water, dinner, sleep), and keep villains to a separate Inner Body World.",
+        "Cut owner reference sheets into frames and pack sprite sheets with a Python pipeline.",
+        "Support touch, keyboard and gamepad, English and Bahasa Melayu, and install as an offline-capable web app. CI runs lint, type-check, unit tests, build and Playwright on every push.",
+      ],
+      architecture: [
+        { label: "Input", nodes: [{ name: "src/game/input", detail: "Touch stick, keyboard and gamepad merged into one input stream" }] },
+        {
+          label: "Simulate",
+          nodes: [
+            { name: "core/runner.ts", detail: "Fixed 60 Hz step, decoupled from frame rate" },
+            { name: "combat/engine.ts", detail: "Match simulation and CPU opponent" },
+          ],
+        },
+        {
+          label: "Content",
+          nodes: [{ name: "src/data", detail: "Characters, frame data, maps, story and health content in English and Malay" }],
+        },
+        {
+          label: "Render",
+          nodes: [
+            { name: "Canvas 2D", detail: "Fights and the Inner Body World maze" },
+            { name: "Three.js", detail: "Kuala Lumpur flat, street and LRT travel" },
+          ],
+        },
+      ],
+      architectureNote: "A separate Python pipeline in scripts/ turns reference art into the packed sprite sheets the renderers load.",
+      screenshots: [
+        {
+          src: "/projects/nexus-versus.webp",
+          alt: "Versus fight: Beat Blake lands a high kick on Dexter Defence in a painted heart-palace arena, with health bars, a round timer and a 2-hit combo counter",
+          caption: "Versus, Beat Blake against Dexter Defence in the heart arena. Captured from the current build at 873 × 393, December 2026.",
+          width: 1600,
+          height: 720,
+        },
+        {
+          src: "/projects/nexus-flat.webp",
+          alt: "3D top-down view of Aiman's flat in Kuala Lumpur, with the in-game date, the current mission and a minimap",
+          caption: "Aiman's flat in Kuala Lumpur, rendered in Three.js, with the day clock and the current mission.",
+          width: 1600,
+          height: 720,
+        },
+        {
+          src: "/projects/nexus-map.webp",
+          alt: "The in-game Nexus phone showing the Inner Body line map, with stops such as Heart, Cells, Immune, Plaque and Vitality",
+          caption: "The Nexus phone's Inner Body map: each stop is a body district, and some are still locked.",
+          width: 1600,
+          height: 720,
+        },
+      ],
+      storyboard: [
+        { title: "Choose a Guardian", description: "Pick from the playable Guardians, each tied to a body system, and an arena in a Healthy or Infected mood." },
+        { title: "Fight", description: "Chain light into heavy into special, launch, follow into the air, then spend meter on an Overdrive." },
+        { title: "Go home", description: "Walk Aiman's flat in Kuala Lumpur and work through the evening checklist: water, dinner, bed." },
+        { title: "Dive inside", description: "Enter the Inner Body World, explore the maze and clear germ battles and mini-games." },
+        { title: "Read the Codex", description: "Open the Health Hub for Codex cards and the Daily Balance Check, in English or Bahasa Melayu." },
+      ],
+      limitations: [
+        "Alpha (v0.10), built solo. Kira Kortex and Vera Vital, online play and cloud save are not finished.",
+        "The source is in a private repository and the deployed build is behind a sign-in, so there is no public link yet.",
+        "Character and scene art is generated from written prompts and the owner's reference sheets, then cut and packed by the Python pipeline.",
+      ],
+    },
+  },
+  {
     slug: "soc-sentinel",
     title: "SOC Sentinel",
     summary:

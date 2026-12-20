@@ -25,7 +25,7 @@ export const site = {
    * Path to a PDF in /public (e.g. "/faris-izwan-resume.pdf").
    * Leave null until the file exists — the UI shows an honest "not yet published" state.
    */
-  resumePdf: null as string | null, // PLACEHOLDER
+  resumePdf: "/faris-izwan-resume.pdf" as string | null,
 
   /** Set to false to hide cards flagged `placeholder: true` in projects.ts. */
   showPlaceholders: false,

@@ -33,7 +33,8 @@ describe("project configuration", () => {
       expect(study.screenshots.length, p.slug).toBeGreaterThan(0);
       expect(study.storyboard.length, p.slug).toBeGreaterThan(2);
       expect(study.limitations.length, p.slug).toBeGreaterThan(0);
-      expect(p.repo, p.slug).toMatch(/^https:\/\/github\.com\//);
+      if (p.privateSource) expect(p.repo, p.slug).toBeUndefined();
+      else expect(p.repo, p.slug).toMatch(/^https:\/\/github\.com\//);
     }
   });
 

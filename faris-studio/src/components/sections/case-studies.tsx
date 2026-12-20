@@ -11,7 +11,7 @@ export function CaseStudies() {
       id="case-studies"
       eyebrow="Case studies"
       title="How each one is built"
-      intro="Architecture, screenshots, a demo storyboard and a list of limitations for every project with a public repository."
+      intro="Architecture, screenshots, a demo storyboard and a list of limitations for each project with a write-up."
     >
       <ul className="border-t border-line">
         {featured.map((project, i) => {

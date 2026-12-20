@@ -38,6 +38,8 @@ export interface Project {
   year?: string;
   stack: string[];
   repo?: string;
+  /** Set when the source is not public. The detail page says so instead of linking. */
+  privateSource?: boolean;
   demo?: string;
   cover?: Screenshot;
   /** Show in the "Case studies" strip on the home page. */
