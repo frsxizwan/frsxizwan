@@ -98,14 +98,14 @@ export const resume = {
     {
       title: "Bachelor's Degree in Cybersecurity",
       institution: "National Defence University of Malaysia (UPNM), Kuala Lumpur" as string | null,
-      period: "Jan 2022 – Dec 2024" as string | null,
-      detail: "CGPA 3.62",
+      period: "2024" as string | null,
+      detail: "Kuala Lumpur",
     },
     {
       title: "Diploma in Computer Science",
       institution: "Universiti Teknologi MARA (UiTM), Merbok, Kedah" as string | null,
-      period: "Mar 2019 – Dec 2022" as string | null,
-      detail: "CGPA 3.53",
+      period: "2022" as string | null,
+      detail: "Merbok, Kedah",
     },
   ],
   experience: [
@@ -153,17 +153,9 @@ export const resume = {
     },
   ],
   certifications: [
-    "Google Cybersecurity Professional Certificate, all 8 courses (2026)",
+    "Google Cybersecurity Professional Certificate (2026)",
     "BBVA — Data & Cybersecurity (2026)",
     "Edureka — Software Testing Life Cycle (2026)",
-    "Cisco Networking Basics (2018)",
-    "Cisco Cybersecurity Fundamentals (2017)",
-    "Cisco Network Security Fundamentals (2017)",
   ],
-  recognition: [
-    "Bronze Medal — I-RYSCE, for an IoT smart home security system (2017)",
-    "Best Computer Science Student (2018)",
-    "Champion — Tunas Saintis Muda Competition, MRSM Transkrian (2018)",
-    "AI Smart Perfume Vending Machine — Innovathon Season 2 (2023)",
-  ],
+  recognition: [] as string[],
 };

@@ -64,13 +64,15 @@ export function Resume() {
         </ul>
       </Block>
 
-      <Block title="Recognition">
-        <ul className="space-y-2.5 text-[15px] leading-relaxed text-muted">
-          {resume.recognition.map((r) => (
-            <li key={r}>{r}</li>
-          ))}
-        </ul>
-      </Block>
+      {resume.recognition.length > 0 && (
+        <Block title="Recognition">
+          <ul className="space-y-2.5 text-[15px] leading-relaxed text-muted">
+            {resume.recognition.map((r) => (
+              <li key={r}>{r}</li>
+            ))}
+          </ul>
+        </Block>
+      )}
 
       <Reveal className="border-t border-line pt-10">
         {site.resumePdf ? (
