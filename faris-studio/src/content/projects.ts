@@ -41,7 +41,7 @@ export const projects: Project[] = [
     slug: "nexus-body-chronicles",
     title: "Nexus Body Chronicles",
     summary:
-      "A mobile-first anime fighting and adventure game for ages 9–14, in which Guardians of the human body fight germs and players pick up everyday health habits.",
+      "An independent game I design, code and ship alone: a mobile-first anime fighting and adventure game for ages 9–14, in which Guardians of the human body fight germs and players pick up everyday health habits.",
     category: "creative",
     status: "in-progress",
     year: "2026",
@@ -86,7 +86,7 @@ export const projects: Project[] = [
           ],
         },
       ],
-      architectureNote: "A separate Python pipeline in scripts/ turns reference art into the packed sprite sheets the renderers load.",
+      architectureNote: "Art pipeline: 3D characters and scenes are modelled in Blender, including a scripted Blender (bpy) build of the player character on a CC0 base, and the 2D fighters start from my own design and reference sheets, which a Python pipeline cuts and packs into the sprite sheets the renderers load.",
       screenshots: [
         {
           src: "/projects/nexus-versus.webp",
@@ -120,7 +120,6 @@ export const projects: Project[] = [
       limitations: [
         "Alpha (v0.10), built solo. Kira Kortex and Vera Vital, online play and cloud save are not finished.",
         "The source is in a private repository and the deployed build is behind a sign-in, so there is no public link yet.",
-        "Character and scene art is generated from written prompts and the owner's reference sheets, then cut and packed by the Python pipeline.",
       ],
     },
   },
