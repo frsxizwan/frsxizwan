@@ -8,6 +8,7 @@
      assets/tube/harimau.webp     tube, transparent background
      assets/art/harimau.webp      the portrait on the label
      assets/scene/harimau.webp    the full square artwork
+   No bottle picture yet? Add  bottle: false  to the product and leave that file out.
    ========================================================================== */
 window.MEDIN = {
 
@@ -70,8 +71,8 @@ window.MEDIN = {
       ms: "Ada soalan, atau ingin tahu lebih lanjut tentang sesuatu haruman? Hantarkan e-mel dan kami sedia membantu."
     },
     wearText: {
-      en: "Spray on the wrists, neck and collar, then let it dry on its own. Keep the bottle in its tube, away from heat and sunlight.",
-      ms: "Sembur pada pergelangan tangan, leher dan kolar, kemudian biarkan kering sendiri. Simpan botol di dalam tiubnya, jauh dari haba dan cahaya matahari."
+      en: "Spray on the wrists, neck and collar, then let it dry on its own. Keep the bottle in its tube or box, away from heat and sunlight.",
+      ms: "Sembur pada pergelangan tangan, leher dan kolar, kemudian biarkan kering sendiri. Simpan botol di dalam tiub atau kotaknya, jauh dari haba dan cahaya matahari."
     }
   },
 
@@ -82,7 +83,7 @@ window.MEDIN = {
       ring: "Jenama lokal haruman terpaling Malaysia",
       hint: { en: "Scroll to discover", ms: "Skrol untuk teroka" },
       /* the scents that ride on the flower, in order */
-      slider: ["harimau", "dayang", "agogo", "bidasari", "helang", "tunteja", "bujang", "musang", "mahsuri", "teruna", "gajah", "prameswari", "jefri", "kirana", "beruang"]
+      slider: ["harimau", "dayang", "jamek", "agogo", "bidasari", "helang", "alor", "tunteja", "bujang", "musang", "mahsuri", "teruna", "gajah", "saloma", "prameswari", "jefri", "kirana", "beruang"]
     },
 
     collection: {
@@ -90,8 +91,8 @@ window.MEDIN = {
       cover: "srikandi",
       statement: { en: "Our stories,\none bottle\nat a time.", ms: "Kisah kita,\nsebotol\ndemi sebotol." },
       intro: {
-        en: "Every MÉDIN scent begins with someone, or something, Malaysians already know: a heroine from the old tales, a face from the silver screen, an animal from the rainforest. Each bottle comes in its own illustrated tube.",
-        ms: "Setiap haruman MÉDIN bermula dengan sesuatu yang rakyat Malaysia sudah kenal: srikandi dari kisah lama, wajah dari layar perak, haiwan dari hutan hujan. Setiap botol hadir dalam tiub berilustrasi tersendiri."
+        en: "Every MÉDIN scent begins with someone, or something, Malaysians already know: a street in Kuala Lumpur, a heroine from the old tales, a face from the silver screen, an animal from the rainforest. Each bottle comes in its own illustrated tube or box.",
+        ms: "Setiap haruman MÉDIN bermula dengan sesuatu yang rakyat Malaysia sudah kenal: jalan di Kuala Lumpur, srikandi dari kisah lama, wajah dari layar perak, haiwan dari hutan hujan. Setiap botol hadir dalam tiub atau kotak berilustrasi tersendiri."
       },
       outro: "teruna"
     },
@@ -113,7 +114,7 @@ window.MEDIN = {
             en: "The bright opening. Bergamot, lemon and orange lift a scent in its first minutes; mango, pineapple and pitahaya bring the fruit stall home.",
             ms: "Pembukaan yang cerah. Bergamot, lemon dan oren menaikkan haruman pada minit pertama; mangga, nanas dan buah naga membawa pulang gerai buah."
           },
-          notes: ["Bergamot", "Lemon", "Orange", "Bitter orange", "Strawberry", "Raspberry", "Peach", "Pear", "Pineapple", "Mango"],
+          notes: ["Bergamot", "Lemon", "Orange", "Bitter orange", "Strawberry", "Raspberry", "Peach", "Pear", "Pineapple", "Mango", "Apricot", "Passionfruit"],
           gallery: ["ratna", "kesuma", "lelamanja", "beruk", "agogo"]
         },
         {
@@ -122,7 +123,7 @@ window.MEDIN = {
             en: "Garden and kampung flowers sit at the heart of the SriKandi scents, from tuberose and magnolia to hibiscus, the flower in our mark.",
             ms: "Bunga taman dan bunga kampung menjadi jantung haruman SriKandi, dari sundal malam dan magnolia hingga bunga raya, bunga pada logo kami."
           },
-          notes: ["Jasmine", "Kesidang", "Magnolia", "Rose", "Tuberose", "Lily", "Gardenia", "Freesia", "Neroli", "Honeysuckle", "Lavender", "Hibiscus"],
+          notes: ["Jasmine", "Kesidang", "Magnolia", "Rose", "Tuberose", "Lily", "Gardenia", "Freesia", "Neroli", "Honeysuckle", "Lavender", "Frangipani", "Ylang-ylang", "Hibiscus"],
           gallery: ["prameswari", "ratu", "tunfatimah", "bidasari", "baiduri"]
         },
         {
@@ -131,7 +132,7 @@ window.MEDIN = {
             en: "What stays on the collar at the end of the day. Oakmoss, leather and civet give Zoo Malaya its animal side; sandalwood and amber keep it warm.",
             ms: "Yang tinggal pada kolar di hujung hari. Lumut oak, kulit dan civet memberi Zoo Malaya sisi haiwannya; cendana dan ambar mengekalkan kehangatan."
           },
-          notes: ["Musk", "White musk", "Civet", "Oakmoss", "Sandalwood", "Amber", "Ambroxan", "Leather", "Tobacco"],
+          notes: ["Musk", "White musk", "Civet", "Oakmoss", "Sandalwood", "Amber", "Ambroxan", "Leather", "Tobacco", "Oud", "Vetiver"],
           gallery: ["kuda", "harimau", "nona", "gajah", "musang"]
         },
         {
@@ -192,8 +193,8 @@ window.MEDIN = {
       scatter: { en: "It isn't only a perfume,\nit's a story\nyou can wear.", ms: "Bukan sekadar minyak wangi,\nini kisah\nyang boleh dipakai." },
       shapes: ["hornbill", "hibiscus", "rose", "honey"],
       story: {
-        en: "One series brings back the heroines: Mahsuri, Tun Teja, Tun Fatimah, Dang Anum. Another returns to the studio at Jalan Ampas and the golden age of Malay cinema. A third dresses the tiger, the elephant and the eagle in batik and opens a zoo. Each has its own cast, its own colours and its own hand-drawn world.",
-        ms: "Satu siri menghidupkan semula para srikandi: Mahsuri, Tun Teja, Tun Fatimah, Dang Anum. Satu lagi kembali ke studio di Jalan Ampas dan zaman kegemilangan filem Melayu. Yang ketiga memakaikan batik pada harimau, gajah dan helang lalu membuka sebuah zoo. Setiap satu ada watak, warna dan dunia lukisan tangannya sendiri."
+        en: "The Kuala Lumpur Series, our signature since 2023, walks the city from Dataran Merdeka to Jalan Alor. SriKandi brings back the heroines: Mahsuri, Tun Teja, Tun Fatimah, Dang Anum. Another series returns to the studio at Jalan Ampas and the golden age of Malay cinema, and another dresses the tiger, the elephant and the eagle in batik and opens a zoo. Each has its own cast, its own colours and its own hand-drawn world.",
+        ms: "Siri Kuala Lumpur, siri utama kami sejak 2023, menyusuri kota dari Dataran Merdeka ke Jalan Alor. SriKandi menghidupkan semula para srikandi: Mahsuri, Tun Teja, Tun Fatimah, Dang Anum. Satu siri lagi kembali ke studio di Jalan Ampas dan zaman kegemilangan filem Melayu, dan satu lagi memakaikan batik pada harimau, gajah dan helang lalu membuka sebuah zoo. Setiap satu ada watak, warna dan dunia lukisan tangannya sendiri."
       },
       band: "flanker",
       bandCaption: { en: "SriKandi,\nthe women of legend.", ms: "SriKandi,\nwanita dalam lagenda." },
@@ -224,8 +225,30 @@ window.MEDIN = {
      layout: "cover" = picture + text, then a row of cards
              "pair"  = two cards + text
              "band"  = full-width picture with the title behind the people
-             "table" = centred text, wide picture, table, then a row of cards */
+             "table" = centred text, wide picture, table, then a row of cards
+             "map"   = centred text, a list of scents beside a picture you can click, then a row of cards
+     spots:  only for "map". Where each scent sits on the picture, in percent: [left, top, width, height] */
   series: [
+    {
+      id: "kl", layout: "map", image: "kl-map",
+      label: { en: "Kuala Lumpur", ms: "Kuala Lumpur" }, name: "Kuala Lumpur Series", title: { en: "Kuala\nLumpur", ms: "Kuala\nLumpur" },
+      text: {
+        en: "Our signature line-up since 2023: the city, one landmark at a time. Some of these scents became bestsellers, some are underrated and some have been discontinued. Which one is your favourite?",
+        ms: "Barisan utama kami sejak 2023: kota ini, satu mercu tanda demi satu. Ada haruman yang menjadi paling laris, ada yang kurang diberi perhatian dan ada yang sudah dihentikan. Yang mana satu kegemaran anda?"
+      },
+      hint: { en: "Choose a landmark on the map, or a name below", ms: "Pilih mercu tanda pada peta, atau nama di bawah" },
+      alt: { en: "Hand-drawn map of Kuala Lumpur with the landmarks behind the Kuala Lumpur Series", ms: "Peta Kuala Lumpur lukisan tangan dengan mercu tanda di sebalik Siri Kuala Lumpur" },
+      spots: { merdeka: [41.1, 82.8, 17.4, 8.6],
+               pramlee: [35.8, 25.3, 15.5, 10.2],
+               rajalaut: [25.0, 56.8, 15.8, 11.0],
+               jamek: [39.1, 49.4, 14.5, 5.3],
+               bukitnanas: [49.5, 55.4, 18.3, 8.4],
+               brickfields: [20.5, 33.0, 13.9, 16.6],
+               majestic: [50.0, 16.7, 16.4, 10.4],
+               titiwangsa: [71.4, 27.6, 22.5, 8.6],
+               alor: [54.5, 41.1, 13.1, 9.7],
+               saloma: [75.6, 15.7, 19.7, 8.3] }
+    },
     {
       id: "srikandi", layout: "cover", image: "flanker",
       label: { en: "SriKandi", ms: "SriKandi" }, name: "SriKandi", title: { en: "SriKandi", ms: "SriKandi" },
@@ -262,8 +285,40 @@ window.MEDIN = {
 
   /* ---------- 5. Products ----------
      style: "unisex", "female" or "male".   color: the background behind the bottle.
-     quote: the verse printed on the label (leave out if there is none). */
+     quote: the verse printed on the label (leave out if there is none).   quoteLang: "en" if that verse is in English.
+     type: leave out if the label does not say.   bottle: false if there is no bottle picture, so the tube is shown. */
   products: [
+    /* Kuala Lumpur Series, oldest label first */
+    { slug: "merdeka", name: "Dataran Merdeka", series: "kl", type: "Extrait de Parfum", style: "unisex", color: "#E58A66", bottle: false, notes: ["Sweet", "Woody", "Tobacco"],
+      quote: "A scent that reminisces the world-renowned glorious and illustrious Malaysian history.", quoteLang: "en",
+      text: { en: "Something sweet, something woody and a curl of tobacco, under the copper domes across the square.", ms: "Sedikit manis, sedikit kayu-kayuan dan sehelai asap tembakau, di bawah kubah tembaga di seberang dataran." } },
+    { slug: "pramlee", name: "Jalan P. Ramlee", series: "kl", type: "Extrait de Parfum", style: "unisex", color: "#5E2C7E", bottle: false, notes: ["Boozy", "White floral", "Cacao", "Animalic"],
+      quote: "The rhythms of Tan Sri P. Ramlee, iconic and timeless.", quoteLang: "en",
+      text: { en: "A saxophone after dark: a boozy first note, then white flowers and cacao, with an animalic growl to close the set.", ms: "Saksofon selepas senja: nota pertama yang boozy, kemudian bunga putih dan kakao, dengan dengusan animalik sebagai penutup." } },
+    { slug: "rajalaut", name: "Jalan Raja Laut", series: "kl", style: "unisex", color: "#2F6FB5", bottle: false, notes: ["Apricot", "Lemon zest", "Ginger", "Ambroxan"],
+      quote: "This fragrance encapsulates the essence of a distinguished leader named Raja Laut from the year 1880, capturing the city’s freshness.", quoteLang: "en",
+      text: { en: "Apricot, lemon zest and a spark of ginger above the river and the train tracks, with ambroxan down the line.", ms: "Aprikot, parutan kulit lemon dan percikan halia di atas sungai dan landasan kereta api, dengan ambroxan di hujung laluan." } },
+    { slug: "jamek", name: "Masjid Jamek", series: "kl", style: "unisex", color: "#4A46A8", bottle: false, notes: ["Rose", "Oakmoss", "Amber", "Oud"],
+      quote: "The fragrance resembles the scenario of Mosque as the heart of the city and the unity of the community.", quoteLang: "en",
+      text: { en: "Rose and oud under a painted sky, with oakmoss and amber as steady as the riverbank.", ms: "Mawar dan gaharu di bawah langit berwarna-warni, dengan lumut oak dan ambar yang teguh seperti tebing sungai." } },
+    { slug: "bukitnanas", name: "Bukit Nanas", series: "kl", style: "unisex", color: "#4F7A2E", bottle: false, notes: ["Pineapple", "Smoky", "Chestnut", "Musk"],
+      quote: "Embrace the wonderful tropical vibes in a reserve lush forest.", quoteLang: "en",
+      text: { en: "Pineapple beside the waterfall, then smoke, chestnut and musk from deeper in the forest.", ms: "Nanas di tepi air terjun, kemudian asap, berangan dan kasturi dari dalam hutan." } },
+    { slug: "brickfields", name: "Brickfields", series: "kl", style: "unisex", color: "#7F9C9F", bottle: false, notes: ["Frangipani", "Tea", "Jasmine"],
+      quote: "A harmonious trail of unity within the community, gracefully merging the traditions between the residents in Brickfields.", quoteLang: "en",
+      text: { en: "Frangipani and jasmine beneath the archways, and a glass of hot tea to talk over.", ms: "Kemboja dan melur di bawah gerbang, dan segelas teh panas untuk berbual." } },
+    { slug: "majestic", name: "Hotel Majestic", series: "kl", style: "unisex", color: "#8FB2CC", bottle: false, notes: ["Blackberry", "Orchid", "Vetiver", "Musk"],
+      quote: "A timeless scent of elegance and opulence, evoking the old-world grandeur of Hotel Majestic.", quoteLang: "en",
+      text: { en: "Jalan Sultan Hishamuddin, dressed for dinner. Blackberry and orchid at the door, vetiver and musk on the stairs.", ms: "Jalan Sultan Hishamuddin, bergaya untuk makan malam. Beri hitam dan orkid di pintu, vetiver dan kasturi di anak tangga." } },
+    { slug: "titiwangsa", name: "Tasik Titiwangsa", series: "kl", style: "unisex", color: "#B9716A", bottle: false, notes: ["Lemon", "Seaweed", "Ambroxan", "Cedar"],
+      quote: "A serene euphoria amidst the urban landscape of Kuala Lumpur, reflected in the significance of Tasik Titiwangsa.", quoteLang: "en",
+      text: { en: "Lemon and seaweed off the water, then ambroxan and cedar as the skyline turns pink.", ms: "Lemon dan rumpai laut dari permukaan air, kemudian ambroxan dan cedar ketika langit kota bertukar merah jambu." } },
+    { slug: "alor", name: "Jalan Alor", series: "kl", style: "unisex", color: "#26336F", bottle: false, notes: ["Pineapple", "Ylang-ylang", "Amber"],
+      quote: "A bright and vibrant culmination that symbolises a district that never sleeps.", quoteLang: "en",
+      text: { en: "Pineapple from the fruit stall and ylang-ylang under the lanterns, with amber until the last table leaves.", ms: "Nanas dari gerai buah dan kenanga di bawah tanglung, dengan ambar hingga meja terakhir beredar." } },
+    { slug: "saloma", name: "Pintasan Saloma", series: "kl", style: "unisex", color: "#1F6093", bottle: false, notes: ["Passionfruit", "Geranium", "Tuberose", "Jasmine"],
+      quote: "An aromatic bridge, a scent of heritage and innovation inspired by Pintasan Saloma intertwining the old and the new.", quoteLang: "en",
+      text: { en: "Lorong Raja Muda Musa 3, by the bridge. Passionfruit on one side, tuberose and jasmine on the other, geranium in between.", ms: "Lorong Raja Muda Musa 3, di tepi jambatan. Markisa di satu sisi, sundal malam dan melur di sisi lain, geranium di tengah-tengah." } },
     /* SriKandi, limited edition */
     { slug: "mayangsari", name: "Mayang Sari", series: "srikandi", type: "Eau de Parfum", style: "female", color: "#F08A2C", notes: ["Lemon", "Bergamot", "Black tea", "White tea", "Amber"],
       quote: "Di negaraku, kamulah ibu kotanya. Kota paling tepat untuk kamu jatuh cinta.",
@@ -360,6 +415,7 @@ window.MEDIN = {
     "Orange": "Oren", "Bitter orange": "Oren pahit", "Apple": "Epal", "Red apple": "Epal merah", "Vanilla": "Vanila", "Sugar": "Gula", "Black tea": "Teh hitam", "White tea": "Teh putih", "Amber": "Ambar", "Chocolate": "Coklat", "Lily": "Lili",
     "Strawberry": "Strawberi", "Raspberry": "Raspberi", "Caramel": "Karamel", "Cranberry": "Kranberi", "Coconut": "Kelapa", "Coconut water": "Air kelapa", "Pear": "Pir", "Mango": "Mangga", "Cherry": "Ceri", "Ginger": "Halia", "Tuberose": "Sundal malam",
     "Tobacco": "Tembakau", "Peach": "Pic", "Lotus": "Teratai", "Pineapple": "Nanas", "Papaya": "Betik", "Hibiscus": "Bunga raya", "Cinnamon": "Kayu manis", "Pitahaya": "Buah naga", "Cupcake": "Kek cawan", "Whipped cream": "Krim putar",
-    "Tangerine": "Limau mandarin", "Mountain air": "Udara gunung", "Pea": "Kacang pea", "Chestnut": "Berangan", "Tonka bean": "Kacang tonka", "Coffee": "Kopi", "Cardamom": "Buah pelaga"
+    "Tangerine": "Limau mandarin", "Mountain air": "Udara gunung", "Pea": "Kacang pea", "Chestnut": "Berangan", "Tonka bean": "Kacang tonka", "Coffee": "Kopi", "Cardamom": "Buah pelaga",
+    "Sweet": "Manis", "Woody": "Kayu-kayuan", "Cacao": "Kakao", "Apricot": "Aprikot", "Lemon zest": "Parutan kulit lemon", "Oud": "Gaharu", "Smoky": "Asap", "Tea": "Teh", "Blackberry": "Beri hitam", "Orchid": "Orkid", "Seaweed": "Rumpai laut", "Ylang-ylang": "Kenanga", "Passionfruit": "Markisa"
   }
 };

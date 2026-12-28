@@ -9,6 +9,7 @@ Open `index.html` in a browser. There is nothing to install or build.
 | A scent's name, notes, verse, description, colour | `js/content.js`, section 5 |
 | Which scents ride the flower on the home page | `js/content.js`, `pages.home.slider` |
 | The order or layout of the series | `js/content.js`, section 4 |
+| Which landmarks on the Kuala Lumpur map can be clicked | `js/content.js`, section 4, `spots` |
 | Colours, fonts, corner radius, spacing | `css/style.css`, the `:root` block at the top |
 | Logo | the six files in `assets/logo/` (keep the names) |
 | Pictures | replace the file in `assets/`, keep the name |
@@ -19,6 +20,7 @@ Open `index.html` in a browser. There is nothing to install or build.
    `assets/bottle/dara.webp` and `assets/tube/dara.webp` (transparent background, 1300 px high),
    `assets/art/dara.webp` (label portrait, 900 px wide), `assets/scene/dara.webp` (full artwork, 1200 × 1200).
 2. Copy any `{ slug: ... }` line in section 5 of `js/content.js` and change its values. Its page, card, table row and note links appear by themselves at `#dara`.
+3. No bottle picture yet? Add `bottle: false` to that line and skip the bottle file. The tube is shown on its own. Delete `bottle: false` once you add the file.
 
 ## Folders
 

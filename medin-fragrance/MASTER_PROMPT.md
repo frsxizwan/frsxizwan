@@ -13,7 +13,7 @@ Match the layout, proportions, section order, interactions and motion of **https
 - Static site: `index.html`, `css/style.css`, `js/content.js`, `js/main.js`, `assets/`. No build step. It must also work when I double-click `index.html`.
 - **Every word, price, link, product and image name lives in `js/content.js`.** Every colour, font, radius and spacing value lives in `:root` in `css/style.css`. I will edit these by hand, so name things plainly and comment each section.
 - Two languages, [English and Bahasa Malaysia], switchable in the header. Store text as `{ en: "", ms: "" }`.
-- Pages are hash routes: `#home #collection #notes #experience #about #contact #privacy`, plus one page per product (`#harimau`) and a jump per series (`#zoo`). Back, forward, reload and direct links must work.
+- Pages are hash routes: `#home #collection #notes #experience #about #contact #privacy`, plus one page per product (`#harimau`) and a jump per series (`#kl`, `#zoo`). Back, forward, reload and direct links must work.
 - Libraries, stored locally: GSAP + ScrollTrigger (reveals, scroll-linked motion), Lenis (smooth scroll), Matter.js (contact page only).
 - Works from 360 px to 1920 px with no sideways page scroll. Visible keyboard focus, real links and buttons, alt text, Escape closes the menu. With `prefers-reduced-motion`, show everything in its final state.
 - Finished work only: no lorem ipsum, no TODO comments, no dead links. If a fact is missing, leave it out and list it for me at the end.
@@ -49,6 +49,7 @@ Match the layout, proportions, section order, interactions and motion of **https
 
 1. **Home:** one screen, no page scroll. An endless wheel of products: each item is `[the bottle in front of its tube]`, about 500 px high, spaced 30% of the screen width. Items tilt with distance from the centre, drop slightly, shrink and blur at the edges. Mouse wheel, drag, touch and arrow keys turn it and it snaps to the nearest product. Click opens the product. Behind it, a large shape 1106 px wide rises from y = 428 px and turns with the wheel. Mine is `[a red five-petal hibiscus]` with our tagline running around it: `[Jenama lokal haruman terpaling Malaysia]`. At the bottom: product name, "Scroll to discover", and a privacy link at bottom left.
 2. **Collection** (reference: Pantry). One section per series, each with a different layout:
+   - `[Kuala Lumpur]`, our signature series, comes first: title, centred text, then our illustrated city map at 60% of the width with its white paper blended into the page. Beside it, a list of the scents and their notes that stays in view while the map scrolls. Each landmark that has a scent is clickable; pointing at a landmark highlights its name and the other way round. On phones the map comes first, then the list. Then a row of product cards.
    - `[SriKandi]`: title; picture 796 × 574 px on the left, text at the top right and size chips (outlined circles) at the bottom right; row of 334 × 437 px product cards.
    - `[Teruna & Dara]`: title; two cards on the left, text and size chips on the right.
    - `[Studio Jalan Ampas]`: full-width scene with a 270 px title **behind** the cut-out figures, the two moving at different speeds; centred text, chips, cards.
@@ -68,6 +69,7 @@ Match the layout, proportions, section order, interactions and motion of **https
 - Products, one per line as `name | series | type | style | notes | verse`:
 
 ```
+[Masjid Jamek | Kuala Lumpur | not printed | Unisex | Rose, Oakmoss, Amber, Oud | The fragrance resembles the scenario of Mosque as the heart of the city and the unity of the community.]
 [Harimau | Zoo Malaya | Eau de Parfum | Unisex | Bergamot, Lemon, Civet, Musk | ]
 [Mahsuri | SriKandi | Eau de Parfum | Unisex | Dewberry, Magnolan, Coconut, Musk | Senyummu adalah belantara hutan dan aku menikmati ketersesatanku di dalamnya.]
 [A Go Go '67 | Studio Jalan Ampas | Eau de Toilette | Unisex | Strawberry, Cupcake, Whipped cream | ]
@@ -77,7 +79,7 @@ Match the layout, proportions, section order, interactions and motion of **https
 ## 6. Artwork I will attach
 
 - Logo as SVG or a large PNG. Split it into mark, wordmark and full logo in dark, light and accent colours.
-- Per product, named after the product: bottle and tube on transparent backgrounds (1300 px high), label portrait (900 px), full square artwork (1200 px).
+- Per product, named after the product: bottle and tube on transparent backgrounds (1300 px high), label portrait (900 px), full square artwork (1200 px). If a product has no bottle picture, show the tube on its own.
 - One wide or tall picture per page hero and per series.
 - Do not redraw, retouch or replace my illustrations. Only crop and cut out.
 
