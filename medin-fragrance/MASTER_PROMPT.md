@@ -13,7 +13,7 @@ Match the layout, proportions, section order, interactions and motion of **https
 - Static site: `index.html`, `css/style.css`, `js/content.js`, `js/main.js`, `assets/`. No build step. It must also work when I double-click `index.html`.
 - **Every word, price, link, product and image name lives in `js/content.js`.** Every colour, font, radius and spacing value lives in `:root` in `css/style.css`. I will edit these by hand, so name things plainly and comment each section.
 - Two languages, [English and Bahasa Malaysia], switchable in the header. Store text as `{ en: "", ms: "" }`.
-- Pages are hash routes: `#home #collection #notes #experience #about #contact #privacy`, plus one page per product (`#harimau`) and a jump per series (`#kl`, `#zoo`). Back, forward, reload and direct links must work.
+- Pages are hash routes: `#home #collection #notes #experience #about #reviews #contact #privacy`, plus one page per product (`#harimau`) and a jump per series (`#kl`, `#zoo`). Back, forward, reload and direct links must work.
 - Libraries, stored locally: GSAP + ScrollTrigger (reveals, scroll-linked motion), Lenis (smooth scroll), Matter.js (contact page only).
 - Works from 360 px to 1920 px with no sideways page scroll. Visible keyboard focus, real links and buttons, alt text, Escape closes the menu. With `prefers-reduced-motion`, show everything in its final state.
 - Finished work only: no lorem ipsum, no TODO comments, no dead links. If a fact is missing, leave it out and list it for me at the end.
@@ -37,7 +37,7 @@ Match the layout, proportions, section order, interactions and motion of **https
 ## 3. On every page
 
 - **Header:** two 37 px language circles on the left (active one filled), logo centred (135 × 116 px), "Menu" pill (90 × 37 px) with a 37 px accent disc on the right. The logo slides away on scroll. The buttons hide when scrolling down and return when scrolling up.
-- **Menu:** full-screen accent colour, wipes down from the top. Four huge capital links step diagonally to the right, separated by thin lines that draw from left to right. Letters roll up one by one. The current page is light with the ornament beside it. Small links at bottom left: About, Contact, Shop ↗. The pill text rolls from "Menu" to "Close" and the disc becomes an ×.
+- **Menu:** full-screen accent colour, wipes down from the top. Four huge capital links step diagonally to the right, separated by thin lines that draw from left to right. Letters roll up one by one. The current page is light with the ornament beside it. Small links at bottom left: Reviews, About, Contact, Shop ↗. The pill text rolls from "Menu" to "Close" and the disc becomes an ×.
 - **Titles:** each letter rises from behind a mask with a slight rotation, about 0.03 s apart. Paragraphs reveal line by line. Keep the font's kerning.
 - **Page change:** an accent-coloured panel wipes up, shows the mark, then wipes away.
 - **Cursor label:** a white pill with the ornament follows the pointer over sliders: "Discover the scent" or "Drag".
@@ -54,13 +54,18 @@ Match the layout, proportions, section order, interactions and motion of **https
    - `[Teruna & Dara]`: title; two cards on the left, text and size chips on the right.
    - `[Studio Jalan Ampas]`: full-width scene with a 270 px title **behind** the cut-out figures, the two moving at different speeds; centred text, chips, cards.
    - `[Zoo Malaya]`: title, centred text, 913 × 559 px picture, 1147 px wide table (name, notes, size) with thin lines, cards.
+   - `[Warisan]`: like SriKandi, with the picture cropped to 796 × 574 px.
+   - `[Armada]`: title, centred text, two 3:4 pictures side by side (the poster and a real photo of the tubes), size chip `[30 ml]`, cards.
+   - `[Hybrid]`: title, centred text, the series emblem blended into the page, a table, cards. Each product is one picture of the bottle, box and fruit together, and its page links to the two scents it is made from.
+   - `[Greatest Hits]`: title, the whole poster on the left, text on the right, cards of scents picked from the other series.
    - Finish with a full-width parallax picture that runs into the footer.
    - Hovering a card lifts the bottle away and reveals its portrait.
 3. **Notes** (reference: Production). One section per family: `[citrus and fruit, flowers, woods and musk, sweet and spice]`. Each has a title, short text, a two-column table (note → scents that contain it, linked and worked out from the product data) and a drag gallery with an 878 × 629 px centre slide and its neighbours showing at the sides.
 4. **Experience:** hero and intro, then the highlight colour band with a three-line title and two small floating labels. Three white 1147 × 645 px cards stick and stack: each new card slides over the last, which shrinks, tilts about 3° and darkens. Card: tall picture on the left; big "01." number, title, where, the visit, what you'll find. Mine: `[1 Medin Boutique 2.0, StarParc Point, Setapak; 2 TikTok Shop and Shopee; 3 pop-ups and fragrance fairs]`.
-5. **About:** hero and intro; the founder's film `[Fitri Pahimi, 4 min]` with Malay and English subtitles, loaded only when played; a pinned scene where four cut-outs `[hornbill, hibiscus, rose, honey jar]` start in a cluster and scatter to the corners while a short line appears in the middle; story paragraph; full-width parallax picture with a small caption; closing paragraph; large centred picture.
-6. **Contact:** one screen. On the left, `[bottles, tubes, stamps and flowers]` fall and pile up with real physics and can be picked up and thrown. On the right: title, one line in the display font, address, shops, social links, question and email.
-7. **Product page:** giant name; series on the left and type on the right; the bottle rises from the bottom, then climbs, tilts 17° and shrinks as you scroll. Then the verse from the label, a one-sentence description, the notes; a three-part row with thin dividers (how to wear it, size, where to buy); a drag gallery; "The other scents" with a row of cards.
+5. **About:** hero and intro; the founder's film `[Fitri Pahimi, 4 min]` with Malay and English subtitles, loaded only when played; the grand opening poster with a short text beside it; a pinned scene where four cut-outs `[hornbill, hibiscus, rose, honey jar]` start in a cluster and scatter to the corners while a short line appears in the middle; story paragraph; full-width parallax picture with a small caption; closing paragraph; large centred picture.
+6. **Reviews:** calm and easy to scan. Giant title, then one line with five stars and `[12.1K five-star reviews on TikTok Shop]`. A slider that shows one review at a time: customer photo (3:4) on the left, a short quote in the display font on the right, the scent and the masked name below. Then six short reviews in three columns under thin lines (stars, words, small photo, scent, name) and a "Show more reviews" button. Then `[At our pop-up booth]`: title, two lines of text and a row of 3:4 visitor photos to drag. Use only real reviews, in the customer's own words, and mark translations.
+7. **Contact:** one screen. On the left, `[bottles, tubes, stamps and flowers]` fall and pile up with real physics and can be picked up and thrown. On the right: title, one line in the display font, address, shops, social links, question and email.
+8. **Product page:** giant name; series on the left and type on the right; the bottle rises from the bottom, then climbs, tilts 17° and shrinks as you scroll. Then the verse from the label, a one-sentence description, the notes; a three-part row with thin dividers (how to wear it, size, where to buy); a drag gallery with a real product photo where I have one; up to three customer reviews of that scent; "The other scents" with a row of cards.
 
 ## 5. Content
 

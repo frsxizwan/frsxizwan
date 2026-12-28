@@ -9,6 +9,8 @@ Open `index.html` in a browser. There is nothing to install or build.
 | A scent's name, notes, verse, description, colour | `js/content.js`, section 5 |
 | Which scents ride the flower on the home page | `js/content.js`, `pages.home.slider` |
 | The order or layout of the series | `js/content.js`, section 4 |
+| Customer reviews | `js/content.js`, section 6; their photos are in `assets/review/` |
+| The rating line, the pop-up title, text and photos | `js/content.js`, `pages.reviews`; the photos are in `assets/popup/` |
 | Which landmarks on the Kuala Lumpur map can be clicked | `js/content.js`, section 4, `spots` |
 | A film | replace the `.mp4` and the `.webp` still in `assets/film/` (keep the names); its title, text and subtitles are the `film` blocks in `js/content.js` |
 | Colours, fonts, corner radius, spacing | `css/style.css`, the `:root` block at the top |
@@ -24,12 +26,24 @@ Open `index.html` in a browser. There is nothing to install or build.
 3. No bottle picture yet? Add `bottle: false` to that line and skip the bottle file. The tube is shown on its own. Delete `bottle: false` once you add the file.
 4. No pictures at all? List the name and notes under `more` in its series (section 4). It appears as plain text until you have the pictures.
 
+5. Bottle and box in one picture, like the Hybrid Series? Save it as `assets/tube/name.webp` and add `bottle: false, set: true`. `parents: ["ratna", "kesuma"]` links the two scents it is made from.
+6. A real photo of the product: put it in `assets/photo/` and add `photo: "file name"`. It joins the gallery on the scent's page.
+7. A different size: add `size: "30 ml"` to the series, or to one scent.
+
+## Add a review
+
+Copy a line in section 6 of `js/content.js`. `scent` is the product's slug, so the review also shows on that product's page. `text` is what the customer wrote (use … where you cut it) and `en` is the translation the English site shows. `big: true` puts it in the large slider and needs a good photo in `assets/review/`.
+
+## Add a pop-up photo
+
+Save it as `assets/popup/12.webp` (810 × 1080) and add `"12"` to `photos` in `pages.reviews.popup`. Ask the people in it first, and the parents for anyone under 18.
+
 ## Add a film to a series
 
 Put `name.mp4` (H.264) and a still `name.webp` in `assets/film/`, then copy the `film: { ... }` block from SriKandi into any other series in section 4 of `js/content.js`. `ambient: true` plays it silently until someone presses the button. `captions` is optional.
 
 ## Folders
 
-`assets/cover` wide pictures and posters, `assets/cut` cut-outs, `assets/film` the two films and their stills, `assets/fonts` Bodoni Moda and Jost (Open Font License), `assets/vendor` GSAP 3.15.1, Lenis 1.3.32, Matter.js 0.20.0.
+`assets/cover` wide pictures and posters, `assets/cut` cut-outs, `assets/film` the two films and their stills, `assets/photo` real product photos, `assets/review` customers' photos, `assets/popup` the pop-up booth, `assets/fonts` Bodoni Moda and Jost (Open Font License), `assets/vendor` GSAP 3.15.1, Lenis 1.3.32, Matter.js 0.20.0.
 
 `MASTER_PROMPT.md` is the full brief for rebuilding or restyling the site with an AI tool.
