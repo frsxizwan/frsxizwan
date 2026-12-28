@@ -1,0 +1,27 @@
+# MÉDIN Fragrance website
+
+Open `index.html` in a browser. There is nothing to install or build.
+
+| To change | Edit |
+| --- | --- |
+| Any words, English or Malay | `js/content.js`, section 3 (pages) or 2 (labels) |
+| Email, price, size, boutique, shop and social links | `js/content.js`, section 1 |
+| A scent's name, notes, verse, description, colour | `js/content.js`, section 5 |
+| Which scents ride the flower on the home page | `js/content.js`, `pages.home.slider` |
+| The order or layout of the series | `js/content.js`, section 4 |
+| Colours, fonts, corner radius, spacing | `css/style.css`, the `:root` block at the top |
+| Logo | the five files in `assets/logo/` (keep the names) |
+| Pictures | replace the file in `assets/`, keep the name |
+
+## Add a scent
+
+1. Put four pictures in place, all named after the scent, for example `dara`:
+   `assets/bottle/dara.webp` and `assets/tube/dara.webp` (transparent background, 1300 px high),
+   `assets/art/dara.webp` (label portrait, 900 px wide), `assets/scene/dara.webp` (full artwork, 1200 × 1200).
+2. Copy any `{ slug: ... }` line in section 5 of `js/content.js` and change its values. Its page, card, table row and note links appear by themselves at `#dara`.
+
+## Folders
+
+`assets/cover` wide pictures and posters, `assets/cut` cut-outs, `assets/fonts` Bodoni Moda and Jost (Open Font License), `assets/vendor` GSAP 3.15.1, Lenis 1.3.32, Matter.js 0.20.0.
+
+`MASTER_PROMPT.md` is the full brief for rebuilding or restyling the site with an AI tool.
