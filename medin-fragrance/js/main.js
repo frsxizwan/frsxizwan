@@ -53,6 +53,11 @@
     </header>
     <section class="intro">${dot}<p class="t-32" data-lines>${esc(t(p.intro))}</p>${dot}</section>`;
 
+  /* A film: silent preview if "ambient", full player with sound and subtitles once you press it */
+  const film = f => f ? `<figure class="film"><div class="film-box"><video src="assets/film/${f.file}.mp4" poster="assets/film/${f.file}.webp" preload="none" playsinline width="${f.width}" height="${f.height}" aria-label="${esc(t(f.title))}"${f.ambient ? " data-ambient" : ""}></video>
+      <button type="button" class="film-play" aria-label="${esc(`${t(U.watch)}: ${t(f.title)}, ${f.length}`)}"><span><i></i>${esc(t(U.watch))}<small>${esc(f.length)}</small></span></button></div>
+      <figcaption><h3>${esc(t(f.title))}</h3><p>${esc(t(f.text))}</p></figcaption></figure>` : "";
+
   const bleed = (image, caption) => `<figure class="bleed ${caption ? "shade" : ""}"><img src="assets/cover/${image}.webp" alt="" loading="lazy">${caption ? `<figcaption>${br(caption)}</figcaption>` : ""}</figure>`;
 
   /* ---------- Page templates ---------- */
@@ -77,11 +82,11 @@
       </section>`,
 
     collection: () => hero(P.collection) + M.series.map(s => {
-      const list = inSeries(s.id), cards = strip(list, s.name), open = `<section class="sec" id="s-${s.id}" data-pill="${esc(t(s.label))}">`;
+      const list = inSeries(s.id), cards = film(s.film) + strip(list, s.name), open = `<section class="sec" id="s-${s.id}" data-pill="${esc(t(s.label))}">`;
       if (s.layout === "cover") return `${open}${title(s.title, "t-big")}
           <div class="row"><div class="pic top"><img src="assets/cover/${s.image}.webp" alt="" loading="lazy"></div><div class="aside"><p class="t-20">${esc(t(s.text))}</p>${sizeBlock()}</div></div>${cards}</section>`;
       if (s.layout === "pair") return `${open}${title(s.title, "t-big")}
-          <div class="row pair"><div class="cards">${list.slice(0, 2).map(card).join("")}${list.length === 1 ? portraitCard(list[0]) : ""}</div><div class="aside"><p class="t-20">${esc(t(s.text))}</p>${sizeBlock()}</div></div></section>`;
+          <div class="row pair"><div class="cards">${list.slice(0, 2).map(card).join("")}${list.length === 1 ? portraitCard(list[0]) : ""}</div><div class="aside"><p class="t-20">${esc(t(s.text))}</p>${sizeBlock()}</div></div>${film(s.film)}</section>`;
       if (s.layout === "band") return `<section class="sec has-band" id="s-${s.id}" data-pill="${esc(t(s.label))}">
           <div class="band">${title(s.title, "")}<img src="assets/cut/${s.image}.webp" alt="" loading="lazy"></div>
           <p class="lead t-20">${esc(t(s.text))}</p><div class="sizes centre">${sizeBlock()}</div>${cards}</section>`;
@@ -110,7 +115,7 @@
             <div class="xgrid"><div><p class="label">${esc(t(U.visit))}</p><p>${esc(t(c.visit))}</p></div><div><p class="label">${esc(t(U.find))}</p><p>${esc(t(c.find))}</p></div></div></div>
         </article></div>`).join("")}</div></section>`; },
 
-    about: () => { const A = P.about; return hero(A) + `<section class="scatter"><div class="scatter-in"><p>${br(A.scatter)}</p>${A.shapes.map(s => `<img src="assets/cut/${s}.webp" alt="">`).join("")}</div></section>
+    about: () => { const A = P.about; return hero(A) + film(A.film) + `<section class="scatter"><div class="scatter-in"><p>${br(A.scatter)}</p>${A.shapes.map(s => `<img src="assets/cut/${s}.webp" alt="">`).join("")}</div></section>
       <section class="intro">${dot}<p class="t-32" data-lines>${esc(t(A.story))}</p>${dot}</section>
       ${bleed(A.band, A.bandCaption)}
       <section class="intro">${dot}<p class="t-32" data-lines>${esc(t(A.closing))}</p>${dot}</section>
@@ -278,6 +283,27 @@
     sync();
   }
 
+  /* Films */
+  function player(box, f) {
+    const v = $("video", box), b = $(".film-play", box), quiet = "ambient" in v.dataset && !calm && !(navigator.connection && navigator.connection.saveData); let live = false;
+    off.push(() => v.pause());
+    if (quiet) {
+      v.muted = true; v.loop = true;
+      const eye = new IntersectionObserver(([e]) => { if (live) return; if (e.isIntersecting) v.play().catch(() => {}); else v.pause(); }, { threshold: .45 });
+      eye.observe(v); off.push(() => eye.disconnect());
+    }
+    on(b, "click", () => {
+      live = true; b.hidden = true; v.muted = false; v.loop = false; v.controls = true; if (v.readyState) v.currentTime = 0;
+      if (f.captions && window.VTTCue && !v.textTracks.length) [["ms", "Bahasa Malaysia"], ["en", "English"]].forEach(([code, label]) => {
+        const track = v.addTextTrack("subtitles", label, code);
+        f.captions.forEach((c, i) => track.addCue(new VTTCue(c.at, f.captions[i + 1] ? f.captions[i + 1].at : v.duration || c.at + 8, c[code])));
+        track.mode = code === lang ? "showing" : "disabled";
+      });
+      v.focus({ preventScroll: true }); v.play().catch(() => {});
+    });
+    on(v, "ended", () => { live = false; b.hidden = false; v.controls = false; if (quiet) { v.muted = true; v.loop = true; } v.load(); });
+  }
+
   /* Map: the name and its landmark light up together */
   function atlas(box) {
     const all = $$("[data-spot]", box), light = id => all.forEach(a => a.classList.toggle("on", a.dataset.spot === id));
@@ -404,6 +430,8 @@
   function setup(view, fresh) {
     $$("[data-slide]", page).forEach(slider);
     $$(".atlas", page).forEach(atlas);
+    const films = view === "about" ? [P.about.film] : view === "collection" ? M.series.map(s => s.film) : [];
+    films.filter(Boolean).forEach((f, i) => player($$(".film", page)[i], f));
     sectionPills();
     fit();
     const jar = $(".jar", page), jarTop = () => { if (!jar) return; const small = innerWidth <= 760, el = $(small ? ".prod-meta" : ".prod .title", page), b = el.offsetTop + el.offsetHeight; jar.style.top = small ? `${b + 26}px` : `${Math.round(clamp(b + innerHeight * .045, innerHeight * .5, Math.max(b + 24, innerHeight * .76)))}px`; };

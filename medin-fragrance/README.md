@@ -10,6 +10,7 @@ Open `index.html` in a browser. There is nothing to install or build.
 | Which scents ride the flower on the home page | `js/content.js`, `pages.home.slider` |
 | The order or layout of the series | `js/content.js`, section 4 |
 | Which landmarks on the Kuala Lumpur map can be clicked | `js/content.js`, section 4, `spots` |
+| A film | replace the `.mp4` and the `.webp` still in `assets/film/` (keep the names); its title, text and subtitles are the `film` blocks in `js/content.js` |
 | Colours, fonts, corner radius, spacing | `css/style.css`, the `:root` block at the top |
 | Logo | the six files in `assets/logo/` (keep the names) |
 | Pictures | replace the file in `assets/`, keep the name |
@@ -22,8 +23,12 @@ Open `index.html` in a browser. There is nothing to install or build.
 2. Copy any `{ slug: ... }` line in section 5 of `js/content.js` and change its values. Its page, card, table row and note links appear by themselves at `#dara`.
 3. No bottle picture yet? Add `bottle: false` to that line and skip the bottle file. The tube is shown on its own. Delete `bottle: false` once you add the file.
 
+## Add a film to a series
+
+Put `name.mp4` (H.264) and a still `name.webp` in `assets/film/`, then copy the `film: { ... }` block from SriKandi into any other series in section 4 of `js/content.js`. `ambient: true` plays it silently until someone presses the button. `captions` is optional.
+
 ## Folders
 
-`assets/cover` wide pictures and posters, `assets/cut` cut-outs, `assets/fonts` Bodoni Moda and Jost (Open Font License), `assets/vendor` GSAP 3.15.1, Lenis 1.3.32, Matter.js 0.20.0.
+`assets/cover` wide pictures and posters, `assets/cut` cut-outs, `assets/film` the two films and their stills, `assets/fonts` Bodoni Moda and Jost (Open Font License), `assets/vendor` GSAP 3.15.1, Lenis 1.3.32, Matter.js 0.20.0.
 
 `MASTER_PROMPT.md` is the full brief for rebuilding or restyling the site with an AI tool.

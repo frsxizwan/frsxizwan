@@ -8,6 +8,7 @@
      assets/tube/harimau.webp     tube, transparent background
      assets/art/harimau.webp      the portrait on the label
      assets/scene/harimau.webp    the full square artwork
+   Films use one name for both files:  assets/film/srikandi.mp4  and its still  assets/film/srikandi.webp
    No bottle picture yet? Add  bottle: false  to the product and leave that file out.
    ========================================================================== */
 window.MEDIN = {
@@ -48,6 +49,7 @@ window.MEDIN = {
     language: { en: "Language", ms: "Bahasa" },
     discover: { en: "Discover the scent", ms: "Kenali haruman" },
     drag: { en: "Drag", ms: "Tarik" },
+    watch: { en: "Watch the film", ms: "Tonton filem" },
     previous: { en: "Previous", ms: "Sebelum" },
     next: { en: "Next", ms: "Seterusnya" },
     size: { en: "Size", ms: "Saiz" },
@@ -160,7 +162,7 @@ window.MEDIN = {
       cards: [
         {
           title: { en: "Medin Boutique 2.0", ms: "Medin Boutique 2.0" },
-          image: "assets/cover/shop.webp",
+          image: "assets/cover/boutique.webp",
           where: { en: "StarParc Point, Setapak, Kuala Lumpur", ms: "StarParc Point, Setapak, Kuala Lumpur" },
           visit: { en: "Walk in and try the scents side by side. Bring a memory, an occasion or just a mood, and work from there.", ms: "Singgah dan cuba haruman sebelah-menyebelah. Bawa kenangan, majlis atau sekadar suasana hati, dan mulakan dari situ." },
           find: { en: "The current series in 50 ml, each in its own illustrated tube.", ms: "Siri semasa dalam saiz 50 ml, setiap satu dalam tiub berilustrasi tersendiri." }
@@ -187,8 +189,55 @@ window.MEDIN = {
       cover: "sja",
       statement: { en: "Perfume with\na Malaysian\naccent, since 2015", ms: "Haruman\nberloghat Malaysia\nsejak 2015" },
       intro: {
-        en: "Fitri Pahimi founded MÉDIN in 2015. The scents take their names, their stories and their pictures from Malaysia: its folklore, its films, its landmarks and its wildlife.",
-        ms: "Fitri Pahimi mengasaskan MÉDIN pada tahun 2015. Nama, kisah dan gambarnya datang dari Malaysia: cerita rakyat, filem, mercu tanda dan hidupan liarnya."
+        en: "Fitri Pahimi founded MÉDIN in 2015. The scents take their names, their stories and their pictures from Malaysia: its folklore, its films, its landmarks and its wildlife. They are made with local perfumers, and they are light enough to wear every day.",
+        ms: "Fitri Pahimi mengasaskan MÉDIN pada tahun 2015. Nama, kisah dan gambarnya datang dari Malaysia: cerita rakyat, filem, mercu tanda dan hidupan liarnya. Ia dihasilkan bersama pereka wangian tempatan, dan cukup ringan untuk dipakai setiap hari."
+      },
+      film: {
+        file: "founder", width: 1278, height: 720, length: "4 min",
+        title: { en: "Fitri Pahimi, founder", ms: "Fitri Pahimi, pengasas" },
+        text: { en: "Filmed for the grand launching of Medin Boutique 2.0 at StarParc Point, Setapak. Fitri on starting in 2015, on the Kuala Lumpur Series, and on keeping Malaysian art and culture in every bottle.", ms: "Dirakam untuk majlis pelancaran Medin Boutique 2.0 di StarParc Point, Setapak. Fitri bercerita tentang permulaan pada tahun 2015, Siri Kuala Lumpur, dan seni serta budaya Malaysia dalam setiap botol." },
+        /* subtitles: "at" is the second each line appears */
+        captions: [
+          { at: 0, ms: "Hai, nama saya Fitri. Saya founder kepada Medin Fragrance.", en: "Hi, my name is Fitri. I'm the founder of Medin Fragrance." },
+          { at: 9.3, ms: "Fragrance ini kita tubuhkan pada tahun 2015.", en: "We founded it in 2015." },
+          { at: 12.8, ms: "Medin Fragrance ambil satu cabaran untuk wujudkan satu identiti yang baru.", en: "Medin Fragrance took on the challenge of creating a new identity." },
+          { at: 17.8, ms: "Sebab itu kita blend kultur dan seni, dan kita masukkan ke dalam packaging,", en: "That is why we blend culture and art, and put them into the packaging," },
+          { at: 24.5, ms: "supaya nampak lebih Nusantara, lebih Malaysia.", en: "so it looks more Nusantara, more Malaysian." },
+          { at: 29.1, ms: "Kita mulakan pada tahun 2023: KL Series, Kuala Lumpur Series.", en: "We began in 2023 with the KL Series, the Kuala Lumpur Series." },
+          { at: 34.6, ms: "Pada mulanya memang susah orang nak terima, sebab dia tak tahu wangian itu similar dengan apa.", en: "At first it was hard for people to accept, because they didn't know what the scent was similar to." },
+          { at: 40.7, ms: "Jadi Medin Fragrance ambil cabaran ini untuk melabur,", en: "So Medin Fragrance took the challenge and invested," },
+          { at: 44.9, ms: "memberi inspirasi kepada pengguna perfume di Malaysia untuk mencuba jenama lokal.", en: "to inspire perfume lovers in Malaysia to try a local brand." },
+          { at: 49.7, ms: "Dengan adanya sentimental value pada packaging kita itu, barulah timbul emosi.", en: "The sentimental value in our packaging is what brings out the emotion." },
+          { at: 55.8, ms: "Seni dan kebudayaan itu diblend untuk menarik minat orang ramai", en: "Art and culture are blended in to draw people in" },
+          { at: 64.5, ms: "untuk cuba Medin Fragrance itu sendiri.", en: "to try Medin Fragrance for themselves." },
+          { at: 66.7, ms: "Alhamdulillah, dari 2023 sampai sekarang, 2025, dah hampir dua tahun lebih", en: "Alhamdulillah, from 2023 until now, 2025, it has been just over two years" },
+          { at: 73.5, ms: "kami rebranding balik Medin Fragrance, supaya lebih ramai mencuba wangian yang unik.", en: "since we rebranded Medin Fragrance, so more people would try something unique." },
+          { at: 81.6, ms: "Kita juga berkolaborasi dengan local perfumer untuk menghasilkan wangian mengikut tema kita.", en: "We also work with local perfumers to create scents around our themes." },
+          { at: 88.5, ms: "Di Medin Fragrance, apa yang penting, asas kita, adalah untuk mengetengahkan seni dan kebudayaan", en: "At Medin Fragrance, what matters, our foundation, is to put art and culture forward" },
+          { at: 95.8, ms: "supaya kita tak hilang identiti.", en: "so that we don't lose our identity." },
+          { at: 99.9, ms: "Untuk pengetahuan semua, perfume kita tak adalah terlalu deep, untuk wangian klasik semata-mata.", en: "And just so you know, our perfumes aren't too deep, or only for classic scents." },
+          { at: 110, ms: "Kita juga ada kategori modern, supaya wangian ini relevan dan wearable,", en: "We have a modern category too, so the scents stay relevant and wearable," },
+          { at: 118.5, ms: "boleh untuk daily wear, hari-hari boleh pakai.", en: "for daily wear, something you can put on every day." },
+          { at: 121.8, ms: "Memang nampak macam berat, tapi sebenarnya wangian ini tak berat.", en: "It may look heavy, but these scents really aren't." },
+          { at: 126.2, ms: "Bila kita kata seni dan kebudayaan, first impression orang mesti wangian yang klasik.", en: "When we say art and culture, people's first impression is a classic scent." },
+          { at: 132.4, ms: "Tapi bagi Medin Fragrance, kita dah memahami sendiri pengguna nakkan wangian yang macam mana.", en: "But at Medin Fragrance, we have come to understand what kind of scent people want." },
+          { at: 142.2, ms: "Sebab itu bila kita keluarkan Zoo Malaya, ada 10 wangian,", en: "That is why, when we released Zoo Malaya, there were 10 scents," },
+          { at: 146.5, ms: "dengan pecahan untuk peminat-peminat tertentu.", en: "split up for different kinds of fans." },
+          { at: 150.8, ms: "Contohnya peminat vanilla, peminat floral, peminat fruity, ataupun peminat woody.", en: "Fans of vanilla, for example, of florals, of fruity scents, or of woody ones." },
+          { at: 157.5, ms: "Banyak pilihan dan variasi yang kita ketengahkan, bukan semata-mata wangian yang keras saja.", en: "There is a lot of choice and variety, not only strong scents." },
+          { at: 165.3, ms: "Kami pun ada wangian yang wearable, yang boleh pakai untuk jalan-jalan.", en: "We have wearable scents too, ones you can put on just to go out." },
+          { at: 168.6, ms: "Target kami adalah supaya produk wangian jenama lokal ini ada di mana-mana, di setiap daerah.", en: "Our target is for this local brand's perfumes to be everywhere, in every district." },
+          { at: 178.9, ms: "Untuk visi dan misi, kita punya hashtag, kita punya tagline: Jenama lokal haruman terpaling Malaysia.", en: "For our vision and mission we have a hashtag, a tagline: the most Malaysian local fragrance brand." },
+          { at: 187.1, ms: "Memang kami bawa kultur dan semua kebudayaan Malaysia, untuk semua orang boleh cuba wangian lokal kita.", en: "We carry the culture of Malaysia, so that everyone can try our local scents." },
+          { at: 194.3, ms: "Dua tahun kebelakangan ini, ramai yang dah mula support jenama lokal, especially dalam bidang wangian.", en: "These past two years, many people have started to support local brands, especially in fragrance." },
+          { at: 201.1, ms: "Seperti yang kita tahu, dulu dalam bidang wangian ini tak ramai orang yang nak ceburi,", en: "As we know, not many people used to venture into fragrance," },
+          { at: 207.4, ms: "dan tak ramai yang willing to invest, untuk educate dan memberi inspirasi kepada jenama-jenama lain.", en: "and not many were willing to invest, to educate and to inspire other brands." },
+          { at: 216.2, ms: "Kami harap Medin Fragrance terus bagi inspirasi, memperoleh ilham,", en: "We hope Medin Fragrance keeps giving inspiration, and finding it," },
+          { at: 222.1, ms: "dan contribute semula kepada masyarakat Malaysia.", en: "and gives back to the people of Malaysia." },
+          { at: 226.3, ms: "Kita boleh buka peluang pekerjaan, dan peluang dunia kreatif yang lebih ada asas.", en: "We can open up jobs, and a creative world with a stronger foundation." },
+          { at: 235.6, ms: "Saya harap Medin Fragrance sendiri boleh terus menghidupkan inspirasi di dalam wangian kami sendiri.", en: "I hope Medin Fragrance can keep inspiration alive in our own scents." },
+          { at: 245.4, ms: " ", en: " " }
+        ]
       },
       scatter: { en: "It isn't only a perfume,\nit's a story\nyou can wear.", ms: "Bukan sekadar minyak wangi,\nini kisah\nyang boleh dipakai." },
       shapes: ["hornbill", "hibiscus", "rose", "honey"],
@@ -227,6 +276,7 @@ window.MEDIN = {
              "band"  = full-width picture with the title behind the people
              "table" = centred text, wide picture, table, then a row of cards
              "map"   = centred text, a list of scents beside a picture you can click, then a row of cards
+     film:   optional, for any series. "ambient: true" plays it silently until someone presses the button.
      spots:  only for "map". Where each scent sits on the picture, in percent: [left, top, width, height] */
   series: [
     {
@@ -251,6 +301,11 @@ window.MEDIN = {
     },
     {
       id: "srikandi", layout: "cover", image: "flanker",
+      film: {
+        file: "srikandi", width: 1024, height: 576, length: "1 min", ambient: true,
+        title: { en: "SriKandi, the film", ms: "SriKandi, sebuah filem" },
+        text: { en: "Masmera, Purnama, Kirana, Nona, Tun Teja and Kesuma step out of their stamps, each with her own line of verse. With The Art of Mahsuri and Wirama Dansa.", ms: "Masmera, Purnama, Kirana, Nona, Tun Teja dan Kesuma melangkah keluar dari setem masing-masing, setiap seorang dengan sebaris puisinya. Bersama The Art of Mahsuri dan Wirama Dansa." }
+      },
       label: { en: "SriKandi", ms: "SriKandi" }, name: "SriKandi", title: { en: "SriKandi", ms: "SriKandi" },
       text: {
         en: "Heroines, princesses and court beauties of Malay history and legend, each on her own postage stamp. Fifteen scents, from Mahsuri's coconut and musk to Dang Anum's chocolate and violet, and every label carries a line of verse.",

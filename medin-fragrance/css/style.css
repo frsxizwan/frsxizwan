@@ -229,6 +229,24 @@ main:focus { outline: none; }
 @media (hover: hover) { .tbl a:hover { color: var(--red-text); text-decoration-color: currentColor; } }
 .tbl.by-note td:first-child { width: 34%; }
 
+/* Films */
+.film { width: min(1147px, 100% - 2 * var(--gutter)); margin: clamp(56px, 8.3vw, 130px) auto 0; }
+.film-box { position: relative; border-radius: var(--radius); overflow: hidden; background: var(--night); }
+.film video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+.film video:focus-visible { outline-offset: -4px; }
+.film-play { position: absolute; inset: 0; width: 100%; text-align: left; }
+.film-play[hidden] { display: none; }
+.film-play:focus-visible { outline-offset: -6px; border-radius: var(--radius); }
+.film-play > span { position: absolute; left: clamp(12px, 2vw, 28px); bottom: clamp(12px, 2vw, 28px); display: flex; align-items: center; gap: 12px; padding: 7px 20px 7px 7px; border-radius: 99px; background: var(--paper); color: var(--ink); font-weight: 600; font-size: clamp(15px, 1.2vw, 18px); }
+.film-play i { width: clamp(38px, 3.4vw, 50px); aspect-ratio: 1; border-radius: 50%; background: var(--red); display: grid; place-items: center; transition: transform .5s var(--ease); }
+.film-play i::after { content: ""; width: 34%; aspect-ratio: .9; margin-left: 9%; background: var(--paper); clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.film-play small { font-size: .86em; font-weight: 400; }
+@media (hover: hover) { .film-play:hover i { transform: scale(1.12); } }
+.film figcaption { display: grid; grid-template-columns: 1fr 1.3fr; gap: 12px clamp(24px, 5vw, 80px); padding-top: 22px; }
+.film h3 { font: 500 clamp(24px, 2.3vw, 38px)/1.1 var(--display); color: var(--red); }
+.film video::cue { font-family: "Jost", sans-serif; background: rgb(29 9 12 / .78); }
+@media (max-width: 760px) { .film figcaption { grid-template-columns: 1fr; } }
+
 /* Map with a list beside it */
 .atlas { display: grid; grid-template-columns: minmax(0, 420fr) minmax(0, 796fr); gap: clamp(28px, 7vw, 120px); align-items: start; padding: clamp(40px, 6.9vw, 110px) var(--gutter) 0; }
 .legend { position: sticky; top: clamp(24px, 9svh, 100px); display: grid; gap: 12px; }
