@@ -22,6 +22,7 @@ Open `index.html` in a browser. There is nothing to install or build.
    `assets/art/dara.webp` (label portrait, 900 px wide), `assets/scene/dara.webp` (full artwork, 1200 × 1200).
 2. Copy any `{ slug: ... }` line in section 5 of `js/content.js` and change its values. Its page, card, table row and note links appear by themselves at `#dara`.
 3. No bottle picture yet? Add `bottle: false` to that line and skip the bottle file. The tube is shown on its own. Delete `bottle: false` once you add the file.
+4. No pictures at all? List the name and notes under `more` in its series (section 4). It appears as plain text until you have the pictures.
 
 ## Add a film to a series
 

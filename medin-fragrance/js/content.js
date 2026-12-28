@@ -20,16 +20,17 @@ window.MEDIN = {
     email: "medinfragrance@gmail.com",
     price: "RM89",
     size: "50 ml",
-    boutique: { name: "Medin Boutique 2.0", lines: ["StarParc Point, Setapak", "Kuala Lumpur"], map: "https://www.google.com/maps/search/?api=1&query=Medin+Boutique+StarParc+Point+Setapak" },
+    boutique: { name: "Medin Boutique 2.0", lines: ["StarParc Point, Setapak", "Kuala Lumpur"], map: "https://www.google.com/maps/search/?api=1&query=3.204725,101.721961", waze: "https://waze.com/ul/hw2864xrsv" },
     shops: [
-      { name: "TikTok Shop", url: "https://www.tiktok.com/@medinfragrance" },
+      { name: "TikTok Shop", url: "https://www.tiktok.com/@medin_fragrance" },
       { name: "Shopee", url: "https://shopee.com.my/search?keyword=medin%20fragrance" }
     ],
     social: [
       { name: "Instagram", url: "https://www.instagram.com/medinfragrance" },
-      { name: "TikTok", url: "https://www.tiktok.com/@medinfragrance" },
+      { name: "TikTok", url: "https://www.tiktok.com/@medin_fragrance" },
       { name: "Threads", url: "https://www.threads.com/@medinfragrance" },
-      { name: "Facebook", url: "https://www.facebook.com/medinfragrance/" }
+      { name: "Facebook", url: "https://www.facebook.com/medinfragrance/" },
+      { name: "WhatsApp", url: "https://wa.me/60126996196" }
     ]
   },
 
@@ -49,6 +50,7 @@ window.MEDIN = {
     language: { en: "Language", ms: "Bahasa" },
     discover: { en: "Discover the scent", ms: "Kenali haruman" },
     drag: { en: "Drag", ms: "Tarik" },
+    more: { en: "Also in this series", ms: "Turut dalam siri ini" },
     watch: { en: "Watch the film", ms: "Tonton filem" },
     previous: { en: "Previous", ms: "Sebelum" },
     next: { en: "Next", ms: "Seterusnya" },
@@ -264,8 +266,8 @@ window.MEDIN = {
     privacy: {
       title: { en: "Privacy", ms: "Privasi" },
       text: {
-        en: ["This website sets no cookies, runs no analytics and has no forms, so it collects nothing about you.", "Links to TikTok, Shopee, Instagram, Threads, Facebook and Google Maps open those services, which follow their own privacy policies.", "Questions about privacy? Write to medinfragrance@gmail.com."],
-        ms: ["Laman web ini tidak menggunakan kuki, tidak menjalankan analitik dan tiada borang, jadi ia tidak mengumpul apa-apa tentang anda.", "Pautan ke TikTok, Shopee, Instagram, Threads, Facebook dan Google Maps membuka perkhidmatan tersebut, yang mengikut dasar privasi masing-masing.", "Ada soalan tentang privasi? Tulis kepada medinfragrance@gmail.com."]
+        en: ["This website sets no cookies, runs no analytics and has no forms, so it collects nothing about you.", "Links to TikTok, Shopee, Instagram, Threads, Facebook, WhatsApp, Google Maps and Waze open those services, which follow their own privacy policies.", "Questions about privacy? Write to medinfragrance@gmail.com."],
+        ms: ["Laman web ini tidak menggunakan kuki, tidak menjalankan analitik dan tiada borang, jadi ia tidak mengumpul apa-apa tentang anda.", "Pautan ke TikTok, Shopee, Instagram, Threads, Facebook, WhatsApp, Google Maps dan Waze membuka perkhidmatan tersebut, yang mengikut dasar privasi masing-masing.", "Ada soalan tentang privasi? Tulis kepada medinfragrance@gmail.com."]
       }
     }
   },
@@ -277,6 +279,7 @@ window.MEDIN = {
              "table" = centred text, wide picture, table, then a row of cards
              "map"   = centred text, a list of scents beside a picture you can click, then a row of cards
      film:   optional, for any series. "ambient: true" plays it silently until someone presses the button.
+     more:   optional. Scents without pictures yet, shown as a plain list of names and notes.
      spots:  only for "map". Where each scent sits on the picture, in percent: [left, top, width, height] */
   series: [
     {
@@ -286,6 +289,13 @@ window.MEDIN = {
         en: "Our signature line-up since 2023: the city, one landmark at a time. Some of these scents became bestsellers, some are underrated and some have been discontinued. Which one is your favourite?",
         ms: "Barisan utama kami sejak 2023: kota ini, satu mercu tanda demi satu. Ada haruman yang menjadi paling laris, ada yang kurang diberi perhatian dan ada yang sudah dihentikan. Yang mana satu kegemaran anda?"
       },
+      more: [
+        { name: "Jalan Bukit Bintang", notes: ["Blackcurrant", "Tobacco", "Frankincense", "Agarwood"] },
+        { name: "Jalan Hang Kasturi", notes: ["Orange", "Gardenia", "Jasmine"] },
+        { name: "Jalan Tangsi", notes: ["Bergamot", "Lavender", "Neroli", "Musk mallow"] },
+        { name: "Jalan Tuanku Abdul Halim", notes: ["Watery", "Rose", "Oud", "Patchouli"] },
+        { name: "Kuala Lumpur City Centre", notes: ["Fresh spicy", "Chocolate", "Leather"] }
+      ],
       hint: { en: "Choose a landmark on the map, or a name below", ms: "Pilih mercu tanda pada peta, atau nama di bawah" },
       alt: { en: "Hand-drawn map of Kuala Lumpur with the landmarks behind the Kuala Lumpur Series", ms: "Peta Kuala Lumpur lukisan tangan dengan mercu tanda di sebalik Siri Kuala Lumpur" },
       spots: { merdeka: [41.1, 82.8, 17.4, 8.6],
@@ -301,6 +311,9 @@ window.MEDIN = {
     },
     {
       id: "srikandi", layout: "cover", image: "flanker",
+      more: [
+        { name: "Purnama", notes: ["Lychee", "Peach", "Peony", "Musk"] }
+      ],
       film: {
         file: "srikandi", width: 1024, height: 576, length: "1 min", ambient: true,
         title: { en: "SriKandi, the film", ms: "SriKandi, sebuah filem" },
@@ -332,8 +345,20 @@ window.MEDIN = {
       id: "zoo", layout: "table", image: "zoo-top",
       label: { en: "Zoo Malaya", ms: "Zoo Malaya" }, name: "Zoo Malaya", title: { en: "Zoo\nMalaya", ms: "Zoo\nMalaya" },
       text: {
-        en: "Malaysian wildlife in batik and floral shirts. The tiger wears bergamot and civet, the elephant lavender and oakmoss, and the bear, of course, honey.",
-        ms: "Hidupan liar Malaysia berbaju batik dan kemeja berbunga. Harimau memakai bergamot dan civet, gajah lavender dan lumut oak, dan beruang, sudah tentu, madu."
+        en: "Ten animals in batik and floral shirts, by two local perfumers: Fayzi of Bebunga and Fida Sabihim of Bunga & Rimba. The tiger wears bergamot and civet, the elephant lavender and oakmoss, and the bear, of course, honey.",
+        ms: "Sepuluh haiwan berbaju batik dan kemeja berbunga, hasil dua pereka wangian tempatan: Fayzi dari Bebunga dan Fida Sabihim dari Bunga & Rimba. Harimau memakai bergamot dan civet, gajah lavender dan lumut oak, dan beruang, sudah tentu, madu."
+      },
+      more: [
+        { name: "Enggang", notes: ["Lychee", "Kesidang", "Rice", "Jasmine", "Floral"] },
+        { name: "Seladang", notes: ["Dill", "Oregano", "Mimosa", "Vetiver", "Oakmoss", "Jasmine"] }
+      ]
+    },
+    {
+      id: "warisan", layout: "cover", image: "warisan",
+      label: { en: "Warisan", ms: "Warisan" }, name: "Warisan Series", title: { en: "Warisan", ms: "Warisan" },
+      text: {
+        en: "Warisan means heritage. Four scents carry names from the old Malay world: Inderaloka, Langkasuka, Temasek and Majapahit. Each was made with a local perfumer and has its own carved frame on the label.",
+        ms: "Empat haruman membawa nama dari alam Melayu lama: Inderaloka, Langkasuka, Temasek dan Majapahit. Setiap satu dihasilkan bersama pereka wangian tempatan dan berbingkai ukiran tersendiri pada labelnya."
       }
     }
   ],
@@ -352,7 +377,7 @@ window.MEDIN = {
       text: { en: "A saxophone after dark: a boozy first note, then white flowers and cacao, with an animalic growl to close the set.", ms: "Saksofon selepas senja: nota pertama yang boozy, kemudian bunga putih dan kakao, dengan dengusan animalik sebagai penutup." } },
     { slug: "rajalaut", name: "Jalan Raja Laut", series: "kl", style: "unisex", color: "#2F6FB5", bottle: false, notes: ["Apricot", "Lemon zest", "Ginger", "Ambroxan"],
       quote: "This fragrance encapsulates the essence of a distinguished leader named Raja Laut from the year 1880, capturing the city’s freshness.", quoteLang: "en",
-      text: { en: "Apricot, lemon zest and a spark of ginger above the river and the train tracks, with ambroxan down the line.", ms: "Aprikot, parutan kulit lemon dan percikan halia di atas sungai dan landasan kereta api, dengan ambroxan di hujung laluan." } },
+      text: { en: "Raja Laut was a Selangor nobleman, called \"laut\", the sea, because he is said to have been born on the water off Lukut. So the scent is sea-fresh: apricot, lemon zest and a spark of ginger, with ambroxan down the line.", ms: "Raja Laut ialah pembesar Selangor yang mendapat gelaran \"Laut\" kerana dikatakan lahir di perairan Lukut. Maka haruman ini sesegar laut: aprikot, parutan kulit lemon dan percikan halia, dengan ambroxan di hujungnya." } },
     { slug: "jamek", name: "Masjid Jamek", series: "kl", style: "unisex", color: "#4A46A8", bottle: false, notes: ["Rose", "Oakmoss", "Amber", "Oud"],
       quote: "The fragrance resembles the scenario of Mosque as the heart of the city and the unity of the community.", quoteLang: "en",
       text: { en: "Rose and oud under a painted sky, with oakmoss and amber as steady as the riverbank.", ms: "Mawar dan gaharu di bawah langit berwarna-warni, dengan lumut oak dan ambar yang teguh seperti tebing sungai." } },
@@ -471,6 +496,7 @@ window.MEDIN = {
     "Strawberry": "Strawberi", "Raspberry": "Raspberi", "Caramel": "Karamel", "Cranberry": "Kranberi", "Coconut": "Kelapa", "Coconut water": "Air kelapa", "Pear": "Pir", "Mango": "Mangga", "Cherry": "Ceri", "Ginger": "Halia", "Tuberose": "Sundal malam",
     "Tobacco": "Tembakau", "Peach": "Pic", "Lotus": "Teratai", "Pineapple": "Nanas", "Papaya": "Betik", "Hibiscus": "Bunga raya", "Cinnamon": "Kayu manis", "Pitahaya": "Buah naga", "Cupcake": "Kek cawan", "Whipped cream": "Krim putar",
     "Tangerine": "Limau mandarin", "Mountain air": "Udara gunung", "Pea": "Kacang pea", "Chestnut": "Berangan", "Tonka bean": "Kacang tonka", "Coffee": "Kopi", "Cardamom": "Buah pelaga",
-    "Sweet": "Manis", "Woody": "Kayu-kayuan", "Cacao": "Kakao", "Apricot": "Aprikot", "Lemon zest": "Parutan kulit lemon", "Oud": "Gaharu", "Smoky": "Asap", "Tea": "Teh", "Blackberry": "Beri hitam", "Orchid": "Orkid", "Seaweed": "Rumpai laut", "Ylang-ylang": "Kenanga", "Passionfruit": "Markisa"
+    "Sweet": "Manis", "Woody": "Kayu-kayuan", "Cacao": "Kakao", "Apricot": "Aprikot", "Lemon zest": "Parutan kulit lemon", "Oud": "Gaharu", "Smoky": "Asap", "Tea": "Teh", "Blackberry": "Beri hitam", "Orchid": "Orkid", "Seaweed": "Rumpai laut", "Ylang-ylang": "Kenanga", "Passionfruit": "Markisa",
+    "Blackcurrant": "Beri hitam kecil", "Frankincense": "Kemenyan Arab", "Agarwood": "Gaharu", "Orange blossom": "Bunga oren", "Watery": "Air", "Patchouli": "Nilam", "Fresh spicy": "Rempah segar", "Almond": "Badam", "Lychee": "Laici", "Peony": "Peoni", "Rice": "Beras"
   }
 };

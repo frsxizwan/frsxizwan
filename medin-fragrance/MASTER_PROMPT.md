@@ -64,7 +64,7 @@ Match the layout, proportions, section order, interactions and motion of **https
 
 ## 5. Content
 
-- Contact: `[medinfragrance@gmail.com]`, `[@medinfragrance]` on Instagram, TikTok, Threads and Facebook. Price about `[RM89]` for `[50 ml]`.
+- Contact: `[medinfragrance@gmail.com]`, `[@medinfragrance]` on Instagram, Threads and Facebook, `[@medin_fragrance]` on TikTok, WhatsApp `[60126996196]`. Price about `[RM89]` for `[50 ml]`.
 - Voice: warm, plain, a little playful. Describe what is in the bottle and who is on the label. No superlatives beyond the tagline and no invented awards, reviews or opening hours.
 - Products, one per line as `name | series | type | style | notes | verse`:
 

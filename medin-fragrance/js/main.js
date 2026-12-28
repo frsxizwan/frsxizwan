@@ -42,7 +42,8 @@
       <span class="card-name"><b>${esc(p.name)}</b><span>${esc(t(U[p.style]))}</span></span></a>`;
 
   const arrows = (cls = "") => `<div class="arrows ${cls}"><button type="button" data-go="-1" aria-label="${esc(t(U.previous))}"></button><button type="button" data-go="1" aria-label="${esc(t(U.next))}"></button></div>`;
-  const strip = (list, label) => `<div class="strip" data-slide><div class="cards" role="group" aria-label="${esc(label)}">${list.map(card).join("")}</div>${arrows()}</div>`;
+  const more = list => list ? `<div class="more"><p class="label">${esc(t(U.more))}</p><ul>${list.map(x => `<li><b>${esc(x.name)}</b><span>${esc(listNotes(x.notes))}</span></li>`).join("")}</ul></div>` : "";
+  const strip = (list, label) => !list.length ? "" : `<div class="strip" data-slide><div class="cards" role="group" aria-label="${esc(label)}">${list.map(card).join("")}</div>${arrows()}</div>`;
   const gallery = (slides, label, start = 0) => `<div class="strip gal-wrap" data-slide data-start="${start}"><div class="gal" role="group" aria-label="${esc(label)}" data-cursor="drag">${slides.join("")}</div>${arrows("mid")}</div>`;
   const sizes = `<div><p class="label">${"{size}"}</p><div class="chips"><span class="chip">${esc(S.size)}</span></div></div>`;
   const sizeBlock = () => sizes.replace("{size}", esc(t(U.size)));
@@ -82,11 +83,11 @@
       </section>`,
 
     collection: () => hero(P.collection) + M.series.map(s => {
-      const list = inSeries(s.id), cards = film(s.film) + strip(list, s.name), open = `<section class="sec" id="s-${s.id}" data-pill="${esc(t(s.label))}">`;
+      const list = inSeries(s.id), cards = film(s.film) + strip(list, s.name) + (s.layout === "table" ? "" : more(s.more)), open = `<section class="sec" id="s-${s.id}" data-pill="${esc(t(s.label))}">`;
       if (s.layout === "cover") return `${open}${title(s.title, "t-big")}
-          <div class="row"><div class="pic top"><img src="assets/cover/${s.image}.webp" alt="" loading="lazy"></div><div class="aside"><p class="t-20">${esc(t(s.text))}</p>${sizeBlock()}</div></div>${cards}</section>`;
+          <div class="row"><div class="pic top"><img src="assets/cover/${s.image}.webp" alt="" loading="lazy"></div><div class="aside"><p class="t-20">${esc(t(s.text))}</p>${list.length ? sizeBlock() : ""}</div></div>${cards}</section>`;
       if (s.layout === "pair") return `${open}${title(s.title, "t-big")}
-          <div class="row pair"><div class="cards">${list.slice(0, 2).map(card).join("")}${list.length === 1 ? portraitCard(list[0]) : ""}</div><div class="aside"><p class="t-20">${esc(t(s.text))}</p>${sizeBlock()}</div></div>${film(s.film)}</section>`;
+          <div class="row pair"><div class="cards">${list.slice(0, 2).map(card).join("")}${list.length === 1 ? portraitCard(list[0]) : ""}</div><div class="aside"><p class="t-20">${esc(t(s.text))}</p>${sizeBlock()}</div></div>${film(s.film)}${more(s.more)}</section>`;
       if (s.layout === "band") return `<section class="sec has-band" id="s-${s.id}" data-pill="${esc(t(s.label))}">
           <div class="band">${title(s.title, "")}<img src="assets/cut/${s.image}.webp" alt="" loading="lazy"></div>
           <p class="lead t-20">${esc(t(s.text))}</p><div class="sizes centre">${sizeBlock()}</div>${cards}</section>`;
@@ -96,7 +97,7 @@
       return `${open}${title(s.title, "t-big")}<p class="lead t-20">${esc(t(s.text))}</p>
           <div class="wide"><img src="assets/cover/${s.image}.webp" alt="" loading="lazy"></div>
           <table class="tbl"><thead><tr><th scope="col">${esc(t(U.scent))}</th><th scope="col">${esc(t(U.notes))}</th><th scope="col" class="r">${esc(t(U.size))}</th></tr></thead>
-          <tbody>${list.map(p => `<tr><td><a href="#${p.slug}">${esc(p.name)}</a></td><td>${esc(listNotes(p.notes))}</td><td class="r">${esc(S.size)}</td></tr>`).join("")}</tbody></table>${cards}</section>`;
+          <tbody>${list.map(p => `<tr><td><a href="#${p.slug}">${esc(p.name)}</a></td><td>${esc(listNotes(p.notes))}</td><td class="r">${esc(S.size)}</td></tr>`).join("")}${(s.more || []).map(x => `<tr><td>${esc(x.name)}</td><td>${esc(listNotes(x.notes))}</td><td class="r">${esc(S.size)}</td></tr>`).join("")}</tbody></table>${cards}</section>`;
     }).join("") + bleed(P.collection.outro),
 
     notes: () => hero(P.notes, "tint") + P.notes.families.map(f => `<section class="sec" id="s-${f.id}" data-pill="${esc(t(f.label))}">
@@ -133,7 +134,7 @@
   };
 
   const links = a => `<ul>${a.map(l => `<li><a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.name)}</a></li>`).join("")}</ul>`;
-  const boutique = () => `<p>${esc(S.boutique.name)}<br>${S.boutique.lines.map(esc).join("<br>")}</p><a class="inline" style="text-decoration-color:currentColor" href="${esc(S.boutique.map)}" target="_blank" rel="noopener">Google Maps</a>`;
+  const boutique = () => `<p>${esc(S.boutique.name)}<br>${S.boutique.lines.map(esc).join("<br>")}</p><a class="inline" style="text-decoration-color:currentColor" href="${esc(S.boutique.map)}" target="_blank" rel="noopener">Google Maps</a>${S.boutique.waze ? `<br><a class="inline" style="text-decoration-color:currentColor" href="${esc(S.boutique.waze)}" target="_blank" rel="noopener">Waze</a>` : ""}`;
   const portraitCard = p => `<a class="card full" href="#${p.slug}" draggable="false"><img class="a" src="${img("art", p.slug)}" alt="" loading="lazy" draggable="false"><span class="card-name"><b>${esc(p.name)}</b><span>${esc(t(U[p.style]))}</span></span></a>`;
 
   const productView = p => {
@@ -544,5 +545,9 @@
   }
 
   go(true);
-  if (document.fonts) document.fonts.ready.then(() => { fit(); if (motion) ST.refresh(); });
+  if (document.fonts) {
+    /* a page can be the first to use a font, so measure the titles again each time one arrives */
+    const again = () => { fit(); if (motion) ST.refresh(); };
+    document.fonts.ready.then(again); document.fonts.addEventListener("loadingdone", again);
+  }
 })();
