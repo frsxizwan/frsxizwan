@@ -10,7 +10,7 @@ Open `index.html` in a browser. There is nothing to install or build.
 | Which scents ride the flower on the home page | `js/content.js`, `pages.home.slider` |
 | The order or layout of the series | `js/content.js`, section 4 |
 | Colours, fonts, corner radius, spacing | `css/style.css`, the `:root` block at the top |
-| Logo | the five files in `assets/logo/` (keep the names) |
+| Logo | the six files in `assets/logo/` (keep the names) |
 | Pictures | replace the file in `assets/`, keep the name |
 
 ## Add a scent
