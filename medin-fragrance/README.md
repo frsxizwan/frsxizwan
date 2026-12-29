@@ -5,10 +5,11 @@ Open `index.html` in a browser. There is nothing to install or build.
 | To change | Edit |
 | --- | --- |
 | Any words, English or Malay | `js/content.js`, section 3 (pages) or 2 (labels) |
-| Email, price, size, boutique, shop and social links | `js/content.js`, section 1 |
+| Email, usual bottle size, boutique, shop and social links | `js/content.js`, section 1 |
 | A scent's name, notes, verse, description, colour | `js/content.js`, section 5 |
 | Which scents ride the flower on the home page | `js/content.js`, `pages.home.slider` |
 | The order or layout of the series | `js/content.js`, section 4 |
+| Prices and sold-out series | `js/content.js`, section 4: `price: "RM89"` and `soldOut: true` on the series. Put them on a single scent in section 5 to change only that one; `soldOut: false` there brings one scent back |
 | Customer reviews | `js/content.js`, section 6; their photos are in `assets/review/` |
 | The rating line, the pop-up title, text and photos | `js/content.js`, `pages.reviews`; the photos are in `assets/popup/` |
 | Which landmarks on the Kuala Lumpur map can be clicked | `js/content.js`, section 4, `spots` |

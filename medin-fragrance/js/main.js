@@ -39,14 +39,17 @@
   const card = p => `<a class="card" href="#${p.slug}" draggable="false" style="--c:${p.color}">
       <img class="a${stamp(p)}" src="${img("art", p.slug)}" alt="" loading="lazy" draggable="false">
       <span class="duo${solo(p)}">${pack(p)}</span>
-      <span class="card-name"><b>${esc(p.name)}</b><span>${esc(t(U[p.style]))}</span></span></a>`;
+      <span class="card-name"><b>${esc(p.name)}</b><span>${esc(t(soldOut(seriesOf(p.series), p) ? U.soldOut : U[p.style]))}</span></span></a>`;
 
   const arrows = (cls = "") => `<div class="arrows ${cls}"><button type="button" data-go="-1" aria-label="${esc(t(U.previous))}"></button><button type="button" data-go="1" aria-label="${esc(t(U.next))}"></button></div>`;
   const more = list => list ? `<div class="more"><p class="label">${esc(t(U.more))}</p><ul>${list.map(x => `<li><b>${esc(x.name)}</b><span>${esc(listNotes(x.notes))}</span></li>`).join("")}</ul></div>` : "";
   const strip = (list, label) => !list.length ? "" : `<div class="strip" data-slide><div class="cards" role="group" aria-label="${esc(label)}">${list.map(card).join("")}</div>${arrows()}</div>`;
   const gallery = (slides, label, start = 0) => `<div class="strip gal-wrap" data-slide data-start="${start}"><div class="gal" role="group" aria-label="${esc(label)}" data-cursor="drag">${slides.join("")}</div>${arrows("mid")}</div>`;
   const sizeOf = (s, p = {}) => p.size || s.size || S.size;
-  const sizeBlock = size => `<div><p class="label">${esc(t(U.size))}</p><div class="chips"><span class="chip">${esc(size)}</span></div></div>`;
+  const priceOf = (s, p = {}) => p.price || s.price || "";
+  const soldOut = (s, p = {}) => !!(p.soldOut ?? s.soldOut);
+  const offer = (s, p, tag = true) => `<div class="offer"><div><p class="label">${esc(t(U.size))}</p><div class="chips"><span class="chip">${esc(sizeOf(s, p))}</span></div></div>${priceOf(s, p) ? `<div><p class="label">${esc(t(U.price))}</p><p class="price">${esc(priceOf(s, p))}</p></div>` : ""}${tag && soldOut(s, p) ? `<p class="sold">${esc(t(U.soldOut))}</p>` : ""}</div>`;
+  const sizeCell = (s, p) => `<td class="r">${[sizeOf(s, p), priceOf(s, p), soldOut(s, p) && t(U.soldOut)].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join(" ")}</td>`;
 
   /* Customer reviews */
   const starRow = () => `<span class="stars" role="img" aria-label="${esc(t(U.stars))}"></span>`;
@@ -91,7 +94,7 @@
       </section>`,
 
     collection: () => hero(P.collection) + M.series.map(s => {
-      const list = s.picks ? s.picks.map(x => bySlug[x]) : inSeries(s.id), size = sizeBlock(sizeOf(s));
+      const list = s.picks ? s.picks.map(x => bySlug[x]) : inSeries(s.id), size = offer(s);
       const cards = film(s.film) + strip(list, s.name) + (s.layout === "table" ? "" : more(s.more)), open = `<section class="sec" id="s-${s.id}" data-pill="${esc(t(s.label))}">`;
       if (s.layout === "cover") return `${open}${title(s.title, "t-big")}
           <div class="row${s.tall ? " tall" : ""}"><div class="pic top"><img src="assets/cover/${s.image}.webp" alt="" loading="lazy"></div><div class="aside"><p class="t-20">${esc(t(s.text))}</p>${list.length && !s.picks ? size : ""}</div></div>${cards}</section>`;
@@ -102,13 +105,13 @@
           <p class="lead t-20">${esc(t(s.text))}</p><div class="sizes centre">${size}</div>${cards}</section>`;
       if (s.layout === "duo") return `${open}${title(s.title, "t-big")}<p class="lead t-20">${esc(t(s.text))}</p>
           <div class="two">${s.images.map(x => `<img src="assets/cover/${x}.webp" alt="" loading="lazy" width="960" height="1280">`).join("")}</div><div class="sizes centre">${size}</div>${cards}</section>`;
-      if (s.layout === "map") return `${open}${title(s.title, "t-big")}<p class="lead t-20">${esc(t(s.text))}</p>
-          <div class="atlas"><div class="legend"><p class="label">${esc(t(s.hint))}</p><ul>${list.map(p => `<li><a href="#${p.slug}" data-spot="${p.slug}"><b>${esc(p.name)}</b><span>${esc(listNotes(p.notes))}</span></a></li>`).join("")}</ul>${size}</div>
+      if (s.layout === "map") return `${open}${title(s.title, "t-big")}<p class="lead t-20">${esc(t(s.text))}</p><div class="sizes centre">${size}</div>
+          <div class="atlas"><div class="legend"><p class="label">${esc(t(s.hint))}</p><ul>${list.map(p => `<li><a href="#${p.slug}" data-spot="${p.slug}"><b>${esc(p.name)}</b><span>${esc(listNotes(p.notes))}</span></a></li>`).join("")}</ul></div>
           <div class="map"><img src="assets/cover/${s.image}.webp" alt="${esc(t(s.alt))}" loading="lazy" width="1460" height="2068">${list.filter(p => s.spots[p.slug]).map(p => `<a class="spot" href="#${p.slug}" data-spot="${p.slug}" data-cursor="discover" tabindex="-1" aria-hidden="true" style="${["left", "top", "width", "height"].map((k, i) => `${k}:${s.spots[p.slug][i]}%`).join(";")}"></a>`).join("")}</div></div>${cards}</section>`;
       return `${open}${title(s.title, "t-big")}<p class="lead t-20">${esc(t(s.text))}</p>
           <div class="wide${s.emblem ? " emblem" : ""}"><img src="assets/cover/${s.image}.webp" alt="" loading="lazy"></div>
-          <table class="tbl"><thead><tr><th scope="col">${esc(t(U.scent))}</th><th scope="col">${esc(t(U.notes))}</th><th scope="col" class="r">${esc(t(U.size))}</th></tr></thead>
-          <tbody>${list.map(p => `<tr><td><a href="#${p.slug}">${esc(p.name)}</a></td><td>${esc(listNotes(p.notes))}</td><td class="r">${esc(sizeOf(s, p))}</td></tr>`).join("")}${(s.more || []).map(x => `<tr><td>${esc(x.name)}</td><td>${esc(listNotes(x.notes))}</td><td class="r">${esc(sizeOf(s))}</td></tr>`).join("")}</tbody></table>${cards}</section>`;
+          <table class="tbl"><thead><tr><th scope="col">${esc(t(U.scent))}</th><th scope="col">${esc(t(U.notes))}</th><th scope="col" class="r">${esc(t(priceOf(s) ? U.sizePrice : U.size))}</th></tr></thead>
+          <tbody>${list.map(p => `<tr><td><a href="#${p.slug}">${esc(p.name)}</a></td><td>${esc(listNotes(p.notes))}</td>${sizeCell(s, p)}</tr>`).join("")}${(s.more || []).map(x => `<tr><td>${esc(x.name)}</td><td>${esc(listNotes(x.notes))}</td>${sizeCell(s)}</tr>`).join("")}</tbody></table>${cards}</section>`;
     }).join("") + bleed(P.collection.outro),
 
     notes: () => hero(P.notes, "tint") + P.notes.families.map(f => `<section class="sec" id="s-${f.id}" data-pill="${esc(t(f.label))}">
@@ -155,7 +158,7 @@
 
   const links = a => `<ul>${a.map(l => `<li><a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.name)}</a></li>`).join("")}</ul>`;
   const boutique = () => `<p>${esc(S.boutique.name)}<br>${S.boutique.lines.map(esc).join("<br>")}</p><a class="inline" style="text-decoration-color:currentColor" href="${esc(S.boutique.map)}" target="_blank" rel="noopener">Google Maps</a>${S.boutique.waze ? `<br><a class="inline" style="text-decoration-color:currentColor" href="${esc(S.boutique.waze)}" target="_blank" rel="noopener">Waze</a>` : ""}`;
-  const portraitCard = p => `<a class="card full" href="#${p.slug}" draggable="false"><img class="a" src="${img("art", p.slug)}" alt="" loading="lazy" draggable="false"><span class="card-name"><b>${esc(p.name)}</b><span>${esc(t(U[p.style]))}</span></span></a>`;
+  const portraitCard = p => `<a class="card full" href="#${p.slug}" draggable="false"><img class="a" src="${img("art", p.slug)}" alt="" loading="lazy" draggable="false"><span class="card-name"><b>${esc(p.name)}</b><span>${esc(t(soldOut(seriesOf(p.series), p) ? U.soldOut : U[p.style]))}</span></span></a>`;
 
   const productView = p => {
     const s = seriesOf(p.series), mates = inSeries(p.series).filter(x => x !== p), rest = M.products.filter(x => x.series !== p.series);
@@ -165,11 +168,11 @@
     const full = [p.name, p.type].filter(Boolean).join(", ");
     return `<article class="prod">
       <div class="prod-top">${title(p.set ? p.name.replace(" & ", "\n& ") : p.name.replace(/ (?=\S+$)/, "\n"), "t-prod", "h1")}
-        <div class="prod-meta"><p><a href="#${s.id}">${esc(s.name)}</a></p><p>${p.type ? `${esc(p.type)}<br>` : ""}${esc(t(U[p.style]))}</p></div></div>
+        <div class="prod-meta"><p><a href="#${s.id}">${esc(s.name)}</a></p><p>${p.type ? `${esc(p.type)}<br>` : ""}${esc(t(U[p.style]))}${soldOut(s, p) ? `<br><span class="gone">${esc(t(U.soldOut))}</span>` : ""}</p></div></div>
       <div class="jar${solo(p)}"><img src="${img(p.bottle === false ? "tube" : "bottle", p.slug)}" alt="${esc(p.name)}" width="517" height="1300" fetchpriority="high"></div>
       <section class="intro prod-intro">${dot}${p.quote ? `<p class="quote" lang="${p.quoteLang || "ms"}">${esc(p.quote)}</p>` : ""}<p class="t-32" data-lines>${esc(t(p.text))}</p><p class="t-32"><strong>${esc(t(U.notes))}:</strong> ${esc(listNotes(p.notes))}</p>${p.parents ? `<p class="t-20"><span class="label">${esc(t(U.pairs))}</span><br>${p.parents.map(x => `<a class="under" href="#${x}">${esc(bySlug[x].name)}</a>`).join(` ${esc(t(U.and))} `)}</p>` : ""}${dot}</section>
       <section class="spec"><div><p class="label">${esc(t(U.wear))}</p><p>${esc(t(U.wearText))}</p></div>
-        <div>${sizeBlock(sizeOf(s, p))}</div><div><p class="label">${esc(t(U.buy))}</p>${links(S.shops)}</div></section>
+        <div>${offer(s, p, false)}</div><div><p class="label">${esc(t(U.buy))}</p>${soldOut(s, p) ? `<p>${esc(t(U.soldText))}</p><ul><li><a href="#collection">${esc(t(U.seeAll))}</a></li></ul>` : links(S.shops)}</div></section>
       ${gallery([
         ...(p.bottle === false ? [] : [`<div style="--c:${p.color}"><img class="fill${stamp(p)}" src="${img("art", p.slug)}" alt="" loading="lazy" draggable="false"></div>`]),
         `<div class="sq"><img class="fill" src="${img("scene", p.slug)}" alt="${esc(full)}" loading="lazy" draggable="false"></div>`,

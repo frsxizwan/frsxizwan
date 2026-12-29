@@ -12,6 +12,8 @@
    No bottle picture yet? Add  bottle: false  to the product and leave that file out.
    Bottle and box in one picture? Save it as the tube and add  bottle: false, set: true
    A real photo of the product goes in  assets/photo/  and is named with  photo: "file"
+   Prices are in section 4: add  price: "RM89"  to a series, and  soldOut: true  when it has sold out.
+   The same two options on a single product (section 5) apply to that product only.
    Customers' pictures are in  assets/review/  and the pop-up pictures in  assets/popup/
    ========================================================================== */
 window.MEDIN = {
@@ -21,7 +23,6 @@ window.MEDIN = {
     brand: "MÉDIN Fragrance",
     startLanguage: "en",
     email: "medinfragrance@gmail.com",
-    price: "RM89",
     size: "50 ml",
     boutique: { name: "Medin Boutique 2.0", lines: ["StarParc Point, Setapak", "Kuala Lumpur"], map: "https://www.google.com/maps/search/?api=1&query=3.204725,101.721961", waze: "https://waze.com/ul/hw2864xrsv" },
     shops: [
@@ -67,6 +68,11 @@ window.MEDIN = {
     previous: { en: "Previous", ms: "Sebelum" },
     next: { en: "Next", ms: "Seterusnya" },
     size: { en: "Size", ms: "Saiz" },
+    price: { en: "Price", ms: "Harga" },
+    sizePrice: { en: "Size and price", ms: "Saiz dan harga" },
+    soldOut: { en: "Sold out", ms: "Habis dijual" },
+    soldText: { en: "This scent is sold out.", ms: "Haruman ini sudah habis dijual." },
+    seeAll: { en: "See the whole collection", ms: "Lihat seluruh koleksi" },
     scent: { en: "Scent", ms: "Haruman" },
     note: { en: "Note", ms: "Nota" },
     foundIn: { en: "Found in", ms: "Terdapat dalam" },
@@ -185,7 +191,7 @@ window.MEDIN = {
           title: { en: "Online, to your door", ms: "Dalam talian, ke pintu rumah" },
           image: "assets/cover/poster-bidasari.webp",
           where: { en: "TikTok Shop and Shopee Malaysia", ms: "TikTok Shop dan Shopee Malaysia" },
-          visit: { en: "A 50 ml bottle is around RM89 on TikTok Shop. Shopee also carries smaller sizes when you want to try before you commit.", ms: "Sebotol 50 ml sekitar RM89 di TikTok Shop. Shopee turut menawarkan saiz lebih kecil jika anda ingin mencuba dahulu." },
+          visit: { en: "Most 50 ml bottles are around RM89 on TikTok Shop, and the 30 ml Armada and Hybrid bottles are RM89 too. Shopee also carries smaller sizes when you want to try before you commit.", ms: "Kebanyakan botol 50 ml sekitar RM89 di TikTok Shop, dan botol 30 ml Armada dan Hybrid juga RM89. Shopee turut menawarkan saiz lebih kecil jika anda ingin mencuba dahulu." },
           find: { en: "The latest releases, and smaller 15 to 30 ml sizes on Shopee.", ms: "Keluaran terkini, serta saiz kecil 15 hingga 30 ml di Shopee." }
         },
         {
@@ -322,7 +328,7 @@ window.MEDIN = {
      spots:  only for "map". Where each scent sits on the picture, in percent: [left, top, width, height] */
   series: [
     {
-      id: "kl", layout: "map", image: "kl-map",
+      id: "kl", layout: "map", image: "kl-map", price: "RM159", soldOut: true,
       label: { en: "Kuala Lumpur", ms: "Kuala Lumpur" }, name: "Kuala Lumpur Series", title: { en: "Kuala\nLumpur", ms: "Kuala\nLumpur" },
       text: {
         en: "Our signature line-up since 2023: the city, one landmark at a time. Some of these scents became bestsellers, some are underrated and some have been discontinued. Which one is your favourite?",
@@ -404,7 +410,7 @@ window.MEDIN = {
       }
     },
     {
-      id: "armada", layout: "duo", images: ["armada", "armada-tubes"], size: "30 ml",
+      id: "armada", layout: "duo", images: ["armada", "armada-tubes"], size: "30 ml", price: "RM89",
       label: { en: "Armada", ms: "Armada" }, name: "Armada Series", title: { en: "Armada", ms: "Armada" },
       text: {
         en: "Five men of the old Malay court and its ships: a king, an admiral, a sea captain, a warrior and a knight. Each one stands in a gold frame above his own line of verse, in a 30 ml Eau de Parfum.",
@@ -412,7 +418,7 @@ window.MEDIN = {
       }
     },
     {
-      id: "hybrid", layout: "table", image: "hybrid", emblem: true, size: "30 ml",
+      id: "hybrid", layout: "table", image: "hybrid", emblem: true, size: "30 ml", price: "RM89",
       label: { en: "Hybrid", ms: "Hybrid" }, name: "Hybrid Series", title: { en: "Hybrid", ms: "Hybrid" },
       text: {
         en: "Two scents from our other series, blended into one bottle. There are eight pairs, each drawn as a playing card with both characters on the label.",
