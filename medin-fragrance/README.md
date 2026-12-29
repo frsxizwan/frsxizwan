@@ -18,7 +18,7 @@ Open `index.html` in a browser to see the pages. There is nothing to install or 
 | Customer reviews | `js/content.js`, section 6; their photos are in `assets/review/` |
 | The rating line, the pop-up title, text and photos | `js/content.js`, `pages.reviews`; the photos are in `assets/popup/` |
 | Which landmarks on the Kuala Lumpur map can be clicked | `js/content.js`, section 4, `spots` |
-| Background music | put the file in `assets/sound/` and write its name at `music` in `js/content.js`, section 1. Only use music you own or have a licence for |
+| Background music | put the file in `assets/sound/` and write its name at `music` in `js/content.js`, section 1. Only use music you own or have a licence for. Now: a shorter edit of "BGM Malaysia Baju Kurung Melody" by audiobay, from Pixabay (245594). How loud it plays is `VOLUME` in `js/sound.js` |
 | The sound effects | `FX` in `js/sound.js`: the clink, the spray and the order chime |
 | A film | replace the `.mp4` and the `.webp` still in `assets/film/` (keep the names); its title, text and subtitles are the `film` blocks in `js/content.js` |
 | Colours, fonts, corner radius, spacing | `css/style.css`, the `:root` block at the top |

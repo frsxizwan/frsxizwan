@@ -25,7 +25,7 @@ window.MEDIN = {
     startLanguage: "en",
     email: "medinfragrance@gmail.com",
     size: "50 ml",
-    music: "",   /* for example "music.mp3"; leave it empty for no music */
+    music: "baju-kurung.mp3",   /* the file in assets/sound/; leave it empty for no music */
     boutique: { name: "Medin Boutique 2.0", lines: ["StarParc Point, Setapak", "Kuala Lumpur"], map: "https://www.google.com/maps/search/?api=1&query=3.204725,101.721961", waze: "https://waze.com/ul/hw2864xrsv" },
     shops: [
       { name: "TikTok Shop", url: "https://www.tiktok.com/@medin_fragrance" },
