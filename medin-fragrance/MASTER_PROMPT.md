@@ -82,7 +82,7 @@ Match the layout, proportions, section order, interactions and motion of **https
 
 ## 6. Content
 
-- Contact: `[medinfragrance@gmail.com]`, `[@medinfragrance]` on Instagram, Threads and Facebook, `[@medin_fragrance]` on TikTok, WhatsApp `[60126996196]`. Starting prices: `[SriKandi, Teruna & Dara and Studio Jalan Ampas: 15 ml RM39, 30 ml RM65, 50 ml RM89. Kuala Lumpur and Zoo Malaya: 15 ml RM65, 30 ml RM109, 50 ml RM159; Bukit Nanas 15 ml RM39. Warisan: 50 ml RM329. Armada and Hybrid: 30 ml RM89]`. Show the price beside the size.
+- Contact: `[medinfragrance@gmail.com]`, `[@medinfragrance]` on Instagram, Threads and Facebook, `[@medin_fragrance]` on TikTok, WhatsApp `[60126996196]`. Starting prices: `[SriKandi, Teruna & Dara and Studio Jalan Ampas: 15 ml RM39, 30 ml RM69, 50 ml RM89. Kuala Lumpur and Zoo Malaya: 15 ml RM65, 30 ml RM109, 50 ml RM159; Bukit Nanas 15 ml RM39. Warisan: 50 ml RM329. Armada and Hybrid: 30 ml RM89]`. Show the price beside the size.
 - Voice: warm, plain, a little playful. Describe what is in the bottle and who is on the label. No superlatives beyond the tagline and no invented awards, reviews or opening hours.
 - Products, one per line as `name | series | type | style | notes | verse`:
 

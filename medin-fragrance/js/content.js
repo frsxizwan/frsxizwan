@@ -383,7 +383,7 @@ window.MEDIN = {
      emblem: only for "table". The picture is a logo on white, so it blends into the page.
      price:  in ringgit. stock: 0 shows "Ask on WhatsApp" in place of "Add to bag"; leave it out if you don't count bottles.
      size:   optional. The usual size, which "price" belongs to. Leave it out for the usual size in section 1.
-     sizes:  optional. Other sizes and their prices:  sizes: { "15 ml": 39, "30 ml": 65 }  One scent can have its own prices in section 5.
+     sizes:  optional. Other sizes and their prices:  sizes: { "15 ml": 39, "30 ml": 69 }  One scent can have its own prices in section 5.
      picks:  optional. Shows these scents from other series instead of its own.
      film:   optional, for any series. "ambient: true" plays it silently until someone presses the button.
      more:   optional. Scents without pictures yet, shown as a plain list of names and notes.
@@ -417,7 +417,7 @@ window.MEDIN = {
                saloma: [75.6, 15.7, 19.7, 8.3] }
     },
     {
-      id: "srikandi", layout: "cover", image: "flanker", price: 89, sizes: { "15 ml": 39, "30 ml": 65 },
+      id: "srikandi", layout: "cover", image: "flanker", price: 89, sizes: { "15 ml": 39, "30 ml": 69 },
       more: [
         { name: "Purnama", notes: ["Lychee", "Peach", "Peony", "Musk"] }
       ],
@@ -433,7 +433,7 @@ window.MEDIN = {
       }
     },
     {
-      id: "teruna-dara", layout: "pair", price: 89, sizes: { "15 ml": 39, "30 ml": 65 },
+      id: "teruna-dara", layout: "pair", price: 89, sizes: { "15 ml": 39, "30 ml": 69 },
       label: { en: "Teruna & Dara", ms: "Teruna & Dara" }, name: "Teruna & Dara", title: { en: "Teruna\n& Dara", ms: "Teruna\n& Dara" },
       text: {
         en: "A young man, a young woman and a garden in full bloom. Teruna opens on pear and lavender, then settles into cinnamon and vanilla.",
@@ -444,7 +444,7 @@ window.MEDIN = {
       ]
     },
     {
-      id: "jalanampas", layout: "band", image: "sja-cast", price: 89, sizes: { "15 ml": 39, "30 ml": 65 },
+      id: "jalanampas", layout: "band", image: "sja-cast", price: 89, sizes: { "15 ml": 39, "30 ml": 69 },
       label: { en: "Jalan Ampas", ms: "Jalan Ampas" }, name: "Studio Jalan Ampas", title: { en: "Jalan\nAmpas", ms: "Jalan\nAmpas" },
       text: {
         en: "Nine scents for the golden age of Malay cinema and the studio at Jalan Ampas. Hand-lettered titles, matinee colours and a cast you can recognise from across the room, in a lighter Eau de Toilette.",

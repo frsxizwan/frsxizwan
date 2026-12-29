@@ -36,7 +36,7 @@ Once the shop is online, use **Add a scent** in the admin. To add one to the fil
 
 5. Bottle and box in one picture, like the Hybrid Series? Save it as `assets/tube/name.webp` and add `bottle: false, set: true`. `parents: ["ratna", "kesuma"]` links the two scents it is made from.
 6. A customer's photo of the product: put it in `assets/photo/` and add `photo: "file name"`. It joins the gallery on the scent's page.
-7. A different usual size: add `size: "30 ml"` to the series, or to one scent. More sizes beside it: `sizes: { "15 ml": 39, "30 ml": 65 }`.
+7. A different usual size: add `size: "30 ml"` to the series, or to one scent. More sizes beside it: `sizes: { "15 ml": 39, "30 ml": 69 }`.
 
 ## Add a review
 

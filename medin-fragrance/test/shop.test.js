@@ -48,7 +48,7 @@ after(async () => { hitpay.close(); await db.pool.end(); });
 
 test("the shop starts closed and refuses orders until it is opened", async () => {
   const a = browser(), w = await a("shop"); assert.equal(w.headers.get("cache-control"), "no-store"); assert.equal(w.data.open, false); assert.equal(w.data.skus.length, 145); assert.equal(w.data.business, null); assert.deepEqual(w.data.ship, { west: 800, east: 1500, free: 15000 });
-  const price = (slug, size) => w.data.skus.find(k => k.slug === slug && k.size === size)?.price; assert.deepEqual([["jamek", "50 ml"], ["jamek", "30 ml"], ["jamek", "15 ml"], ["bukitnanas", "15 ml"], ["mahsuri", "50 ml"], ["mahsuri", "30 ml"], ["mahsuri", "15 ml"], ["temasek", "15 ml"], ["satria", "30 ml"], ["satria", "15 ml"]].map(x => price(...x)), [15900, 10900, 6500, 3900, 8900, 6500, 3900, undefined, 8900, undefined]); assert.ok(w.data.skus.every(k => k.stock === null));
+  const price = (slug, size) => w.data.skus.find(k => k.slug === slug && k.size === size)?.price; assert.deepEqual([["jamek", "50 ml"], ["jamek", "30 ml"], ["jamek", "15 ml"], ["bukitnanas", "15 ml"], ["mahsuri", "50 ml"], ["mahsuri", "30 ml"], ["mahsuri", "15 ml"], ["temasek", "15 ml"], ["satria", "30 ml"], ["satria", "15 ml"]].map(x => price(...x)), [15900, 10900, 6500, 3900, 8900, 6900, 3900, undefined, 8900, undefined]); assert.ok(w.data.skus.every(k => k.stock === null));
   await join(a, "early@shop.test"); assert.equal((await a("orders", order([{ sku: "MF-ARM-SATRIA-30", qty: 1 }], 8810))).data.error, "closed");
   await db.q("update settings set value = 'true' where key = 'open'"); assert.equal((await a("shop")).data.open, true);
 });
@@ -80,7 +80,7 @@ test("orders: the server sets the price, takes the first-order discount once and
   assert.equal((await callback(bill, 28620)).status, 200); assert.equal((await callback(bill, 28620)).status, 200); assert.equal(await back(a, bill), `thanks-${o.data.id}`);
   assert.equal((await a("orders")).data[0].status, "paid"); assert.equal(await stock("MF-ZOO-HARIMAU-50"), 1); assert.equal((await a("me")).data.first, false);
   assert.equal((await a("orders", order([{ sku: "MF-ZOO-HARIMAU-50", qty: 1 }], 15900 - 1590))).data.total, 15900);
-  assert.equal((await a("orders", order([{ sku: "MF-SRK-MAHSURI-15", qty: 1 }, { sku: "MF-SRK-MAHSURI-30", qty: 1 }], 1, { address: { ...address, postcode: "88000", state: "Sabah" } }))).data.total, 3900 + 6500 + 1500);
+  assert.equal((await a("orders", order([{ sku: "MF-SRK-MAHSURI-15", qty: 1 }, { sku: "MF-SRK-MAHSURI-30", qty: 1 }], 1, { address: { ...address, postcode: "88000", state: "Sabah" } }))).data.total, 3900 + 6900 + 1500);
   const b = browser(); await join(b, "again@shop.test"); assert.equal((await b("orders", order([{ sku: "MF-ARM-SATRIA-30", qty: 1 }], 8810))).data.total, 9700, "same phone number, second account");
   assert.equal((await b("orders")).data.length, 0, "nobody sees another member's orders");
   const short = await b("orders", order([{ sku: "MF-ZOO-HARIMAU-50", qty: 2 }], 1)); assert.equal(short.data.error, "stock"); assert.equal(short.data.short[0].left, 1);
