@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "description": "MÉDIN Fragrance website and shop",
-  "engines": { "node": ">=22" },
+  "engines": { "node": "22.x || 24.x" },
   "scripts": {
     "dev": "node server/dev.js",
     "test": "node --test test/shop.test.js",

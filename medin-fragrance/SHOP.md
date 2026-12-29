@@ -57,7 +57,7 @@ Prices in `js/content.js` are only the starting prices. Once the database is fil
 
 ## Try it on your own computer
 
-You need Node 22 and Postgres. Copy `.env.example` to `.env`, fill in `DATABASE_URL`, `BETTER_AUTH_SECRET`, `ADMIN_EMAILS` and `SETUP_CODE`, then:
+You need Node 22 or 24, and Postgres. Copy `.env.example` to `.env`, fill in `DATABASE_URL`, `BETTER_AUTH_SECRET`, `ADMIN_EMAILS` and `SETUP_CODE`, then:
 
 ```
 npm install
