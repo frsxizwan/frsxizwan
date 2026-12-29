@@ -2,7 +2,7 @@
    The words are in content.js, section 8. Prices, stock and offers come from the admin; the server checks every total again. */
 window.MedinShop = site => {
   "use strict";
-  const { M, S, U, t, esc, img, bySlug, seriesOf } = site, R = globalThis.MedinRules, X = M.shop, rm = R.rm;
+  const { M, S, U, t, esc, img, bySlug, seriesOf } = site, sound = window.MedinSound, R = globalThis.MedinRules, X = M.shop, rm = R.rm;
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const say = (key, more = {}) => Object.entries(more).reduce((s, [k, v]) => s.replaceAll(`{${k}}`, v), t(X[key]));
   const e2 = (key, more) => esc(say(key, more));
@@ -75,7 +75,7 @@ window.MedinShop = site => {
   }
   function add(sku, n = 1) {
     const had = bag.find(x => x.sku === sku)?.qty || 0; setLine(sku, had + n);
-    const k = cat.skus.find(x => x.sku === sku), b = $(".tool[data-do=bag]"); b.classList.remove("bump"); void b.offsetWidth; b.classList.add("bump");
+    const k = cat.skus.find(x => x.sku === sku), b = $(".tool[data-do=bag]"); b.classList.remove("bump"); void b.offsetWidth; b.classList.add("bump"); sound.play("spray");
     toast(say("added", { name: skusOf(k.slug).length > 1 ? `${bySlug[k.slug].name}, ${k.size}` : bySlug[k.slug].name }), `<button type="button" data-do="bag">${e2("view")}</button>`);
   }
   function badge() { const n = count(), b = $(".tool[data-do=bag]"), i = $("b", b); i.hidden = !n; i.textContent = n; b.setAttribute("aria-label", say("openBag", { n })); }
@@ -235,7 +235,7 @@ window.MedinShop = site => {
       on($("#cstate"), "change", paintTill);
     }
     if (v === "account" && me) api("orders").then(l => { past = l; const u = $("[data-orders]"); if (u) u.innerHTML = l.length ? l.map(order).join("") : `<li><p class="t-20">${e2("noOrders")}</p><p><a class="big-btn" href="#shop">${e2("browse")}</a></p></li>`; site.remeasure(); }).catch(e => { const u = $("[data-orders]"); if (u) u.innerHTML = `<li>${esc(why(e))}</li>`; });
-    if (v.startsWith("thanks-")) { bag = []; code = null; store("bag", bag); store("draft", null); badge(); if (me) loadMe().catch(() => {}); }
+    if (v.startsWith("thanks-")) { bag = []; code = null; store("bag", bag); store("draft", null); badge(); sound.play("thanks", { wait: true }); if (me) loadMe().catch(() => {}); }
     if (v === "admin") openDesk($("[data-desk]", el));
     document.documentElement.classList.toggle("at-desk", v === "admin");
     document.documentElement.classList.toggle("has-bar", !!$(".buybar", el));
@@ -252,6 +252,7 @@ window.MedinShop = site => {
 
   /* ---------- Buttons and forms ---------- */
   const DO = {
+    sound: b => b.setAttribute("aria-pressed", sound.toggle()),
     bag: openBag, close: b => b.closest("dialog").close(), "close-go": shut, checkout: () => shut(),
     add: b => { add(b.dataset.sku); closePick(!!b.closest(".pick")); }, sizes: openPick, buy: b => { add(b.dataset.sku, qty); qty = 1; paintBar(); },
     "q-": () => { qty = Math.max(1, qty - 1); paintBar(); }, "q+": () => { qty++; paintBar(); },
@@ -318,5 +319,5 @@ window.MedinShop = site => {
     badge(); if (resetToken) setTimeout(openDoor, 600, "reset");
   }
 
-  return { start, page, ready, priceTag, sizeTag, range, fees, seller, sizePicker, buyBar, quick, accountLabel: () => me ? say("account") : say("login"), head: v => { badge(); const a = $("[data-account]"); a.setAttribute("aria-label", me ? say("account") : say("login")); a.classList.toggle("in", !!me); if (v === "account") a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); } };
+  return { start, page, ready, priceTag, sizeTag, range, fees, seller, sizePicker, buyBar, quick, accountLabel: () => me ? say("account") : say("login"), head: v => { badge(); const s = $("[data-sound]"); s.hidden = !sound.possible || v === "admin"; s.setAttribute("aria-label", say("sound")); s.setAttribute("aria-pressed", sound.on); const a = $("[data-account]"); a.setAttribute("aria-label", me ? say("account") : say("login")); a.classList.toggle("in", !!me); if (v === "account") a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); } };
 };

@@ -120,7 +120,7 @@ main:focus { outline: none; }
 }
 
 /* ---------- Home ---------- */
-.home { position: relative; height: 100svh; min-height: 520px; overflow: hidden; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+.home { position: relative; isolation: isolate; height: 100svh; min-height: 520px; overflow: hidden; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
 .home.is-drag { cursor: grabbing; }
 .flower { position: absolute; left: 50%; top: 47.5svh; width: max(1106px, 76.8vw); aspect-ratio: 1; margin-left: calc(max(1106px, 76.8vw) / -2); }
 .flower svg { width: 100%; height: 100%; display: block; overflow: visible; }

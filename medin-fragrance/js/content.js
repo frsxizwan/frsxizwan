@@ -14,6 +14,7 @@
    A real photo of the product goes in  assets/photo/  and is named with  photo: "file"
    Prices are in section 4, in ringgit:  price: 89  and  sizes: { "15 ml": 39 }  on a series, or on a single product in section 5.
    These are the starting prices. Once the shop is running, change prices, stock and promotions in the admin (#admin).
+   Background music goes in  assets/sound/  and is named at  music  in section 1. Visitors hear it only after they press the sound button.
    Customers' pictures are in  assets/review/  and the pop-up pictures in  assets/popup/
    ========================================================================== */
 window.MEDIN = {
@@ -24,6 +25,7 @@ window.MEDIN = {
     startLanguage: "en",
     email: "medinfragrance@gmail.com",
     size: "50 ml",
+    music: "",   /* for example "music.mp3"; leave it empty for no music */
     boutique: { name: "Medin Boutique 2.0", lines: ["StarParc Point, Setapak", "Kuala Lumpur"], map: "https://www.google.com/maps/search/?api=1&query=3.204725,101.721961", waze: "https://waze.com/ul/hw2864xrsv" },
     shops: [
       { name: "TikTok Shop", url: "https://www.tiktok.com/@medin_fragrance" },
@@ -354,7 +356,7 @@ window.MEDIN = {
           "What it is for: your account, packing and delivering your orders, receipts, and answering you. We only send news and offers if you tick that box, and you can untick it in your account at any time.",
           "Who else sees it: the payment partner, the courier that delivers your parcel, and the companies that run our website, database and email. We do not sell your data.",
           "Your choices: you can see your orders and delete your account on the account page. Order records stay for our tax accounts after an account is deleted. To see, correct or limit anything else, write to us. Without a name, phone number and address we cannot deliver an order.",
-          "Cookies: we set one kind, which keeps you logged in. Your language and your bag are remembered in your own browser. There is no advertising or tracking.",
+          "Cookies: we set one kind, which keeps you logged in. Your language, your bag and whether you want sound are remembered in your own browser. There is no advertising or tracking.",
           "Links to TikTok, Shopee, Instagram, Threads, Facebook, WhatsApp, Google Maps and Waze open those services, which follow their own privacy policies.",
           "Questions or requests about your data: medinfragrance@gmail.com."
         ],
@@ -364,7 +366,7 @@ window.MEDIN = {
           "Kegunaannya: akaun anda, pembungkusan dan penghantaran pesanan, resit, dan menjawab pertanyaan anda. Kami hanya menghantar berita dan tawaran jika anda menanda kotak itu, dan anda boleh membatalkannya pada bila-bila masa di halaman akaun.",
           "Siapa lagi yang melihatnya: rakan pembayaran, syarikat kurier yang menghantar bungkusan anda, dan syarikat yang mengendalikan laman web, pangkalan data dan e-mel kami. Kami tidak menjual data anda.",
           "Pilihan anda: anda boleh melihat pesanan dan memadam akaun di halaman akaun. Rekod pesanan disimpan untuk akaun cukai kami selepas akaun dipadam. Untuk melihat, membetulkan atau mengehadkan perkara lain, tulis kepada kami. Tanpa nama, nombor telefon dan alamat, kami tidak dapat menghantar pesanan.",
-          "Kuki: kami menggunakan satu jenis sahaja, untuk mengekalkan log masuk anda. Bahasa dan beg anda diingati dalam pelayar anda sendiri. Tiada pengiklanan atau penjejakan.",
+          "Kuki: kami menggunakan satu jenis sahaja, untuk mengekalkan log masuk anda. Bahasa, beg dan pilihan bunyi anda diingati dalam pelayar anda sendiri. Tiada pengiklanan atau penjejakan.",
           "Pautan ke TikTok, Shopee, Instagram, Threads, Facebook, WhatsApp, Google Maps dan Waze membuka perkhidmatan tersebut, yang mengikut dasar privasi masing-masing.",
           "Soalan atau permintaan tentang data anda: medinfragrance@gmail.com."
         ]
@@ -732,6 +734,7 @@ window.MEDIN = {
     add: { en: "Add to bag", ms: "Masukkan ke beg" },
     addName: { en: "Add {name} to your bag", ms: "Masukkan {name} ke dalam beg" },
     pickSize: { en: "Choose a size of {name}", ms: "Pilih saiz {name}" },
+    sound: { en: "Sound", ms: "Bunyi" },
     added: { en: "{name} is in your bag", ms: "{name} sudah dalam beg" },
     ask: { en: "Ask on WhatsApp", ms: "Tanya di WhatsApp" },
     askText: { en: "Hi MÉDIN, when can I get {name}?", ms: "Hai MÉDIN, bila saya boleh dapatkan {name}?" },

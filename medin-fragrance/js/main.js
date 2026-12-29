@@ -312,15 +312,16 @@
     const to = (i, smooth = true) => el.scrollTo({ left: stop(kids[clamp(i, 0, kids.length - 1)]), behavior: smooth && !calm ? "smooth" : "auto" });
     const sync = () => { prev.disabled = el.scrollLeft < 4; next.disabled = el.scrollLeft > el.scrollWidth - el.clientWidth - 4; prev.parentNode.style.visibility = prev.disabled && next.disabled ? "hidden" : ""; };
     const step = d => { const n = centre ? 1 : Math.max(1, Math.floor(el.clientWidth / kids[0].offsetWidth) - 1); to(nearest() + d * n); };
-    on(prev, "click", () => step(-1)); on(next, "click", () => step(1)); on(el, "scroll", sync, { passive: true });
+    on(prev, "click", () => step(-1)); on(next, "click", () => step(1)); on(el, "scroll", () => { sync(); if (centre) return; const k = nearest(); if (k !== near) { near = k; window.MedinSound.play("glass", { force: .5 }); } }, { passive: true });
     on(wrap, "keydown", e => { if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); to(nearest() + (e.key === "ArrowRight" ? 1 : -1)); } });
-    let d = null, moved = false, timer;
+    let d = null, moved = false, near = 0, timer;
     on(el, "pointerdown", e => { if (e.pointerType !== "mouse" || e.button) return; clearTimeout(timer); d = { x: e.clientX, s: el.scrollLeft, last: e.clientX, v: 0 }; moved = false; });
     on(window, "pointermove", e => { if (!d) return; const dx = e.clientX - d.x; if (!moved && Math.abs(dx) < 6) return; moved = true; el.classList.add("is-drag"); d.v = d.v * .6 + (e.clientX - d.last) * .4; d.last = e.clientX; el.scrollLeft = d.s - dx; });
     on(window, "pointerup", () => { if (!d) return; const v = d.v; d = null; if (!moved) return; to(nearest(el.scrollLeft - v * 14)); timer = setTimeout(() => el.classList.remove("is-drag"), 650); });
     on(el, "click", e => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
     const start = +wrap.dataset.start || 0; if (start) to(start, false);
-    on(window, "resize", () => { if (centre) to(nearest(), false); sync(); });
+    near = nearest();
+    on(window, "resize", () => { if (centre) to(nearest(), false); near = nearest(); sync(); });
     sync();
   }
 
@@ -375,7 +376,7 @@
     const rides = $$(".ride", box), n = rides.length, svg = $(".flower svg", box), name = $(".home-name", box), text = $("text", svg);
     const ringFit = () => { const L = text.getComputedTextLength(), now = parseFloat(getComputedStyle(text).fontSize); if (L) text.style.fontSize = `${now * (2 * Math.PI * 390 * .965) / L}px`; };
     ringFit(); if (document.fonts) document.fonts.ready.then(ringFit);
-    let pos = fresh && motion ? -3 : 0, target = 0, prevPos = pos, vel = 0, shown = -1, idle = 0, d = null, moved = false, before = 0, gap = 1, H = 1, W = 1;
+    let pos = fresh && motion ? -3 : 0, target = 0, prevPos = pos, vel = 0, shown = -1, idle = 0, d = null, moved = false, played = false, before = 0, gap = 1, H = 1, W = 1;
     const size = () => { H = rides[0].offsetHeight; W = innerWidth; gap = Math.max(W * .3, H * .87); };
     size(); on(window, "resize", size);
     const wrap = v => ((v % n) + n) % n;
@@ -391,7 +392,7 @@
       });
       svg.style.transform = `rotate(${(-pos * 16).toFixed(2)}deg)`;
       const c = wrap(Math.round(pos)) % n;
-      if (c !== shown) { shown = c; name.textContent = rides[c].firstElementChild.dataset.name; if (motion) G.fromTo(name, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: .4, overwrite: true }); }
+      if (c !== shown) { if (played) window.MedinSound.play("glass", { force: .45 + Math.abs(vel) * 6 }); shown = c; name.textContent = rides[c].firstElementChild.dataset.name; if (motion) G.fromTo(name, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: .4, overwrite: true }); }
     };
     every(time => {
       const dt = before ? clamp(time - before, .001, .05) : .016; before = time;
@@ -402,15 +403,15 @@
       prevPos = pos;
     });
     draw(); on(window, "resize", draw);
-    const nudge = v => { target += v; idle = performance.now(); };
+    const nudge = v => { played = true; target += v; idle = performance.now(); };
     on(box, "wheel", e => { if (menuOpen) return; e.preventDefault(); const v = Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX; nudge(clamp(v * (e.deltaMode ? 18 : 1), -160, 160) * .0034); }, { passive: false });
-    on(window, "keydown", e => { if (menuOpen || $("dialog[open]")) return; const s = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (s) { e.preventDefault(); target = Math.round(target) + s; } });
+    on(window, "keydown", e => { if (menuOpen || $("dialog[open]")) return; const s = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (s) { e.preventDefault(); played = true; target = Math.round(target) + s; } });
     on(box, "pointerdown", e => { if (e.button || e.target.closest(".home-link, .home-shop")) return; moved = false; d = { id: e.pointerId, x: e.clientX, y: e.clientY, s: target, last: 0, v: 0 }; });
     on(window, "pointermove", e => {
       if (!d || e.pointerId !== d.id) return;
       const m = e.clientX - d.x + (e.pointerType === "mouse" ? 0 : e.clientY - d.y);
       if (!moved && Math.abs(m) < 7) return;
-      moved = true; box.classList.add("is-drag"); d.v = d.v * .6 + (m - d.last) * .4; d.last = m; target = d.s - m / gap;
+      moved = played = true; box.classList.add("is-drag"); d.v = d.v * .6 + (m - d.last) * .4; d.last = m; target = d.s - m / gap;
     });
     const end = e => { if (!d || (e && e.pointerId !== d.id)) return; if (moved) target = Math.round(target - d.v * 9 / gap); d = null; box.classList.remove("is-drag"); };
     on(window, "pointerup", end); on(window, "pointercancel", end);
@@ -475,6 +476,7 @@
     films.filter(Boolean).forEach((f, i) => player($$(".film", page)[i], f));
     sectionPills();
     fit();
+    window.MedinSound.page(view);
     shop.ready(view, page, on);
     const rest = $("[data-more]", page);
     if (rest) on(rest, "click", () => { const next = $$(".say[hidden]", page); next.forEach(li => { li.hidden = false; }); rest.parentNode.hidden = true; $("a", next[0]).focus({ preventScroll: true }); if (motion) ST.refresh(); });

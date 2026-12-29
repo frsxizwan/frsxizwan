@@ -11,7 +11,7 @@ process.env.SITE_URL ||= `http://localhost:${port}`;
 const { handle } = await import("./app.js"), { setup } = await import("./setup.js");
 console.log(`database ready, ${await setup()} bottles and sizes added`);
 
-const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml", ".webp": "image/webp", ".woff2": "font/woff2", ".mp4": "video/mp4" };
+const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml", ".webp": "image/webp", ".woff2": "font/woff2", ".mp4": "video/mp4", ".mp3": "audio/mpeg", ".m4a": "audio/mp4" };
 const headers = Object.fromEntries(JSON.parse(readFileSync(join(root, "vercel.json"))).headers[0].headers.filter(h => h.key !== "Strict-Transport-Security").map(h => [h.key, h.value]));
 
 createServer(async (req, res) => {
