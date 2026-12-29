@@ -1,40 +1,49 @@
-/* Payments through Billplz. The customer pays on Billplz's own page, so no card or bank details ever reach this website. */
+/* Payments through HitPay. The customer pays on HitPay's own page, so no card or bank details ever reach this website.
+   Which ways to pay appear there (online banking, cards, e-wallets, Atome, Alipay and so on) is chosen in the HitPay dashboard. */
 import { createHmac, timingSafeEqual } from "node:crypto";
 
-const KEY = () => process.env.BILLPLZ_KEY, SITE = () => process.env.SITE_URL;
-const HOST = () => process.env.BILLPLZ_API || (process.env.BILLPLZ_SANDBOX === "1" ? "https://www.billplz-sandbox.com/api" : "https://www.billplz.com/api");
+const KEY = () => process.env.HITPAY_KEY, SITE = () => process.env.SITE_URL, SANDBOX = () => process.env.HITPAY_SANDBOX === "1";
+const HOST = () => process.env.HITPAY_API || (SANDBOX() ? "https://api.sandbox.hit-pay.com/v1" : "https://api.hit-pay.com/v1");
 const LIVE = () => process.env.VERCEL_ENV === "production";
 
-export const payMode = () => KEY() && process.env.BILLPLZ_SIGNATURE_KEY && process.env.BILLPLZ_COLLECTION ? "billplz" : process.env.TEST_PAY === "1" && !LIVE() ? "test" : "off";
+/* "hitpay" = real money, "sandbox" = HitPay's test site, "test" = our own pretend page, "off" = no payments */
+export const payMode = () => KEY() && process.env.HITPAY_SALT ? SANDBOX() ? "sandbox" : "hitpay" : process.env.TEST_PAY === "1" && !LIVE() ? "test" : "off";
+const gateway = () => ["hitpay", "sandbox"].includes(payMode());
 
 const call = async (method, path, form) => {
   const r = await fetch(HOST() + path, {
     method, signal: AbortSignal.timeout(12_000),
-    headers: { authorization: `Basic ${Buffer.from(`${KEY()}:`).toString("base64")}`, ...(form && { "content-type": "application/x-www-form-urlencoded" }) },
+    headers: { "x-business-api-key": KEY(), "x-requested-with": "XMLHttpRequest", accept: "application/json", ...(form && { "content-type": "application/x-www-form-urlencoded" }) },
     body: form && new URLSearchParams(form)
   });
-  if (!r.ok) throw new Error(`Billplz ${method} ${path}: ${r.status} ${(await r.text()).slice(0, 300)}`);
+  if (!r.ok) throw new Error(`HitPay ${method} ${path}: ${r.status} ${(await r.text()).slice(0, 300)}`);
   return r.json().catch(() => ({}));
 };
+const place = id => `/payment-requests/${encodeURIComponent(id)}`;
 
-export async function makeBill(o) {
+export async function makeBill(o, minutes) {
   if (payMode() === "test") return { id: `test-${o.id}`, url: `${SITE()}/api/pay/test?order=${o.id}` };
-  if (payMode() !== "billplz") throw new Error("no payment gateway is set up");
-  const bill = await call("POST", "/v3/bills", {
-    collection_id: process.env.BILLPLZ_COLLECTION, email: o.email, mobile: o.phone, name: o.name.slice(0, 255), amount: String(o.total),
-    description: `MÉDIN Fragrance, order M${o.id}`.slice(0, 200), reference_1_label: "Order", reference_1: `M${o.id}`, deliver: "false",
-    callback_url: `${SITE()}/api/pay/callback`, redirect_url: `${SITE()}/api/pay/return`
+  if (!gateway()) throw new Error("no payment gateway is set up");
+  const bill = await call("POST", "/payment-requests", {
+    amount: (o.total / 100).toFixed(2), currency: "MYR", email: o.email, name: o.name, phone: o.phone,
+    purpose: `MÉDIN Fragrance, order M${o.id}`, reference_number: `M${o.id}`, redirect_url: `${SITE()}/api/pay/return`,
+    allow_repeated_payments: "false", expires_after: `${minutes} mins`
   });
-  if (!bill.id || !bill.url) throw new Error("Billplz sent no bill");
+  if (!bill.id || !bill.url) throw new Error("HitPay sent no payment page");
   return { id: bill.id, url: bill.url };
 }
 
 /* So that nobody can pay for an order that has expired. If it fails, a late payment is still caught and flagged. */
-export const dropBill = async id => { if (payMode() === "billplz" && id) await call("DELETE", `/v3/bills/${encodeURIComponent(id)}`).catch(e => console.warn(e.message)); };
+export const dropBill = async id => { if (gateway() && id) await call("DELETE", place(id)).catch(e => console.warn(e.message)); };
 
-/* Billplz signs what it sends. Pairs are joined as keyvalue, sorted ignoring case, and separated by "|". */
-export function signed(pairs, signature, key = process.env.BILLPLZ_SIGNATURE_KEY) {
-  if (!key || !/^[0-9a-f]{64}$/i.test(signature || "")) return false;
-  const low = s => s.toLowerCase(), text = pairs.map(([k, v]) => k + v).sort((a, b) => low(a) < low(b) ? -1 : low(a) > low(b) ? 1 : 0).join("|");
-  return timingSafeEqual(createHmac("sha256", key).update(text).digest(), Buffer.from(signature, "hex"));
+/* Asks HitPay itself how a payment stands. Nothing the customer's browser says about it is trusted. */
+export const askBill = async id => gateway() && id ? call("GET", place(id)) : null;
+
+export const isPaid = b => b?.status === "completed";
+export const inFull = (b, total) => String(b.currency).toUpperCase() === "MYR" && Math.round(Number(String(b.amount).replaceAll(",", "")) * 100) === total;
+
+/* HitPay signs the exact text it sends with the salt of the webhook */
+export function signed(raw, signature, salt = process.env.HITPAY_SALT) {
+  if (!salt || !/^[0-9a-f]{64}$/i.test(signature || "")) return false;
+  return timingSafeEqual(createHmac("sha256", salt).update(raw).digest(), Buffer.from(signature, "hex"));
 }

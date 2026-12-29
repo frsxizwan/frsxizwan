@@ -8,7 +8,7 @@ window.MedinShop = site => {
   const e2 = (key, more) => esc(say(key, more));
   const store = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(`medin-${k}`)); localStorage.setItem(`medin-${k}`, JSON.stringify(v)); } catch { /* the page works without storage */ } return null; };
 
-  let cat = { skus: R.startingSkus(M), scents: [], promos: [], ship: X.start.ship, open: false};
+  let cat = { skus: R.startingSkus(M), scents: [], promos: [], ship: X.start.ship, business: null, open: false };
   let me = null, first = true, last = null, code = null, bag = store("bag") || [], view = "", pick = {}, qty = 1, busy = false, admin = null;
   if (!Array.isArray(bag)) bag = [];
   const BASE = new Map(M.products.map(p => [p.slug, { ...p }]));
@@ -48,12 +48,15 @@ window.MedinShop = site => {
 
   /* ---------- Prices ---------- */
   const skusOf = slug => cat.skus.filter(k => k.slug === slug);
-  const best = slug => { const all = skusOf(slug), p = bySlug[slug], usual = p.size || seriesOf(p.series).size || S.size; return all.find(k => k.size === usual && k.stock !== 0) || all.find(k => k.stock !== 0) || all[0]; };
+  const best = slug => { const all = skusOf(slug), main = usual(bySlug[slug]); return all.find(k => k.size === main && k.stock !== 0) || all.find(k => k.stock !== 0) || all[0]; };
   const chosen = p => skusOf(p.slug).find(k => k.sku === pick[p.slug]) || best(p.slug);
   const tag = k => { const x = R.shelf(k, cat.promos); return x.now < x.was ? `<s>${rm(x.was)}</s> <span class="now">${rm(x.now)}</span>` : rm(x.was); };
-  const priceTag = p => { const all = skusOf(p.slug); if (!all.length) return ""; const low = [...all].sort((a, b) => a.price - b.price)[0]; return new Set(all.map(k => k.price)).size > 1 ? esc(say("deliveryFrom", { n: "\u0000" })).replace("\u0000", tag(low)) : tag(low); };
-  const seriesPrice = id => { const s = seriesOf(id), all = s.picks ? [] : cat.skus.filter(k => k.series === id); if (!all.length) return ""; const low = [...all].sort((a, b) => a.price - b.price)[0]; return new Set(all.map(k => k.price)).size > 1 ? esc(say("deliveryFrom", { n: "\u0000" })).replace("\u0000", tag(low)) : tag(low); };
-  const sizes = (id, usual) => { const all = [...new Set(cat.skus.filter(k => k.series === id).map(k => k.size))]; return all.length ? all.sort((a, b) => parseInt(a, 10) - parseInt(b, 10)) : [usual]; };
+  const usual = p => p.size || seriesOf(p.series).size || S.size;
+  /* the price beside a name is for the usual size; any other size is named with it */
+  const priceTag = p => { const k = best(p.slug); return k ? `${k.size === usual(p) ? "" : `${esc(k.size)} `}${tag(k)}` : ""; };
+  const sizeTag = p => { const k = best(p.slug); return k ? `<span>${esc(k.size)}</span> <span>${tag(k)}</span>` : `<span>${esc(usual(p))}</span>`; };
+  /* every size in a series with its price, small to large: [size, price] */
+  const range = (id, only) => { const all = cat.skus.filter(k => k.series === id); return !all.length ? [[only, ""]] : [...new Set(all.map(k => k.size))].sort((a, b) => parseInt(a, 10) - parseInt(b, 10)).map(size => { const same = all.filter(k => k.size === size).sort((a, b) => a.price - b.price); return [size, same[0].price === same.at(-1).price ? tag(same[0]) : esc(say("deliveryFrom", { n: "\u0000" })).replace("\u0000", tag(same[0]))]; }); };
   const canBuy = k => cat.open && k && k.stock !== 0;
   const wa = S.social.find(x => x.name === "WhatsApp").url;
   const askLink = p => `${wa}?text=${encodeURIComponent(say("askText", { name: p.name }))}`;
@@ -73,7 +76,7 @@ window.MedinShop = site => {
   function add(sku, n = 1) {
     const had = bag.find(x => x.sku === sku)?.qty || 0; setLine(sku, had + n);
     const k = cat.skus.find(x => x.sku === sku), b = $(".tool[data-do=bag]"); b.classList.remove("bump"); void b.offsetWidth; b.classList.add("bump");
-    toast(say("added", { name: bySlug[k.slug].name }), `<button type="button" data-do="bag">${e2("view")}</button>`);
+    toast(say("added", { name: skusOf(k.slug).length > 1 ? `${bySlug[k.slug].name}, ${k.size}` : bySlug[k.slug].name }), `<button type="button" data-do="bag">${e2("view")}</button>`);
   }
   function badge() { const n = count(), b = $(".tool[data-do=bag]"), i = $("b", b); i.hidden = !n; i.textContent = n; b.setAttribute("aria-label", say("openBag", { n })); }
 
@@ -138,8 +141,8 @@ window.MedinShop = site => {
   const offerTo = p => p.first && !me ? `<button type="button" class="big-btn" data-do="door" data-to="join">${e2("claim")}</button>` : `<a class="big-btn" href="#shop" data-do="offer" data-id="${esc(p.id)}">${e2("see")}</a>`;
   const showcase = p => p.picture ? `<img class="gift-pic" src="${esc(picture(p.picture))}" alt="">` : `<svg viewBox="0 0 1106 1106" aria-hidden="true"><path d="${site.petals()}"/></svg><span class="duo${site.solo(face(p))}">${site.pack(face(p)).replace(/ loading="lazy"/g, "")}</span>`;
   function maybeGift() {
-    const quiet = ["checkout", "account", "admin", "privacy", "contact"], p = current().find(x => x.popup && (x.first ? !me && !store("member") : true) && !(seen[x.id] && (!x.first || Date.now() - seen[x.id] < 12096e5)));
-    if (!p || quiet.includes(view) || /^(thanks|unpaid)/.test(view) || $("dialog[open]") || [...document.querySelectorAll("video")].some(v => !v.paused && !v.muted) || document.documentElement.classList.contains("menu-open") || count()) return;
+    const quiet = ["checkout", "account", "admin", "privacy", "delivery", "contact"], p = current().find(x => x.popup && (x.first ? !me && !store("member") : true) && !(seen[x.id] && (!x.first || Date.now() - seen[x.id] < 12096e5)));
+    if (!p || [view, location.hash.slice(1)].some(x => quiet.includes(x) || /^(thanks|unpaid|pay)-?/.test(x)) || $("dialog[open], .pick") || [...document.querySelectorAll("video")].some(v => !v.paused && !v.muted) || document.documentElement.classList.contains("menu-open") || count()) return;
     seen[p.id] = Date.now(); store("seen", seen);
     gift.className = `gift look-${p.look}`; gift.setAttribute("aria-label", t(p.name));
     gift.innerHTML = `${cross}<div class="gift-show">${showcase(p)}</div><div class="gift-say"><h2>${esc(t(p.name))}</h2><p class="t-20">${esc(t(p.text))}</p>${until(p)}<div>${offerTo(p)}<button type="button" class="link" data-do="close">${e2("later")}</button></div></div>`;
@@ -171,12 +174,12 @@ window.MedinShop = site => {
       ${field("cpost", "postcode", { name: "postcode", auto: "postal-code", mode: "numeric", max: 5, value: d.postcode, half: true })}${field("ccity", "city", { name: "city", auto: "address-level2", max: 60, value: d.city, half: true })}
       <p class="field"><label for="cstate">${e2("state")}</label><select id="cstate" name="state" autocomplete="address-level1" aria-describedby="cstate-e"><option value="">${e2("choose")}</option>${R.STATES.map(x => `<option${x === d.state ? " selected" : ""}>${x}</option>`).join("")}</select><em id="cstate-e" role="alert"></em></p>
       ${field("cnote", "note", { name: "note", max: 300, value: d.note, optional: true })}</div></section>
-      <aside><h2>${e2("bag")}</h2>${itemRows()}<div data-bill></div><em class="form-e" role="alert"></em><button class="big-btn" data-pay></button><p class="small">${e2("payNote")} <a class="under" href="#privacy">${esc(t(U.privacy))}</a></p></aside></form>`);
+      <aside><h2>${e2("bag")}</h2>${itemRows()}<div data-bill></div><em class="form-e" role="alert"></em><button class="big-btn" data-pay></button><p class="small">${e2("payNote")} <a class="under" href="#privacy">${esc(t(U.privacy))}</a></p><p class="small">${e2("sendSafe")} <a class="under" href="#delivery">${esc(t(U.delivery))}</a></p></aside></form>`);
   }
   const stateNow = () => ($("#cstate") || {}).value || "";
   function paintTill() { const b = $("[data-bill]"); if (!b) return; if (!count()) return site.refresh(); const state = stateNow(); b.innerHTML = bill(state).replace(/<form class="code" data-form="code">/, '<div class="code">').replace("</form>", "</div>").replace("<button>", '<button type="button" data-do="code">'); $("[data-pay]").textContent = say("pay", { n: rm(sums(state).total) }); }
 
-  const order = o => `<li class="order"><div class="order-top"><h3>${e2("orderNo", { n: o.id })}</h3><span class="tagged st-${o.status}">${e2(`st_${o.status}`)}</span></div><p>${o.items.map(i => `${i.qty} × ${esc(i.name)}`).join(", ")}</p><p>${new Date(o.created_at).toLocaleDateString(site.lang() === "ms" ? "ms-MY" : "en-MY", { day: "numeric", month: "long", year: "numeric" })}, <b>${rm(o.total)}</b></p>${o.tracking ? `<p>${e2("tracking")}: <b>${esc(o.tracking)}</b></p>` : ""}<div class="pair-btn">${o.pay ? `<a class="pill-btn" href="${esc(o.pay)}">${e2("payNow")}</a>` : `<button type="button" class="pill-btn" data-do="again" data-id="${o.id}">${e2("again")}</button>`}</div></li>`;
+  const order = o => `<li class="order"><div class="order-top"><h3>${e2("orderNo", { n: o.id })}</h3><span class="tagged st-${o.status}">${e2(`st_${o.status}`)}</span></div><p>${o.items.map(i => `${i.qty} × ${esc(i.name)} (${esc(i.size)})`).join(", ")}</p><p>${new Date(o.created_at).toLocaleDateString(site.lang() === "ms" ? "ms-MY" : "en-MY", { day: "numeric", month: "long", year: "numeric" })}, <b>${rm(o.total)}</b></p>${o.tracking ? `<p>${e2("tracking")}: <b>${esc(o.tracking)}</b></p>` : ""}<div class="pair-btn">${o.pay ? `<a class="pill-btn" href="${esc(o.pay)}">${e2("payNow")}</a>` : `<button type="button" class="pill-btn" data-do="again" data-id="${o.id}">${e2("again")}</button>`}</div></li>`;
   let past = [];
   const accountPage = () => !me ? head("account", `<div class="blank"><p class="t-20">${e2("needLogin")}</p><div class="pair-btn"><button type="button" class="big-btn" data-do="door" data-to="login" data-then="account">${e2("login")}</button><button type="button" class="pill-btn" data-do="door" data-to="join" data-then="account">${e2("joinTitle")}</button></div></div>`)
     : head("account", `<div class="mine"><section><h2>${e2("orders")}</h2><ul class="orders" data-orders></ul></section><aside><h2>${e2("details")}</h2><p>${esc(me.name)}<br>${esc(me.email)}</p>${me.role === "admin" ? `<p><a class="big-btn" href="#admin">${e2("admin")}</a></p>` : ""}
@@ -199,12 +202,27 @@ window.MedinShop = site => {
   };
 
   /* ---------- On a scent's page ---------- */
-  const sizePicker = p => { const all = skusOf(p.slug), k = chosen(p); if (!k) return `<p class="label">${esc(t(U.size))}</p><p>${esc(p.size || seriesOf(p.series).size || S.size)}</p>`; return `<div class="offer" data-picker><div><p class="label">${esc(t(U.size))}</p><div class="chips">${all.length > 1 ? all.map(x => `<button type="button" class="chip" data-do="size" data-sku="${esc(x.sku)}" data-f="size-${esc(x.sku)}" aria-pressed="${x === k}">${esc(x.size)}</button>`).join("") : `<span class="chip">${esc(k.size)}</span>`}</div></div><div><p class="label">${esc(t(U.price))}</p><p class="price">${tag(k)}</p></div></div>`; };
+  const fees = text => text.includes("{free}") && !cat.ship.free ? "" : Object.entries(cat.ship).reduce((s, [k, v]) => s.replaceAll(`{${k}}`, rm(v)), text);
+  const sending = () => `<p class="small sending">${[X.sendNote, X.sendFree].map(x => esc(fees(t(x)))).filter(Boolean).join(" ")} <a class="under" href="#delivery">${esc(t(U.delivery))}</a></p>`;
+  const seller = () => cat.business ? `<span>${e2("soldBy", cat.business)}<br>${esc(cat.business.address)}</span>` : "";
+  const sizePicker = p => { const all = skusOf(p.slug), k = chosen(p); if (!k) return `<p class="label">${esc(t(U.size))}</p><p>${esc(usual(p))}</p>`;
+    return `<div class="offer" data-picker>${all.length > 1 ? `<div><p class="label">${esc(t(U.sizePrice))}</p><div class="chips">${all.map(x => `<button type="button" class="chip priced" data-do="size" data-sku="${esc(x.sku)}" data-f="size-${esc(x.sku)}" aria-pressed="${x === k}"><span>${esc(x.size)}</span><b>${tag(x)}</b></button>`).join("")}</div></div>` : `<div><p class="label">${esc(t(U.size))}</p><div class="chips"><span class="chip">${esc(k.size)}</span></div></div><div><p class="label">${esc(t(U.price))}</p><p class="price">${tag(k)}</p></div>`}</div>${sending()}`; };
   const buyBar = p => `<div class="buybar" data-slug="${esc(p.slug)}">${barInside(p)}</div>`;
   const barInside = p => { const k = chosen(p); if (!k) return `<p class="bar-price"><b>${esc(p.name)}</b></p><a class="big-btn" href="${esc(askLink(p))}" target="_blank" rel="noopener">${e2("ask")}</a>`; const low = k.stock > 0 && k.stock < 6; qty = Math.min(qty, room(k) || 1);
     return `<p class="bar-price"><span>${esc(p.name)}, ${esc(k.size)}</span><b>${tag(k)}</b>${low ? `<small>${e2("left", { n: k.stock })}</small>` : ""}</p>${k.stock === 0 ? `<a class="big-btn" href="${esc(askLink(p))}" target="_blank" rel="noopener">${e2("ask")}</a>` : !cat.open ? `<a class="big-btn" href="${esc(S.shops[0].url)}" target="_blank" rel="noopener">${esc(S.shops[0].name)}</a>` : `<span class="step" role="group" aria-label="${e2("qty")}"><button type="button" data-do="q-" data-f="q-" aria-label="${e2("fewer", { name: p.name })}"${qty < 2 ? " disabled" : ""}>−</button><output>${qty}</output><button type="button" data-do="q+" data-f="q+" aria-label="${e2("extra", { name: p.name })}"${qty >= room(k) ? " disabled" : ""}>+</button></span><button type="button" class="big-btn" data-do="buy" data-sku="${esc(k.sku)}" data-f="buy">${e2("add")}</button>`}`; };
   const paintBar = () => { const b = $(".buybar"); if (b) paint(b, barInside(bySlug[b.dataset.slug])); const s = $("[data-picker]"); if (s && b) { const w = s.parentNode; paint(w, sizePicker(bySlug[b.dataset.slug])); } };
-  const quick = p => { const k = best(p.slug); if (skusOf(p.slug).length > 1) return `<a class="quick" href="#${p.slug}" aria-label="${e2("pickSize", { name: p.name })}"></a>`; return canBuy(k) ? `<button type="button" class="quick" data-do="add" data-sku="${esc(k.sku)}" aria-label="${e2("addName", { name: p.name })}"></button>` : ""; };
+  /* The "+" on a card: one size goes straight into the bag, several sizes open a short list on the card */
+  const buyable = slug => skusOf(slug).filter(canBuy);
+  const quick = p => { const all = buyable(p.slug); return !all.length ? "" : all.length > 1 ? `<button type="button" class="quick" data-do="sizes" data-slug="${esc(p.slug)}" aria-expanded="false" aria-label="${e2("pickSize", { name: p.name })}"></button>` : `<button type="button" class="quick" data-do="add" data-sku="${esc(all[0].sku)}" aria-label="${e2("addName", { name: p.name })}"></button>`; };
+  const closePick = back => { const x = $(".pick"); if (!x) return; const b = x.previousElementSibling; x.remove(); b.setAttribute("aria-expanded", "false"); if (back) b.focus({ preventScroll: true }); };
+  function openPick(b) {
+    const was = b.getAttribute("aria-expanded") === "true"; closePick(); if (was) return;
+    b.setAttribute("aria-expanded", "true");
+    b.insertAdjacentHTML("afterend", `<div class="pick" role="group" aria-label="${esc(b.getAttribute("aria-label"))}">${buyable(b.dataset.slug).map(k => `<button type="button" data-do="add" data-sku="${esc(k.sku)}"><span>${esc(k.size)}</span><b>${tag(k)}</b></button>`).join("")}</div>`);
+    $(".pick button").focus({ preventScroll: true });
+  }
+  document.addEventListener("click", e => { if (!e.target.closest(".pick, .quick")) closePick(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") closePick(true); });
 
   function ready(v, el, on) {
     if (v !== view) qty = 1;
@@ -235,7 +253,7 @@ window.MedinShop = site => {
   /* ---------- Buttons and forms ---------- */
   const DO = {
     bag: openBag, close: b => b.closest("dialog").close(), "close-go": shut, checkout: () => shut(),
-    add: b => add(b.dataset.sku), buy: b => { add(b.dataset.sku, qty); qty = 1; paintBar(); },
+    add: b => { add(b.dataset.sku); closePick(!!b.closest(".pick")); }, sizes: openPick, buy: b => { add(b.dataset.sku, qty); qty = 1; paintBar(); },
     "q-": () => { qty = Math.max(1, qty - 1); paintBar(); }, "q+": () => { qty++; paintBar(); },
     size: b => { const k = cat.skus.find(x => x.sku === b.dataset.sku); pick[k.slug] = k.sku; paintBar(); },
     less: b => bump(b, -1), more: b => bump(b, 1), drop: b => { setLine(b.dataset.sku, 0); redraw(b); },
@@ -300,5 +318,5 @@ window.MedinShop = site => {
     badge(); if (resetToken) setTimeout(openDoor, 600, "reset");
   }
 
-  return { start, page, ready, priceTag, seriesPrice, sizes, sizePicker, buyBar, quick, accountLabel: () => me ? say("account") : say("login"), head: v => { badge(); const a = $("[data-account]"); a.setAttribute("aria-label", me ? say("account") : say("login")); a.classList.toggle("in", !!me); if (v === "account") a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); } };
+  return { start, page, ready, priceTag, sizeTag, range, fees, seller, sizePicker, buyBar, quick, accountLabel: () => me ? say("account") : say("login"), head: v => { badge(); const a = $("[data-account]"); a.setAttribute("aria-label", me ? say("account") : say("login")); a.classList.toggle("in", !!me); if (v === "account") a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); } };
 };

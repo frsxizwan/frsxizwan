@@ -9,7 +9,9 @@ Open `index.html` in a browser to see the pages. There is nothing to install or 
 | A scent's name, notes, verse, description, colour | `js/content.js`, section 5 |
 | Which scents ride the flower on the home page | `js/content.js`, `pages.home.slider` |
 | The order or layout of the series | `js/content.js`, section 4 |
-| Prices, stock, promotions, orders | the admin at `/admin` once the shop is online (see `SHOP.md`). Before that: `price: 89` on the series in `js/content.js`, section 4, or on one scent in section 5 |
+| Prices, stock, promotions, orders | the admin at `/admin` once the shop is online (see `SHOP.md`). Before that: `price: 89` and `sizes: { "15 ml": 39 }` on the series in `js/content.js`, section 4, or on one scent in section 5 |
+| Delivery times and the returns policy | `js/content.js`, `pages.delivery`; the short versions are `sendNote`, `sendFree` and `sendSafe` in section 8. The fees come from the admin |
+| Business name, registration number, address | the admin, **Settings** |
 | Words on the bag, login and checkout | `js/content.js`, section 8 |
 | The five Armada bottles beside the poster | `js/content.js`, section 4, `fleet` |
 | Customers' own photos on the Reviews page | `js/content.js`, `pages.reviews.shelf`; the photos are in `assets/photo/` |
@@ -34,7 +36,7 @@ Once the shop is online, use **Add a scent** in the admin. To add one to the fil
 
 5. Bottle and box in one picture, like the Hybrid Series? Save it as `assets/tube/name.webp` and add `bottle: false, set: true`. `parents: ["ratna", "kesuma"]` links the two scents it is made from.
 6. A customer's photo of the product: put it in `assets/photo/` and add `photo: "file name"`. It joins the gallery on the scent's page.
-7. A different size: add `size: "30 ml"` to the series, or to one scent.
+7. A different usual size: add `size: "30 ml"` to the series, or to one scent. More sizes beside it: `sizes: { "15 ml": 39, "30 ml": 65 }`.
 
 ## Add a review
 

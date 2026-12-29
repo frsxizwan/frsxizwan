@@ -12,9 +12,10 @@ export function siteContent() { const box = { window: {} }; runInNewContext(read
 export async function setup() {
   await (await getMigrations(auth.options)).runMigrations();
   await pool.query(readFileSync(here("./schema.sql"), "utf8"));
-  const M = siteContent(), skus = globalThis.MedinRules.startingSkus(M);
+  /* A scent the database already knows is left alone, so a size deleted in the admin stays deleted */
+  const M = siteContent(), known = new Set((await q("select distinct slug from skus")).map(k => k.slug)), skus = globalThis.MedinRules.startingSkus(M).filter(k => !known.has(k.slug));
   let added = 0;
-  for (const k of skus) added += (await q("insert into skus (sku, slug, series, size, price, stock, pos) select $1, $2, $3, $4, $5, $6, $7 where not exists (select 1 from skus where slug = $2) on conflict do nothing returning sku", [k.sku, k.slug, k.series, k.size, k.price, k.stock, k.pos])).length;
+  for (const k of skus) added += (await q("insert into skus (sku, slug, series, size, price, stock, pos) values ($1, $2, $3, $4, $5, $6, $7) on conflict do nothing returning sku", [k.sku, k.slug, k.series, k.size, k.price, k.stock, k.pos])).length;
   const names = Object.fromEntries(M.products.map(p => [p.slug, p.name]));
   await q("insert into settings (key, value) values ('names', $1) on conflict (key) do update set value = $1", [JSON.stringify(names)]);
   if (!await one("select 1 from settings where key = 'ship'")) {
@@ -25,4 +26,4 @@ export async function setup() {
   return added;
 }
 
-if (process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`).href) { console.log(`database ready, ${await setup()} products added`); await pool.end(); }
+if (process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`).href) { console.log(`database ready, ${await setup()} bottles and sizes added`); await pool.end(); }

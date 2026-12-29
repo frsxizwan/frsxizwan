@@ -12,7 +12,7 @@
    No bottle picture yet? Add  bottle: false  to the product and leave that file out.
    Bottle and box in one picture? Save it as the tube and add  bottle: false, set: true
    A real photo of the product goes in  assets/photo/  and is named with  photo: "file"
-   Prices are in section 4, in ringgit:  price: 89  on a series, or on a single product in section 5.
+   Prices are in section 4, in ringgit:  price: 89  and  sizes: { "15 ml": 39 }  on a series, or on a single product in section 5.
    These are the starting prices. Once the shop is running, change prices, stock and promotions in the admin (#admin).
    Customers' pictures are in  assets/review/  and the pop-up pictures in  assets/popup/
    ========================================================================== */
@@ -59,6 +59,7 @@ window.MEDIN = {
     and: { en: "and", ms: "dan" },
     shop: { en: "Shop", ms: "Kedai" },
     privacy: { en: "Privacy and cookies", ms: "Privasi dan kuki" },
+    delivery: { en: "Delivery and returns", ms: "Penghantaran dan pemulangan" },
     skip: { en: "Skip to content", ms: "Terus ke kandungan" },
     language: { en: "Language", ms: "Bahasa" },
     discover: { en: "Discover the scent", ms: "Kenali haruman" },
@@ -307,12 +308,49 @@ window.MEDIN = {
       pile: ["bottle:harimau", "art:dayang", "cut:rose", "tube:agogo", "art:musang", "bottle:helang", "cut:hibiscus", "art:tunteja", "cut:lemon", "bottle:gajah", "art:kirana", "tube:bidasari", "cut:honey", "art:jefri"]
     },
 
+    /* {west}, {east} and {free} are the delivery fees from the admin. A line with {free} only shows while free delivery is on. */
+    delivery: {
+      title: { en: "Delivery", ms: "Hantaran" },
+      parts: [
+        { title: { en: "Sending your order", ms: "Menghantar pesanan anda" },
+          text: {
+            en: [
+              "We pack your order and hand it to the courier within 1 to 2 working days after you pay. You get the tracking number by email when it leaves.",
+              "After that it usually takes 2 to 4 days in West Malaysia, and 5 to 8 days in Sabah, Sarawak and Labuan, depending on the courier.",
+              "Delivery costs {west} in West Malaysia and {east} in Sabah, Sarawak and Labuan.",
+              "It is free when you spend {free} or more.",
+              "We deliver within Malaysia only."
+            ],
+            ms: [
+              "Kami membungkus pesanan anda dan menyerahkannya kepada kurier dalam masa 1 hingga 2 hari bekerja selepas anda membayar. Nombor penjejakan dihantar melalui e-mel apabila ia bertolak.",
+              "Selepas itu, penghantaran biasanya mengambil masa 2 hingga 4 hari di Semenanjung Malaysia, dan 5 hingga 8 hari di Sabah, Sarawak dan Labuan, bergantung pada kurier.",
+              "Kos penghantaran ialah {west} di Semenanjung Malaysia dan {east} di Sabah, Sarawak dan Labuan.",
+              "Penghantaran percuma untuk pembelian {free} ke atas.",
+              "Kami menghantar di dalam Malaysia sahaja."
+            ]
+          } },
+        { title: { en: "Returns", ms: "Pemulangan" },
+          text: {
+            en: [
+              "If a bottle arrives damaged or leaking, or it isn't the one you ordered, message us within 7 days of receiving it. Send a photo and your order number. We'll send you a new one or give your money back, at no cost to you.",
+              "We can't take a scent back because you changed your mind. Not sure yet? Most of our scents also come in a 15 ml bottle.",
+              "None of this limits your rights under Malaysia's Consumer Protection Act 1999."
+            ],
+            ms: [
+              "Jika botol tiba dalam keadaan rosak atau bocor, atau bukan yang anda pesan, hantar mesej kepada kami dalam masa 7 hari selepas menerimanya. Sertakan gambar dan nombor pesanan anda. Kami akan menghantar botol baharu atau memulangkan wang anda, tanpa sebarang kos.",
+              "Kami tidak dapat menerima pemulangan kerana anda bertukar fikiran. Belum pasti? Kebanyakan haruman kami juga ada dalam botol 15 ml.",
+              "Semua ini tidak mengehadkan hak anda di bawah Akta Perlindungan Pengguna 1999."
+            ]
+          } }
+      ]
+    },
+
     privacy: {
       title: { en: "Privacy", ms: "Privasi" },
       text: {
         en: [
           "This notice explains what MÉDIN Fragrance does with your personal data, under Malaysia's Personal Data Protection Act 2010.",
-          "What we keep: your name, email, phone number, delivery address and orders. Your password is stored scrambled, so nobody here can read it. We never see your card or bank details: you give those to our payment partner, Billplz, on its own page.",
+          "What we keep: your name, email, phone number, delivery address and orders. Your password is stored scrambled, so nobody here can read it. We never see your card or bank details: you give those to our payment partner, HitPay, on its own page.",
           "What it is for: your account, packing and delivering your orders, receipts, and answering you. We only send news and offers if you tick that box, and you can untick it in your account at any time.",
           "Who else sees it: the payment partner, the courier that delivers your parcel, and the companies that run our website, database and email. We do not sell your data.",
           "Your choices: you can see your orders and delete your account on the account page. Order records stay for our tax accounts after an account is deleted. To see, correct or limit anything else, write to us. Without a name, phone number and address we cannot deliver an order.",
@@ -322,7 +360,7 @@ window.MEDIN = {
         ],
         ms: [
           "Notis ini menerangkan apa yang MÉDIN Fragrance lakukan dengan data peribadi anda, di bawah Akta Perlindungan Data Peribadi 2010.",
-          "Apa yang kami simpan: nama, e-mel, nombor telefon, alamat penghantaran dan pesanan anda. Kata laluan anda disimpan dalam bentuk yang tidak boleh dibaca oleh sesiapa. Kami tidak pernah melihat butiran kad atau bank anda: anda memberikannya kepada rakan pembayaran kami, Billplz, di halaman mereka sendiri.",
+          "Apa yang kami simpan: nama, e-mel, nombor telefon, alamat penghantaran dan pesanan anda. Kata laluan anda disimpan dalam bentuk yang tidak boleh dibaca oleh sesiapa. Kami tidak pernah melihat butiran kad atau bank anda: anda memberikannya kepada rakan pembayaran kami, HitPay, di halaman mereka sendiri.",
           "Kegunaannya: akaun anda, pembungkusan dan penghantaran pesanan, resit, dan menjawab pertanyaan anda. Kami hanya menghantar berita dan tawaran jika anda menanda kotak itu, dan anda boleh membatalkannya pada bila-bila masa di halaman akaun.",
           "Siapa lagi yang melihatnya: rakan pembayaran, syarikat kurier yang menghantar bungkusan anda, dan syarikat yang mengendalikan laman web, pangkalan data dan e-mel kami. Kami tidak menjual data anda.",
           "Pilihan anda: anda boleh melihat pesanan dan memadam akaun di halaman akaun. Rekod pesanan disimpan untuk akaun cukai kami selepas akaun dipadam. Untuk melihat, membetulkan atau mengehadkan perkara lain, tulis kepada kami. Tanpa nama, nombor telefon dan alamat, kami tidak dapat menghantar pesanan.",
@@ -344,18 +382,19 @@ window.MEDIN = {
      tall:   only for "cover". Shows the whole poster instead of a wide crop.
      emblem: only for "table". The picture is a logo on white, so it blends into the page.
      price:  in ringgit. stock: 0 shows "Ask on WhatsApp" in place of "Add to bag"; leave it out if you don't count bottles.
-     size:   optional. Leave it out for the usual size in section 1.
+     size:   optional. The usual size, which "price" belongs to. Leave it out for the usual size in section 1.
+     sizes:  optional. Other sizes and their prices:  sizes: { "15 ml": 39, "30 ml": 65 }  One scent can have its own prices in section 5.
      picks:  optional. Shows these scents from other series instead of its own.
      film:   optional, for any series. "ambient: true" plays it silently until someone presses the button.
      more:   optional. Scents without pictures yet, shown as a plain list of names and notes.
      spots:  only for "map". Where each scent sits on the picture, in percent: [left, top, width, height] */
   series: [
     {
-      id: "kl", layout: "map", image: "kl-map", price: 159, stock: 0,
+      id: "kl", layout: "map", image: "kl-map", price: 159, sizes: { "15 ml": 65, "30 ml": 109 },
       label: { en: "Kuala Lumpur", ms: "Kuala Lumpur" }, name: "Kuala Lumpur Series", title: { en: "Kuala\nLumpur", ms: "Kuala\nLumpur" },
       text: {
-        en: "Our signature line-up since 2023: the city, one landmark at a time. Some of these scents became bestsellers, some are underrated and some have been discontinued. Which one is your favourite?",
-        ms: "Barisan utama kami sejak 2023: kota ini, satu mercu tanda demi satu. Ada haruman yang menjadi paling laris, ada yang kurang diberi perhatian dan ada yang sudah dihentikan. Yang mana satu kegemaran anda?"
+        en: "Our signature line-up since 2023: the city, one landmark at a time. Some of these scents became bestsellers and some are still underrated. Which one is your favourite?",
+        ms: "Barisan utama kami sejak 2023: kota ini, satu mercu tanda demi satu. Ada haruman yang menjadi paling laris dan ada yang masih kurang diberi perhatian. Yang mana satu kegemaran anda?"
       },
       more: [
         { name: "Jalan Bukit Bintang", notes: ["Blackcurrant", "Tobacco", "Frankincense", "Agarwood"] },
@@ -378,7 +417,7 @@ window.MEDIN = {
                saloma: [75.6, 15.7, 19.7, 8.3] }
     },
     {
-      id: "srikandi", layout: "cover", image: "flanker", price: 89,
+      id: "srikandi", layout: "cover", image: "flanker", price: 89, sizes: { "15 ml": 39, "30 ml": 65 },
       more: [
         { name: "Purnama", notes: ["Lychee", "Peach", "Peony", "Musk"] }
       ],
@@ -394,7 +433,7 @@ window.MEDIN = {
       }
     },
     {
-      id: "teruna-dara", layout: "pair", price: 89,
+      id: "teruna-dara", layout: "pair", price: 89, sizes: { "15 ml": 39, "30 ml": 65 },
       label: { en: "Teruna & Dara", ms: "Teruna & Dara" }, name: "Teruna & Dara", title: { en: "Teruna\n& Dara", ms: "Teruna\n& Dara" },
       text: {
         en: "A young man, a young woman and a garden in full bloom. Teruna opens on pear and lavender, then settles into cinnamon and vanilla.",
@@ -405,7 +444,7 @@ window.MEDIN = {
       ]
     },
     {
-      id: "jalanampas", layout: "band", image: "sja-cast", price: 89,
+      id: "jalanampas", layout: "band", image: "sja-cast", price: 89, sizes: { "15 ml": 39, "30 ml": 65 },
       label: { en: "Jalan Ampas", ms: "Jalan Ampas" }, name: "Studio Jalan Ampas", title: { en: "Jalan\nAmpas", ms: "Jalan\nAmpas" },
       text: {
         en: "Nine scents for the golden age of Malay cinema and the studio at Jalan Ampas. Hand-lettered titles, matinee colours and a cast you can recognise from across the room, in a lighter Eau de Toilette.",
@@ -413,7 +452,7 @@ window.MEDIN = {
       }
     },
     {
-      id: "zoo", layout: "table", image: "zoo-top", price: 159,
+      id: "zoo", layout: "table", image: "zoo-top", price: 159, sizes: { "15 ml": 65, "30 ml": 109 },
       label: { en: "Zoo Malaya", ms: "Zoo Malaya" }, name: "Zoo Malaya", title: { en: "Zoo\nMalaya", ms: "Zoo\nMalaya" },
       text: {
         en: "Ten animals in batik and floral shirts, by two local perfumers: Fayzi of Bebunga and Fida Sabihim of Bunga & Rimba. The tiger wears bergamot and civet, the elephant lavender and oakmoss, and the bear, of course, honey.",
@@ -463,7 +502,7 @@ window.MEDIN = {
      quote: the verse printed on the label (leave out if there is none).   quoteLang: "en" if that verse is in English.
      type: leave out if the label does not say.   bottle: false if there is no bottle picture, so the tube is shown.
      photo: a real photo from assets/photo.   set: true if one picture shows the bottle and the box together.
-     parents: the two scents a Hybrid is made from.   size: only if it differs from its series. */
+     parents: the two scents a Hybrid is made from.   size, sizes: only if they differ from its series. */
   products: [
     /* Kuala Lumpur Series, oldest label first */
     { slug: "merdeka", name: "Dataran Merdeka", series: "kl", type: "Extrait de Parfum", style: "unisex", color: "#E58A66", bottle: false, notes: ["Sweet", "Woody", "Tobacco"],
@@ -478,7 +517,7 @@ window.MEDIN = {
     { slug: "jamek", name: "Masjid Jamek", series: "kl", style: "unisex", color: "#4A46A8", bottle: false, notes: ["Rose", "Oakmoss", "Amber", "Oud"],
       quote: "The fragrance resembles the scenario of Mosque as the heart of the city and the unity of the community.", quoteLang: "en",
       text: { en: "Rose and oud under a painted sky, with oakmoss and amber as steady as the riverbank.", ms: "Mawar dan gaharu di bawah langit berwarna-warni, dengan lumut oak dan ambar yang teguh seperti tebing sungai." } },
-    { slug: "bukitnanas", name: "Bukit Nanas", series: "kl", style: "unisex", color: "#4F7A2E", bottle: false, notes: ["Pineapple", "Smoky", "Chestnut", "Musk"],
+    { slug: "bukitnanas", name: "Bukit Nanas", series: "kl", sizes: { "15 ml": 39 }, style: "unisex", color: "#4F7A2E", bottle: false, notes: ["Pineapple", "Smoky", "Chestnut", "Musk"],
       quote: "Embrace the wonderful tropical vibes in a reserve lush forest.", quoteLang: "en",
       text: { en: "Pineapple beside the waterfall, then smoke, chestnut and musk from deeper in the forest.", ms: "Nanas di tepi air terjun, kemudian asap, berangan dan kasturi dari dalam hutan." } },
     { slug: "brickfields", name: "Brickfields", series: "kl", style: "unisex", color: "#7F9C9F", bottle: false, notes: ["Frangipani", "Tea", "Jasmine"],
@@ -673,7 +712,7 @@ window.MEDIN = {
   shop: {
     /* Used once, when the shop is first set up. After that, change these in the admin. ship is in sen: 800 = RM8. */
     start: {
-      ship: { west: 800, east: 1500, free: 0 },
+      ship: { west: 800, east: 1500, free: 15000 },
       promos: [
         { name: { en: "10% off your first order", ms: "Diskaun 10% untuk pesanan pertama" }, text: { en: "Become a member and it comes off by itself at checkout. No code to remember.", ms: "Jadi ahli dan potongan dibuat secara automatik semasa pembayaran. Tiada kod perlu diingat." }, kind: "percent", value: 10, scope: [], first: true, active: true, popup: true, look: "hibiscus" }
       ]
@@ -719,6 +758,10 @@ window.MEDIN = {
     codeItems: { en: "This code doesn't cover the scents in your bag.", ms: "Kod ini tidak meliputi haruman dalam beg anda." },
     sub: { en: "Subtotal", ms: "Jumlah kecil" },
     delivery: { en: "Delivery", ms: "Penghantaran" },
+    sendNote: { en: "Sent within 1 to 2 working days. Delivery is {west}, or {east} to Sabah, Sarawak and Labuan.", ms: "Dihantar dalam masa 1 hingga 2 hari bekerja. Penghantaran {west}, atau {east} ke Sabah, Sarawak dan Labuan." },
+    sendFree: { en: "Free from {free}.", ms: "Percuma dari {free}." },
+    sendSafe: { en: "Damaged, leaking or the wrong bottle? Send us a photo within 7 days and we'll replace or refund it.", ms: "Rosak, bocor atau tersilap botol? Hantar gambar dalam masa 7 hari dan kami akan ganti atau pulangkan wang anda." },
+    soldBy: { en: "Sold by {name} ({number})", ms: "Dijual oleh {name} ({number})" },
     deliveryFrom: { en: "from {n}", ms: "dari {n}" },
     free: { en: "Free", ms: "Percuma" },
     total: { en: "Total", ms: "Jumlah" },
@@ -771,7 +814,7 @@ window.MEDIN = {
     choose: { en: "Choose", ms: "Pilih" },
     note: { en: "Note for us (optional)", ms: "Nota untuk kami (pilihan)" },
     pay: { en: "Pay {n}", ms: "Bayar {n}" },
-    payNote: { en: "You pay on Billplz's secure page by online banking, card or e-wallet. We never see your card or bank details.", ms: "Anda membayar di halaman selamat Billplz melalui perbankan dalam talian, kad atau e-dompet. Kami tidak pernah melihat butiran kad atau bank anda." },
+    payNote: { en: "You pay on HitPay's secure page by online banking, card, e-wallet, Alipay or Atome. We never see your card or bank details.", ms: "Anda membayar di halaman selamat HitPay melalui perbankan dalam talian, kad, e-dompet, Alipay atau Atome. Kami tidak pernah melihat butiran kad atau bank anda." },
     opening: { en: "Opening the payment page…", ms: "Membuka halaman pembayaran…" },
     thanksText: { en: "Order M{n} is confirmed. We'll email you the tracking number when it ships.", ms: "Pesanan M{n} disahkan. Kami akan e-melkan nombor penjejakan apabila ia dihantar." },
     unpaidText: { en: "The payment didn't go through and nothing was charged. Your bag is still here.", ms: "Pembayaran tidak berjaya dan tiada caj dikenakan. Beg anda masih di sini." },

@@ -7,7 +7,7 @@
   "engines": { "node": ">=22" },
   "scripts": {
     "dev": "node server/dev.js",
-    "test": "node --test test/",
+    "test": "node --test test/shop.test.js",
     "setup": "node server/setup.js",
     "build": "node server/build.js"
   },

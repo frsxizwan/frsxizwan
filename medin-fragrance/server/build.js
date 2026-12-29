@@ -3,7 +3,7 @@ import { cpSync, mkdirSync, rmSync } from "node:fs";
 
 if (process.env.DATABASE_URL) {
   const { setup } = await import("./setup.js"), { pool } = await import("./db.js");
-  console.log(`database ready, ${await setup()} products added`);
+  console.log(`database ready, ${await setup()} bottles and sizes added`);
   await pool.end();
 } else console.warn("DATABASE_URL is not set: the pages will work, but the shop stays closed.");
 

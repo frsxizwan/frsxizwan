@@ -13,8 +13,8 @@ globalThis.MedinRules = (() => {
   /* The starting stock list, worked out from content.js. Once the shop is running, the database takes over. */
   const skuCode = (slug, series, size) => `MF-${CODES[series] || series.slice(0, 3).toUpperCase()}-${slug.toUpperCase()}-${parseInt(size, 10) || size}`;
   const startingSkus = M => M.products.flatMap((p, i) => {
-    const s = M.series.find(x => x.id === p.series), size = p.size || s.size || M.settings.size, price = p.price ?? s.price;
-    return price == null ? [] : [{ sku: skuCode(p.slug, p.series, size), slug: p.slug, series: p.series, size, price: Math.round(price * 100), stock: p.stock ?? s.stock ?? null, hidden: false, pos: i * 10 }];
+    const s = M.series.find(x => x.id === p.series), usual = p.size || s.size || M.settings.size, price = p.price ?? s.price;
+    return price == null ? [] : Object.entries({ [usual]: price, ...s.sizes, ...p.sizes }).map(([size, rm]) => ({ sku: skuCode(p.slug, p.series, size), slug: p.slug, series: p.series, size, price: Math.round(rm * 100), stock: p.stock ?? s.stock ?? null, hidden: false, pos: i * 10 }));
   });
 
   /* ---------- Promotions ----------

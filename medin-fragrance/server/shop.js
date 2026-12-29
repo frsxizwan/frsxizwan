@@ -1,7 +1,7 @@
 /* Catalogue, orders and stock */
 import "../js/rules.js";
 import { q, one, tx } from "./db.js";
-import { makeBill, dropBill, payMode } from "./pay.js";
+import { makeBill, dropBill, askBill, isPaid, inFull, payMode } from "./pay.js";
 import { mailPaid, mailTeam } from "./mail.js";
 
 const R = globalThis.MedinRules;
@@ -22,17 +22,20 @@ export async function shopWindow() {
   return {
     skus: skus.map(k => ({ ...k, stock: k.stock === null ? null : Math.min(6, Math.max(0, k.stock)) })), scents,
     promos: promos.filter(p => !p.code && R.live(p)).map(({ used, max, active, ...p }) => ({ ...p, active: true })),
-    ship: set.ship, open: !!set.open && payMode() !== "off"
+    ship: set.ship, business: set.business || null, open: !!set.open && payMode() !== "off"
   };
 }
 
 const putBack = (items, c) => Promise.all(items.map(i => c.query("update skus set stock = stock + $2 where sku = $1 and stock is not null", [i.sku, i.qty])));
 
-/* Unpaid orders let go of their bottles after an hour */
+/* Unpaid orders let go of their bottles after an hour. HitPay is asked first, in case its message about a payment never arrived. */
 export async function sweep() {
   await q("delete from tries where until < now()");
+  const due = await q("select id, total, bill from orders where status = 'pending' and created_at < now() - make_interval(mins => $1) order by id limit 10", [HOLD_MINUTES]);
+  if (!due.length) return;
+  await Promise.all(due.map(async o => { const b = await askBill(o.bill).catch(e => { console.warn(e.message); return null; }); if (isPaid(b) && inFull(b, o.total)) await markPaid(o.id); }));
   const old = await tx(async c => {
-    const rows = await q(`update orders set status = 'cancelled' where id in (select id from orders where status = 'pending' and created_at < now() - make_interval(mins => $1) for update skip locked) returning items, bill`, [HOLD_MINUTES], c);
+    const rows = await q("update orders set status = 'cancelled' where id in (select id from orders where status = 'pending' and id = any($1) for update skip locked) returning items, bill", [due.map(o => o.id)], c);
     for (const o of rows) await putBack(o.items, c);
     return rows;
   });
@@ -81,7 +84,7 @@ export async function placeOrder(user, body) {
   const { order } = made;
   if (!order.total) { await markPaid(order.id); return { id: order.id, url: null }; }
   try {
-    const bill = await makeBill(order);
+    const bill = await makeBill(order, HOLD_MINUTES);
     await q("update orders set bill = $2, bill_url = $3 where id = $1", [order.id, bill.id, bill.url]);
     return { id: order.id, url: bill.url };
   } catch (e) {
@@ -91,7 +94,7 @@ export async function placeOrder(user, body) {
   }
 }
 
-/* Safe to call twice: Billplz tells us through the customer's browser and again from its own server */
+/* Safe to call twice: HitPay tells us itself, and we ask it when the customer comes back */
 export async function markPaid(id) {
   const o = await tx(async c => {
     const was = await one("select status, items from orders where id = $1 for update", [id], c);

@@ -39,6 +39,7 @@ html.lenis { height: auto; }
 body { margin: 0; background: var(--paper); color: var(--ink); font: 400 17px/1.45 var(--body); overflow-x: clip; -webkit-font-smoothing: antialiased; }
 img { display: block; max-width: 100%; height: auto; }
 a { color: inherit; text-decoration: none; }
+[hidden] { display: none !important; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
 h1, h2, h3, p, ul, dl, dd, figure, blockquote { margin: 0; padding: 0; }
 ul { list-style: none; }
@@ -189,6 +190,9 @@ main:focus { outline: none; }
 .chip { min-width: 58px; height: 58px; padding: 0 9px; border: 1px solid var(--ink); border-radius: 99px; display: grid; place-items: center; font-size: 14px; font-weight: 600; }
 .offer { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px 28px; }
 .offer .chip { width: max-content; }
+.chip.priced { height: 76px; min-width: 92px; padding: 0 18px; align-content: center; gap: 3px; line-height: 1.15; }
+.chip.priced b { font: 500 22px/1 var(--display); white-space: nowrap; }
+@media (max-width: 420px) { .chip.priced { min-width: 0; padding: 0 15px; } }
 .price { height: 58px; margin-top: 12px; display: flex; align-items: center; font: 500 28px/1 var(--display); }
 .lead { max-width: 700px; margin: clamp(36px, 4.4vw, 70px) auto 0; padding: 0 var(--gutter); text-align: center; }
 .sizes { margin-top: clamp(36px, 4.4vw, 70px); display: grid; justify-items: center; }
@@ -405,6 +409,7 @@ main:focus { outline: none; }
 @media (hover: hover) { .cols a:hover, .foot a:hover { text-decoration-color: currentColor; } }
 .mail { color: var(--red-text); font-weight: 500; font-size: clamp(18px, 1.4vw, 22px); overflow-wrap: anywhere; text-decoration: underline !important; text-underline-offset: 4px; }
 .contact-text > p:not(.t-lead) { max-width: 470px; }
+.fine { font-size: 15px; } .fine p { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-bottom: 8px; font-size: 17px; }
 @media (max-width: 860px) {
   .contact { grid-template-columns: 1fr; }
   .contact-text { grid-column: 1; padding: 44px var(--gutter) 40px; }
@@ -425,7 +430,7 @@ main:focus { outline: none; }
 .prod-intro { padding-top: 34svh; }
 .quote { font: 400 clamp(26px, 3.05vw, 52px)/1.22 var(--display); color: var(--red); text-wrap: balance; }
 .prod-intro strong { font-weight: 600; }
-.spec { width: min(1000px, 100% - 2 * var(--gutter)); margin: clamp(60px, 6.9vw, 110px) auto 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: 1.7fr 1fr 1fr; }
+.spec { width: min(1000px, 100% - 2 * var(--gutter)); margin: clamp(60px, 6.9vw, 110px) auto 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: 1.25fr 1.65fr .8fr; }
 .spec > div { padding: 26px clamp(16px, 2vw, 30px); border-left: 1px solid var(--line); }
 .spec > div:first-child { border-left: 0; padding-left: 0; }
 .spec .label { margin-bottom: 8px; }
@@ -434,12 +439,14 @@ main:focus { outline: none; }
   .jar { height: 58svh; } .jar.set { height: auto; }
   .prod-top { min-height: 0; justify-content: flex-start; } .prod-meta { padding-top: 22px; }
   .prod-intro { padding-top: 64svh; } .jar.set + .prod-intro { padding-top: 46svh; }
-  .spec { grid-template-columns: 1fr 1fr; } .spec > div:first-child { grid-column: 1 / -1; border-bottom: 1px solid var(--line); padding-right: 0; } .spec > div:nth-child(2) { border-left: 0; padding-left: 0; }
+  .spec { grid-template-columns: 1fr 1fr; } .spec > div:first-child { grid-column: 1 / -1; border-bottom: 1px solid var(--line); padding-right: 0; } .spec > div:nth-child(2) { grid-column: 1 / -1; border-left: 0; border-bottom: 1px solid var(--line); padding-left: 0; padding-right: 0; } .spec > div:nth-child(3) { grid-column: 1 / -1; border-left: 0; padding-left: 0; } .spec li { display: inline-block; margin-right: 22px; }
   .row, .pair, .row.tall { grid-template-columns: 1fr; gap: 30px; } .aside { gap: 24px; }
   .tbl:not(.by-note) td:nth-child(2) { font-size: 16px; }
 }
 
 /* ---------- Privacy ---------- */
+.plain h2 { font: 500 clamp(28px, 2.6vw, 38px)/1.1 var(--display); color: var(--red); margin-top: 26px; } .plain h2:first-child { margin-top: 0; }
+.plain p:empty { display: none; }
 .plain { max-width: 760px; margin: 0 auto; padding: 0 var(--gutter); display: grid; gap: 22px; }
 
 /* ---------- Footer ---------- */

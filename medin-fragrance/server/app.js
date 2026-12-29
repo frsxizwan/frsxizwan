@@ -3,7 +3,7 @@ import "../js/rules.js";
 import { createHash } from "node:crypto";
 import { q, one } from "./db.js";
 import { auth } from "./auth.js";
-import { payMode, signed } from "./pay.js";
+import { payMode, signed, askBill, isPaid, inFull } from "./pay.js";
 import { Stop, shopWindow, placeOrder, markPaid, cancelOrder, isFirst, allPromos, sweep } from "./shop.js";
 import { guard, claim, routes as admin } from "./admin.js";
 
@@ -52,24 +52,28 @@ const shop = {
     const { used, max, ...open } = p; return json(open);
   },
 
-  /* Billplz's own server tells us the money arrived */
+  /* HitPay's own server tells us the money arrived. It also reports payments from outside this shop, such as a pop-up booth: those are ignored. */
   "POST pay/callback": async req => {
-    const pairs = [...new URLSearchParams(await req.text())], get = k => pairs.find(p => p[0] === k)?.[1];
-    if (!signed(pairs.filter(p => p[0] !== "x_signature"), get("x_signature"))) throw new Stop(403, "signature");
-    const o = await one("select id, total from orders where bill = $1", [get("id")]);
-    if (!o) throw new Stop(404, "order");
-    if (get("paid") === "true") { if (+get("amount") !== o.total) { console.error(`order M${o.id}: paid amount does not match`); throw new Stop(409, "amount"); } await markPaid(o.id); }
+    const raw = Buffer.from(await req.arrayBuffer());
+    if (raw.length > 200_000) throw new Stop(413, "large");
+    if (!signed(raw, req.headers.get("hitpay-signature"))) throw new Stop(403, "signature");
+    let b; try { b = JSON.parse(raw.toString("utf8")); } catch { throw new Stop(400, "json"); }
+    const o = isPaid(b) && await one("select id, total from orders where bill = $1", [String(b.id)]);
+    if (!o) return json({ ok: true });
+    if (!inFull(b, o.total)) { console.error(`order M${o.id}: paid amount does not match`); throw new Stop(409, "amount"); }
+    await markPaid(o.id);
     return json({ ok: true });
   },
 
   /* The customer's browser comes back from the payment page */
   "GET pay/return": async (req, url) => {
-    const pairs = [...url.searchParams].filter(([k]) => k.startsWith("billplz[")).map(([k, v]) => [k.slice(8, -1), v]), get = k => pairs.find(p => p[0] === k)?.[1];
-    if (!signed(pairs.filter(p => p[0] !== "x_signature").map(([k, v]) => [`billplz${k}`, v]), get("x_signature"))) return to("account");
-    const o = await one("select id from orders where bill = $1", [get("id")]);
+    const o = await one("select id, status, total, bill from orders where bill = $1", [url.searchParams.get("reference") || ""]);
     if (!o) return to("account");
-    if (get("paid") === "true") { await markPaid(o.id); return to(`thanks-${o.id}`); }
-    return to("unpaid");
+    if (["paid", "packed", "shipped"].includes(o.status)) return to(`thanks-${o.id}`);
+    const b = await limit(req, "return", 30, 600).then(() => askBill(o.bill)).catch(e => { console.error(`order M${o.id}: ${e.message}`); return null; });
+    if (isPaid(b) && inFull(b, o.total)) { await markPaid(o.id); return to(`thanks-${o.id}`); }
+    /* Some banks take a few minutes, so the account page shows the order as waiting until HitPay confirms it */
+    return to(!b || isPaid(b) || (b.status === "pending" && url.searchParams.get("status") === "completed") ? "account" : "unpaid");
   },
 
   /* A pretend payment page for trying the shop on your own computer */

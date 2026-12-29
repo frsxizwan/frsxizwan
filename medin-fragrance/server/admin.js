@@ -43,7 +43,7 @@ export const routes = {
       q("select id, status, items, sub, off, delivery, total, promo_name, email, name, phone, address, note, tracking, late, created_at, paid_at from orders where status <> 'pending' and not (status = 'cancelled' and paid_at is null) order by id desc limit 300"),
       settings(), one("select count(*)::int as n, coalesce(sum(total), 0)::int as total from orders where status in ('paid', 'packed', 'shipped') and paid_at >= date_trunc('month', now() at time zone 'Asia/Kuala_Lumpur') at time zone 'Asia/Kuala_Lumpur'"), one(`select count(*)::int as n, count(*) filter (where news)::int as news from "user" where role <> 'admin'`), q("select who, what, detail, at from audit order by id desc limit 40")
     ]);
-    const rest = { ship: set.ship, open: !!set.open };
+    const rest = { ship: set.ship, open: !!set.open, business: set.business || null };
     return { skus, scents, promos, orders, settings: rest, month, members, audit, ready: { pay: payMode(), mail: mailReady() } };
   },
 
@@ -142,6 +142,7 @@ export const routes = {
   "POST settings": async (b, me) => {
     const put = (k, v) => q("insert into settings (key, value) values ($1, $2) on conflict (key) do update set value = $2", [k, JSON.stringify(v)]);
     if (b.ship) await put("ship", { west: int(b.ship.west, 0, 1_000_000, "west"), east: int(b.ship.east, 0, 1_000_000, "east"), free: int(b.ship.free || 0, 0, 10_000_000, "free") });
+    if (b.business) await put("business", { name: str(b.business.name, 120, "business"), number: str(b.business.number, 60, "number"), address: str(b.business.address, 300, "place") });
     if ("open" in b) await put("open", !!b.open);
     await log(me.email, "changed the settings", b);
     return { ok: true };

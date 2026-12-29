@@ -51,6 +51,15 @@ s { opacity: .72; } .now { font-weight: 600; color: var(--red-text); } .price .n
 .quick { position: absolute; z-index: 3; right: 10px; top: 10px; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--ink); background: linear-gradient(var(--ink) 0 0) 50% / 15px 1.5px no-repeat, linear-gradient(var(--ink) 0 0) 50% / 1.5px 15px no-repeat, var(--paper); transition: transform .4s var(--ease), background-color .3s, border-color .3s; }
 @media (hover: hover) { .quick:hover { transform: rotate(90deg) scale(1.08); background-color: var(--gold); } }
 .quick:active { background-color: var(--gold); }
+.quick[aria-expanded="true"], .quick[aria-expanded="true"]:hover { transform: rotate(45deg); background-color: var(--gold); }
+.pick { position: absolute; z-index: 4; right: 10px; top: 62px; max-height: calc(100% - 72px); overflow-y: auto; display: grid; gap: 5px; }
+.pick button { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 46px; min-width: 138px; padding: 0 17px; border: 1px solid var(--ink); border-radius: 99px; background: var(--paper); font-size: 15px; font-weight: 500; white-space: nowrap; animation: pick .32s var(--ease) backwards; }
+.pick button:nth-child(2) { animation-delay: .04s; } .pick button:nth-child(n + 3) { animation-delay: .08s; }
+.pick b { font: 500 20px/1 var(--display); } .pick s { font-size: 15px; } .pick .now, .chip[aria-pressed="true"] .now { color: inherit; }
+.pick button:active { background: var(--gold); }
+@media (hover: hover) { .pick button:hover { background: var(--red); border-color: var(--red); color: var(--paper); } }
+@keyframes pick { from { opacity: 0; transform: translateY(-14px) scale(.9); } }
+.sending { margin-top: 18px; max-width: 46ch; }
 button.chip[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
 
 /* ---------- Panels ---------- */
@@ -116,7 +125,7 @@ dialog h2 { font: 500 34px/1.08 var(--display); color: var(--red); text-wrap: ba
 .chips-row button { flex: none; min-height: 44px; padding: 0 18px; border: 1px solid var(--ink); border-radius: 99px; font-weight: 600; font-size: 15px; transition: background .3s, color .3s; } .chips-row button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
 .found { text-align: center; font-size: 15px; padding: 14px 0 12px; }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap: var(--gap); padding: 0 var(--gutter); } .grid .card { width: 100%; } .grid .card[hidden] { display: none; }
-@media (max-width: 640px) { .grid { grid-template-columns: 1fr 1fr; gap: 9px; } .grid .card { aspect-ratio: 3 / 4.5; } .grid .card-name { flex-direction: column; gap: 1px; padding: 0 12px 11px; } .grid .duo { height: 66%; } .grid .duo.solo { height: 62%; } .grid .card::after { height: 44%; } .grid .card:has(.quick) .card-name { padding-right: 54px; } .grid .quick { top: auto; bottom: 9px; right: 8px; } }
+@media (max-width: 640px) { .grid { grid-template-columns: 1fr 1fr; gap: 9px; } .grid .card { aspect-ratio: 3 / 4.5; } .grid .card-name { flex-direction: column; gap: 1px; padding: 0 12px 11px; } .grid .duo { height: 66%; } .grid .duo.solo { height: 62%; } .grid .card::after { height: 44%; } .grid .card:has(.quick) .card-name { padding-right: 54px; } .grid .quick { top: auto; bottom: 9px; right: 8px; } .grid .pick { top: auto; bottom: 60px; right: 8px; } .grid .pick button { min-width: 0; } }
 
 /* ---------- Buy bar on a scent's page ---------- */
 .buybar { position: fixed; z-index: 40; left: 50%; bottom: clamp(10px, 2vw, 28px); translate: -50% 0; width: max-content; max-width: calc(100vw - 20px); padding: 8px 8px 8px 26px; border-radius: 99px; background: rgb(255 255 255 / .92); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: 0 10px 60px rgb(216 40 31 / .22); display: flex; align-items: center; gap: 14px; }
