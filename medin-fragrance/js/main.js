@@ -1,5 +1,6 @@
 /* MÉDIN FRAGRANCE: page templates, routing and motion.
-   Words, products and prices are in content.js. Colours and layout are in ../css/style.css. */
+   Words, products and starting prices are in content.js. The bag, login and checkout are in shop.js.
+   Colours and layout are in ../css/style.css. */
 (() => {
   "use strict";
 
@@ -26,7 +27,8 @@
   const bySlug = Object.fromEntries(M.products.map(p => [p.slug, p]));
   const seriesOf = id => M.series.find(s => s.id === id);
   const inSeries = id => M.products.filter(p => p.series === id);
-  const img = (kind, slug) => `assets/${kind}/${slug}.webp`;
+  const onSale = list => list.map(x => bySlug[x]).filter(p => p && !p.off);
+  const img = (kind, slug) => { const own = bySlug[slug] && bySlug[slug].pics; return own && (own[kind] || (kind !== "bottle" && own.tube)) || `assets/${kind}/${slug}.webp`; };
   const dot = `<img class="dot" src="assets/logo/mark-red.svg" alt="" width="26" height="26">`;
 
   /* ---------- Small templates ---------- */
@@ -36,20 +38,19 @@
   const stamp = p => ({ srikandi: " stamp", warisan: " frame" })[p.series] || "";
   const pack = p => `<img class="t" src="${img("tube", p.slug)}" alt="" loading="lazy" draggable="false" width="576" height="1300">${p.bottle === false ? "" : `<img class="b" src="${img("bottle", p.slug)}" alt="" loading="lazy" draggable="false" width="517" height="1300">`}`;
   const solo = p => (p.bottle === false ? " solo" : "") + (p.set ? " set" : "");
-  const card = p => `<a class="card" href="#${p.slug}" draggable="false" style="--c:${p.color}">
+  const face = p => `<a class="card-link" href="#${p.slug}" draggable="false" aria-label="${esc(p.name)}"></a><span class="card-name"><b>${esc(p.name)}</b><span>${shop.priceTag(p)}</span></span>${shop.quick(p)}`;
+  const card = p => `<div class="card" style="--c:${p.color}">
       <img class="a${stamp(p)}" src="${img("art", p.slug)}" alt="" loading="lazy" draggable="false">
-      <span class="duo${solo(p)}">${pack(p)}</span>
-      <span class="card-name"><b>${esc(p.name)}</b><span>${esc(t(soldOut(seriesOf(p.series), p) ? U.soldOut : U[p.style]))}</span></span></a>`;
+      <span class="duo${solo(p)}">${pack(p)}</span>${face(p)}</div>`;
+  const portraitCard = p => `<div class="card full"><img class="a" src="${img("art", p.slug)}" alt="" loading="lazy" draggable="false">${face(p)}</div>`;
 
   const arrows = (cls = "") => `<div class="arrows ${cls}"><button type="button" data-go="-1" aria-label="${esc(t(U.previous))}"></button><button type="button" data-go="1" aria-label="${esc(t(U.next))}"></button></div>`;
   const more = list => list ? `<div class="more"><p class="label">${esc(t(U.more))}</p><ul>${list.map(x => `<li><b>${esc(x.name)}</b><span>${esc(listNotes(x.notes))}</span></li>`).join("")}</ul></div>` : "";
   const strip = (list, label) => !list.length ? "" : `<div class="strip" data-slide><div class="cards" role="group" aria-label="${esc(label)}">${list.map(card).join("")}</div>${arrows()}</div>`;
   const gallery = (slides, label, start = 0) => `<div class="strip gal-wrap" data-slide data-start="${start}"><div class="gal" role="group" aria-label="${esc(label)}" data-cursor="drag">${slides.join("")}</div>${arrows("mid")}</div>`;
   const sizeOf = (s, p = {}) => p.size || s.size || S.size;
-  const priceOf = (s, p = {}) => p.price || s.price || "";
-  const soldOut = (s, p = {}) => !!(p.soldOut ?? s.soldOut);
-  const offer = (s, p, tag = true) => `<div class="offer"><div><p class="label">${esc(t(U.size))}</p><div class="chips"><span class="chip">${esc(sizeOf(s, p))}</span></div></div>${priceOf(s, p) ? `<div><p class="label">${esc(t(U.price))}</p><p class="price">${esc(priceOf(s, p))}</p></div>` : ""}${tag && soldOut(s, p) ? `<p class="sold">${esc(t(U.soldOut))}</p>` : ""}</div>`;
-  const sizeCell = (s, p) => `<td class="r">${[sizeOf(s, p), priceOf(s, p), soldOut(s, p) && t(U.soldOut)].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join(" ")}</td>`;
+  const offer = s => { const from = shop.seriesPrice(s.id); return `<div class="offer"><div><p class="label">${esc(t(U.size))}</p><div class="chips">${shop.sizes(s.id, sizeOf(s)).map(x => `<span class="chip">${esc(x)}</span>`).join("")}</div></div>${from ? `<div><p class="label">${esc(t(U.price))}</p><p class="price">${from}</p></div>` : ""}</div>`; };
+  const sizeCell = (s, p) => `<td class="r"><span>${esc(sizeOf(s, p))}</span>${p ? ` <span>${shop.priceTag(p)}</span>` : ""}</td>`;
 
   /* Customer reviews */
   const starRow = () => `<span class="stars" role="img" aria-label="${esc(t(U.stars))}"></span>`;
@@ -58,6 +59,8 @@
   const by = r => esc(r.by) + (lang === "en" && r.en ? `, ${esc(t(U.translated))}` : "");
   const review = (r, i, shown = 99) => `<li class="say"${i >= shown ? " hidden" : ""}>${starRow()}${words(r, "say-text")}
       <div class="say-by"><img${r.photo ? "" : ` class="label-pic"`} src="${r.photo ? img("review", r.photo) : img("art", r.scent)}" alt="" loading="lazy" width="64" height="64"><p><a href="#${about(r).href}">${esc(about(r).name)}</a><span>${by(r)}</span></p></div></li>`;
+
+  const photoStrip = (kind, o) => `<div class="strip people" data-slide><div class="cards" role="group" aria-label="${esc(t(o.alt))}" data-cursor="drag">${o.photos.map(x => `<img src="assets/${kind}/${x}.webp" alt="${esc(t(o.alt))}" loading="lazy" draggable="false" width="810" height="1080">`).join("")}</div>${arrows()}</div>`;
 
   const hero = (p, cls = "") => `<header class="hero">
       <div class="hero-head">${title(p.title, "t-hero", "h1")}</div>
@@ -71,6 +74,14 @@
       <figcaption><h3>${esc(t(f.title))}</h3><p>${esc(t(f.text))}</p></figcaption></figure>` : "";
 
   const bleed = (image, caption) => `<figure class="bleed ${caption ? "shade" : ""}"><img src="assets/cover/${image}.webp" alt="" loading="lazy">${caption ? `<figcaption>${br(caption)}</figcaption>` : ""}</figure>`;
+
+  /* ---------- The shop (shop.js) uses these ---------- */
+  const shop = window.MedinShop({
+    M, S, U, t, esc, title, card, pack, solo, img, petals: () => petals(), bySlug, seriesOf, noteName, links: a => links(a),
+    lang: () => lang, hold: stop => { if (lenis) stop ? lenis.stop() : lenis.start(); else document.body.style.overflow = stop ? "hidden" : ""; },
+    refresh: () => { const y = scrollY, r = resolve(location.hash.slice(1)); swap(r); setup(r.key, false); scrollTo(y, true); onScroll(); page.focus({ preventScroll: true }); },
+    remeasure: () => { if (motion) ST.refresh(); }
+  });
 
   /* ---------- Page templates ---------- */
   const petals = () => {
@@ -87,30 +98,30 @@
     home: () => `<section class="home" aria-label="${esc(S.brand)}">
         <h1 class="skip">${esc(S.brand)}</h1>
         <div class="flower" aria-hidden="true"><svg viewBox="0 0 1106 1106"><defs><path id="ring" d="M553 163a390 390 0 1 1-.01 0"/></defs><path class="petals" d="${petals()}"/><text><textPath href="#ring">${esc(P.home.ring)}</textPath></text></svg></div>
-        <div class="wheel">${P.home.slider.map(s => bySlug[s]).map((p, i) => `<div class="ride${solo(p)}"><a href="#${p.slug}" data-cursor="discover" draggable="false" data-i="${i}" aria-label="${esc(p.name)}, ${esc(seriesOf(p.series).name)}">${pack(p).replace(/ loading="lazy"/g, "")}</a></div>`).join("")}</div>
+        <div class="wheel">${onSale(P.home.slider).map((p, i) => `<div class="ride${solo(p)}"><a href="#${p.slug}" data-cursor="discover" draggable="false" data-i="${i}" data-name="${esc(p.name)}" aria-label="${esc(p.name)}, ${esc(seriesOf(p.series).name)}">${pack(p).replace(/ loading="lazy"/g, "")}</a></div>`).join("")}</div>
         <p class="home-name" aria-hidden="true"></p>
-        <p class="home-hint">${esc(t(P.home.hint))}</p>
+        <a class="home-shop" href="#shop">${esc(t(U.shop))}</a>
         <a class="home-link" href="#privacy">${esc(t(U.privacy))}</a><a class="home-link right" href="#reviews">${esc(t(U.reviews))}</a>
       </section>`,
 
     collection: () => hero(P.collection) + M.series.map(s => {
-      const list = s.picks ? s.picks.map(x => bySlug[x]) : inSeries(s.id), size = offer(s);
+      const list = s.picks ? onSale(s.picks) : inSeries(s.id), size = offer(s);
       const cards = film(s.film) + strip(list, s.name) + (s.layout === "table" ? "" : more(s.more)), open = `<section class="sec" id="s-${s.id}" data-pill="${esc(t(s.label))}">`;
       if (s.layout === "cover") return `${open}${title(s.title, "t-big")}
           <div class="row${s.tall ? " tall" : ""}"><div class="pic top"><img src="assets/cover/${s.image}.webp" alt="" loading="lazy"></div><div class="aside"><p class="t-20">${esc(t(s.text))}</p>${list.length && !s.picks ? size : ""}</div></div>${cards}</section>`;
       if (s.layout === "pair") return `${open}${title(s.title, "t-big")}
-          <div class="row pair"><div class="cards">${list.slice(0, 2).map(card).join("")}${list.length === 1 ? portraitCard(list[0]) : ""}</div><div class="aside"><p class="t-20">${esc(t(s.text))}</p>${size}</div></div>${film(s.film)}${more(s.more)}</section>`;
+          <div class="row pair"><div class="cards">${list.slice(0, 2).map(card).join("")}${list.length === 1 ? portraitCard(list[0]) : ""}</div><div class="aside"><p class="t-20">${esc(t(s.text))}</p>${size}</div></div>${film(s.film)}${list.length > 2 ? strip(list.slice(2), s.name) : ""}${more(s.more)}</section>`;
       if (s.layout === "band") return `<section class="sec has-band" id="s-${s.id}" data-pill="${esc(t(s.label))}">
           <div class="band">${title(s.title, "")}<img src="assets/cut/${s.image}.webp" alt="" loading="lazy"></div>
           <p class="lead t-20">${esc(t(s.text))}</p><div class="sizes centre">${size}</div>${cards}</section>`;
       if (s.layout === "duo") return `${open}${title(s.title, "t-big")}<p class="lead t-20">${esc(t(s.text))}</p>
-          <div class="two">${s.images.map(x => `<img src="assets/cover/${x}.webp" alt="" loading="lazy" width="960" height="1280">`).join("")}</div><div class="sizes centre">${size}</div>${cards}</section>`;
+          <div class="two"><img src="assets/cover/${s.image}.webp" alt="" loading="lazy" width="960" height="1280"><div class="fleet"><svg viewBox="0 0 1106 1106" aria-hidden="true"><path d="${petals()}"/></svg>${onSale(s.fleet).map(p => `<a href="#${p.slug}" data-cursor="discover"><img src="${img("bottle", p.slug)}" alt="${esc(p.name)}" loading="lazy" draggable="false" width="510" height="1300"></a>`).join("")}</div></div><div class="sizes centre">${size}</div>${cards}</section>`;
       if (s.layout === "map") return `${open}${title(s.title, "t-big")}<p class="lead t-20">${esc(t(s.text))}</p><div class="sizes centre">${size}</div>
           <div class="atlas"><div class="legend"><p class="label">${esc(t(s.hint))}</p><ul>${list.map(p => `<li><a href="#${p.slug}" data-spot="${p.slug}"><b>${esc(p.name)}</b><span>${esc(listNotes(p.notes))}</span></a></li>`).join("")}</ul></div>
           <div class="map"><img src="assets/cover/${s.image}.webp" alt="${esc(t(s.alt))}" loading="lazy" width="1460" height="2068">${list.filter(p => s.spots[p.slug]).map(p => `<a class="spot" href="#${p.slug}" data-spot="${p.slug}" data-cursor="discover" tabindex="-1" aria-hidden="true" style="${["left", "top", "width", "height"].map((k, i) => `${k}:${s.spots[p.slug][i]}%`).join(";")}"></a>`).join("")}</div></div>${cards}</section>`;
       return `${open}${title(s.title, "t-big")}<p class="lead t-20">${esc(t(s.text))}</p>
           <div class="wide${s.emblem ? " emblem" : ""}"><img src="assets/cover/${s.image}.webp" alt="" loading="lazy"></div>
-          <table class="tbl"><thead><tr><th scope="col">${esc(t(U.scent))}</th><th scope="col">${esc(t(U.notes))}</th><th scope="col" class="r">${esc(t(priceOf(s) ? U.sizePrice : U.size))}</th></tr></thead>
+          <table class="tbl"><thead><tr><th scope="col">${esc(t(U.scent))}</th><th scope="col">${esc(t(U.notes))}</th><th scope="col" class="r">${esc(t(U.sizePrice))}</th></tr></thead>
           <tbody>${list.map(p => `<tr><td><a href="#${p.slug}">${esc(p.name)}</a></td><td>${esc(listNotes(p.notes))}</td>${sizeCell(s, p)}</tr>`).join("")}${(s.more || []).map(x => `<tr><td>${esc(x.name)}</td><td>${esc(listNotes(x.notes))}</td>${sizeCell(s)}</tr>`).join("")}</tbody></table>${cards}</section>`;
     }).join("") + bleed(P.collection.outro),
 
@@ -118,7 +129,7 @@
         ${title(f.title, "t-big")}<p class="lead t-20">${esc(t(f.text))}</p>
         <table class="tbl by-note"><thead><tr><th scope="col">${esc(t(U.note))}</th><th scope="col">${esc(t(U.foundIn))}</th></tr></thead>
         <tbody>${f.notes.map(n => `<tr><td>${esc(noteName(n))}</td><td>${M.products.filter(p => p.notes.includes(n)).map(p => `<a href="#${p.slug}">${esc(p.name)}</a>`).join(", ")}</td></tr>`).join("")}</tbody></table>
-        ${gallery(f.gallery.map(s => bySlug[s]).map(p => `<a href="#${p.slug}" draggable="false" style="--c:${p.color}"><img class="fill${stamp(p)}" src="${img("art", p.slug)}" alt="" loading="lazy" draggable="false"><b>${esc(p.name)}</b></a>`), flat(f.title), 1)}
+        ${gallery(onSale(f.gallery).map(p => `<a href="#${p.slug}" draggable="false" style="--c:${p.color}"><img class="fill${stamp(p)}" src="${img("art", p.slug)}" alt="" loading="lazy" draggable="false"><b>${esc(p.name)}</b></a>`), flat(f.title), 1)}
       </section>`).join(""),
 
     experience: () => { const E = P.experience; return hero(E) + `<section class="gold">
@@ -142,8 +153,8 @@
         <figcaption>${words(r, "quote")}<p class="voice-by"><a class="under" href="#${about(r).href}" draggable="false">${esc(about(r).name)}</a><span>${by(r)}</span></p></figcaption></figure>`).join("")}</div>${arrows()}</div>
       <section class="says" aria-label="${esc(t(U.said))}"><ul>${rest.map((r, i) => review(r, i, 6)).join("")}</ul>
         <p class="says-end"><button type="button" class="pill-btn" data-more>${esc(t(U.moreReviews))}</button></p></section>
-      <section class="sec">${title(R.popup.title, "t-big")}<p class="lead t-20">${esc(t(R.popup.text))}</p>
-        <div class="strip people" data-slide><div class="cards" role="group" aria-label="${esc(t(R.popup.alt))}" data-cursor="drag">${R.popup.photos.map(x => `<img src="${img("popup", x)}" alt="${esc(t(R.popup.alt))}" loading="lazy" draggable="false" width="810" height="1080">`).join("")}</div>${arrows()}</div></section>`; },
+      <section class="sec">${title(R.shelf.title, "t-big")}<p class="lead t-20">${esc(t(R.shelf.text))}</p>${photoStrip("photo", R.shelf)}</section>
+      <section class="sec">${title(R.popup.title, "t-big")}<p class="lead t-20">${esc(t(R.popup.text))}</p>${photoStrip("popup", R.popup)}</section>`; },
 
     contact: () => { const C = P.contact; return `<section class="contact"><div class="pit" aria-hidden="true"></div>
       <div class="contact-text">${title(C.title, "t-big", "h1")}<p class="t-lead">${br(C.lead)}</p>
@@ -158,35 +169,34 @@
 
   const links = a => `<ul>${a.map(l => `<li><a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.name)}</a></li>`).join("")}</ul>`;
   const boutique = () => `<p>${esc(S.boutique.name)}<br>${S.boutique.lines.map(esc).join("<br>")}</p><a class="inline" style="text-decoration-color:currentColor" href="${esc(S.boutique.map)}" target="_blank" rel="noopener">Google Maps</a>${S.boutique.waze ? `<br><a class="inline" style="text-decoration-color:currentColor" href="${esc(S.boutique.waze)}" target="_blank" rel="noopener">Waze</a>` : ""}`;
-  const portraitCard = p => `<a class="card full" href="#${p.slug}" draggable="false"><img class="a" src="${img("art", p.slug)}" alt="" loading="lazy" draggable="false"><span class="card-name"><b>${esc(p.name)}</b><span>${esc(t(soldOut(seriesOf(p.series), p) ? U.soldOut : U[p.style]))}</span></span></a>`;
 
   const productView = p => {
     const s = seriesOf(p.series), mates = inSeries(p.series).filter(x => x !== p), rest = M.products.filter(x => x.series !== p.series);
     const others = mates.concat(rest).slice(0, 12);
-    const poster = { srikandi: "flanker", "teruna-dara": "teruna", jalanampas: "sja", zoo: "shop", kl: "kl-map", warisan: "warisan", armada: "armada", hybrid: "hybrid" }[p.series];
+    const poster = { srikandi: "flanker", "teruna-dara": "teruna", jalanampas: "sja", zoo: "shop", kl: "kl-map", warisan: "warisan", armada: "armada", hybrid: "hybrid" }[p.series] || "garden";
     const said = M.reviews.filter(r => r.scent === p.slug).slice(0, 3);
     const full = [p.name, p.type].filter(Boolean).join(", ");
     return `<article class="prod">
       <div class="prod-top">${title(p.set ? p.name.replace(" & ", "\n& ") : p.name.replace(/ (?=\S+$)/, "\n"), "t-prod", "h1")}
-        <div class="prod-meta"><p><a href="#${s.id}">${esc(s.name)}</a></p><p>${p.type ? `${esc(p.type)}<br>` : ""}${esc(t(U[p.style]))}${soldOut(s, p) ? `<br><span class="gone">${esc(t(U.soldOut))}</span>` : ""}</p></div></div>
+        <div class="prod-meta"><p><a href="#${s.id}">${esc(s.name)}</a></p><p>${p.type ? `${esc(p.type)}<br>` : ""}${esc(t(U[p.style]))}</p></div></div>
       <div class="jar${solo(p)}"><img src="${img(p.bottle === false ? "tube" : "bottle", p.slug)}" alt="${esc(p.name)}" width="517" height="1300" fetchpriority="high"></div>
       <section class="intro prod-intro">${dot}${p.quote ? `<p class="quote" lang="${p.quoteLang || "ms"}">${esc(p.quote)}</p>` : ""}<p class="t-32" data-lines>${esc(t(p.text))}</p><p class="t-32"><strong>${esc(t(U.notes))}:</strong> ${esc(listNotes(p.notes))}</p>${p.parents ? `<p class="t-20"><span class="label">${esc(t(U.pairs))}</span><br>${p.parents.map(x => `<a class="under" href="#${x}">${esc(bySlug[x].name)}</a>`).join(` ${esc(t(U.and))} `)}</p>` : ""}${dot}</section>
       <section class="spec"><div><p class="label">${esc(t(U.wear))}</p><p>${esc(t(U.wearText))}</p></div>
-        <div>${offer(s, p, false)}</div><div><p class="label">${esc(t(U.buy))}</p>${soldOut(s, p) ? `<p>${esc(t(U.soldText))}</p><ul><li><a href="#collection">${esc(t(U.seeAll))}</a></li></ul>` : links(S.shops)}</div></section>
+        <div>${shop.sizePicker(p)}</div><div><p class="label">${esc(t(U.buy))}</p>${links(S.shops)}</div></section>
       ${gallery([
         ...(p.bottle === false ? [] : [`<div style="--c:${p.color}"><img class="fill${stamp(p)}" src="${img("art", p.slug)}" alt="" loading="lazy" draggable="false"></div>`]),
         `<div class="sq"><img class="fill" src="${img("scene", p.slug)}" alt="${esc(full)}" loading="lazy" draggable="false"></div>`,
         `<div style="--c:${p.color}"><div class="duo${solo(p)}">${pack(p)}</div></div>`,
-        ...(p.photo ? [`<div class="ph"><img class="fill" src="${img("photo", p.photo)}" alt="" loading="lazy" draggable="false"></div>`] : []),
+        ...(p.photo ? [`<div class="ph"><img class="fill" src="assets/photo/${p.photo}.webp" alt="" loading="lazy" draggable="false"><b>${esc(t(U.customerPhoto))}</b></div>`] : []),
         `<div><img class="fill" src="assets/cover/${poster}.webp" alt="" loading="lazy" draggable="false"></div>`
       ], p.name, p.bottle === false ? 0 : 1)}
       ${said.length ? `<section class="says few"><h2>${esc(t(U.said))}</h2><ul>${said.map(r => review(r, 0)).join("")}</ul><p class="says-end"><a class="pill-btn" href="#reviews">${esc(t(U.allReviews))}</a></p></section>` : ""}
-      <section class="sec">${title(U.others, "t-big")}${strip(others, flat(U.others))}</section></article>`;
+      <section class="sec">${title(U.others, "t-big")}${strip(others, flat(U.others))}</section></article>${shop.buyBar(p)}`;
   };
 
   /* ---------- Header, menu, footer ---------- */
   const menu = $(".menu"), burger = $(".burger"), foot = $(".foot"), pills = $(".pills"), curtain = $(".curtain");
-  const NAV = ["home", "collection", "notes", "experience"], SMALL = ["reviews", "about", "contact"];
+  const NAV = ["shop", "collection", "notes", "experience"], SMALL = ["reviews", "about", "contact"];
   let route = "", menuOpen = false;
 
   const chrome = view => {
@@ -198,13 +208,14 @@
     $(".roll-a").textContent = t(U.menu); $(".roll-b").textContent = t(U.close);
     burger.setAttribute("aria-label", t(menuOpen ? U.close : U.menu));
     menu.innerHTML = `<ol>${NAV.map(k => `<li><a href="#${k}"${cur(k)}><span class="w">${esc(t(U[k]))}</span><img src="assets/logo/mark-light.svg" alt=""></a></li>`).join("")}</ol>
-      <div class="menu-small">${SMALL.map(k => `<a href="#${k}"${cur(k)}>${esc(t(U[k]))}</a>`).join("")}<a class="ext" href="${esc(S.shops[0].url)}" target="_blank" rel="noopener">${esc(t(U.shop))}</a></div>`;
-    foot.hidden = view === "home" || view === "contact";
+      <div class="menu-small">${SMALL.map(k => `<a href="#${k}"${cur(k)}>${esc(t(U[k]))}</a>`).join("")}<a href="#account"${cur("account")}>${esc(shop.accountLabel())}</a></div>`;
+    shop.head(view);
+    foot.hidden = ["home", "contact", "checkout", "admin"].includes(view);
     foot.classList.toggle("flush", ["collection", "about", "experience"].includes(view));
     foot.innerHTML = `<div class="foot-word"><img src="assets/logo/wordmark-light.svg" alt="MÉDIN" width="658" height="147"></div>
       <div class="foot-grid">
         <div class="foot-col"><img class="foot-mark" src="assets/logo/mark-light.svg" alt="" width="92" height="89"><small>© ${new Date().getFullYear()} ${esc(S.brand)}<br>${esc(P.home.ring)}</small></div>
-        <div class="foot-col"><ul>${NAV.concat("about", "reviews").map(k => `<li><a href="#${k}"${cur(k)}>${esc(t(U[k]))}</a></li>`).join("")}</ul><ul><li><a href="#contact">${esc(t(U.contact))}</a></li><li><a class="ext" href="${esc(S.shops[0].url)}" target="_blank" rel="noopener">${esc(t(U.shop))}</a></li></ul></div>
+        <div class="foot-col"><ul>${NAV.concat("about", "reviews").map(k => `<li><a href="#${k}"${cur(k)}>${esc(t(U[k]))}</a></li>`).join("")}</ul><ul><li><a href="#contact">${esc(t(U.contact))}</a></li><li><a href="#account">${esc(shop.accountLabel())}</a></li></ul></div>
         <div class="foot-col"><div><p class="label">${esc(t(U.boutique))}</p>${boutique()}</div><div><p class="label">${esc(t(U.online))}</p>${links(S.shops)}</div></div>
         <div class="foot-col"><div><p class="label">${esc(t(U.follow))}</p>${links(S.social)}</div><div><p class="t-20">${esc(t(U.question))}</p><a class="mail" href="mailto:${S.email}">${S.email}</a></div></div>
       </div>
@@ -377,7 +388,7 @@
       });
       svg.style.transform = `rotate(${(-pos * 16).toFixed(2)}deg)`;
       const c = wrap(Math.round(pos)) % n;
-      if (c !== shown) { shown = c; name.textContent = bySlug[P.home.slider[c]].name; if (motion) G.fromTo(name, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: .4, overwrite: true }); }
+      if (c !== shown) { shown = c; name.textContent = rides[c].firstElementChild.dataset.name; if (motion) G.fromTo(name, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: .4, overwrite: true }); }
     };
     every(time => {
       const dt = before ? clamp(time - before, .001, .05) : .016; before = time;
@@ -390,8 +401,8 @@
     draw(); on(window, "resize", draw);
     const nudge = v => { target += v; idle = performance.now(); };
     on(box, "wheel", e => { if (menuOpen) return; e.preventDefault(); const v = Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX; nudge(clamp(v * (e.deltaMode ? 18 : 1), -160, 160) * .0034); }, { passive: false });
-    on(window, "keydown", e => { if (menuOpen) return; const s = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (s) { e.preventDefault(); target = Math.round(target) + s; } });
-    on(box, "pointerdown", e => { if (e.button || e.target.closest(".home-link")) return; moved = false; d = { id: e.pointerId, x: e.clientX, y: e.clientY, s: target, last: 0, v: 0 }; });
+    on(window, "keydown", e => { if (menuOpen || $("dialog[open]")) return; const s = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (s) { e.preventDefault(); target = Math.round(target) + s; } });
+    on(box, "pointerdown", e => { if (e.button || e.target.closest(".home-link, .home-shop")) return; moved = false; d = { id: e.pointerId, x: e.clientX, y: e.clientY, s: target, last: 0, v: 0 }; });
     on(window, "pointermove", e => {
       if (!d || e.pointerId !== d.id) return;
       const m = e.clientX - d.x + (e.pointerType === "mouse" ? 0 : e.clientY - d.y);
@@ -404,7 +415,7 @@
     on(box, "focusin", e => { const a = e.target.closest("[data-i]"); if (a && a.matches(":focus-visible")) target = Math.round(target) + Math.round(off1(+a.dataset.i, Math.round(target))); });
     if (fresh && motion) {
       G.from(".flower", { scale: .2, rotate: -140, duration: 1.7, ease: "expo.out" });
-      G.from(".home-hint, .home-link", { opacity: 0, duration: .8, delay: .9 });
+      G.from(".home-shop, .home-link", { opacity: 0, duration: .8, delay: .9 });
     }
   }
 
@@ -461,6 +472,7 @@
     films.filter(Boolean).forEach((f, i) => player($$(".film", page)[i], f));
     sectionPills();
     fit();
+    shop.ready(view, page, on);
     const rest = $("[data-more]", page);
     if (rest) on(rest, "click", () => { const next = $$(".say[hidden]", page); next.forEach(li => { li.hidden = false; }); rest.parentNode.hidden = true; $("a", next[0]).focus({ preventScroll: true }); if (motion) ST.refresh(); });
     const jar = $(".jar", page), jarTop = () => { if (!jar) return; const small = innerWidth <= 760, el = $(small ? ".prod-meta" : ".prod .title", page), b = el.offsetTop + el.offsetHeight; jar.style.top = small ? `${b + 26}px` : `${Math.round(clamp(b + innerHeight * .045, innerHeight * .5, Math.max(b + 24, innerHeight * .76)))}px`; };
@@ -513,6 +525,7 @@
     if (bySlug[hash]) return { key: hash, html: () => productView(bySlug[hash]), name: bySlug[hash].name };
     if (seriesOf(hash)) return { key: "collection", html: views.collection, name: t(U.collection), at: hash };
     if (views[hash]) return { key: hash, html: views[hash], name: hash === "home" ? "" : t(U[hash]) };
+    const desk = shop.page(hash); if (desk) return desk;
     return { key: "home", html: views.home, name: "" };
   };
   const swap = (r, fresh) => {
@@ -572,7 +585,7 @@
     if (G) G.ticker.add(move); else (function loop() { move(); requestAnimationFrame(loop); })();
   }
 
-  go(true);
+  shop.start().then(() => go(true));
   if (document.fonts) {
     /* a page can be the first to use a font, so measure the titles again each time one arrives */
     const again = () => { fit(); if (motion) ST.refresh(); };

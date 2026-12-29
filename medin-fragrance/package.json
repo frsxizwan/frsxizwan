@@ -1,0 +1,18 @@
+{
+  "name": "medin-fragrance",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "MÉDIN Fragrance website and shop",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "dev": "node server/dev.js",
+    "test": "node --test test/",
+    "setup": "node server/setup.js",
+    "build": "node server/build.js"
+  },
+  "dependencies": {
+    "better-auth": "1.7.32",
+    "pg": "8.23.1"
+  }
+}

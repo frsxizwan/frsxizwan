@@ -12,8 +12,8 @@
    No bottle picture yet? Add  bottle: false  to the product and leave that file out.
    Bottle and box in one picture? Save it as the tube and add  bottle: false, set: true
    A real photo of the product goes in  assets/photo/  and is named with  photo: "file"
-   Prices are in section 4: add  price: "RM89"  to a series, and  soldOut: true  when it has sold out.
-   The same two options on a single product (section 5) apply to that product only.
+   Prices are in section 4, in ringgit:  price: 89  on a series, or on a single product in section 5.
+   These are the starting prices. Once the shop is running, change prices, stock and promotions in the admin (#admin).
    Customers' pictures are in  assets/review/  and the pop-up pictures in  assets/popup/
    ========================================================================== */
 window.MEDIN = {
@@ -52,12 +52,12 @@ window.MEDIN = {
     said: { en: "What customers say", ms: "Kata pelanggan" },
     allReviews: { en: "All reviews", ms: "Semua ulasan" },
     moreReviews: { en: "Show more reviews", ms: "Lihat lagi ulasan" },
-    onTikTok: { en: "Read them on TikTok Shop", ms: "Baca di TikTok Shop" },
     translated: { en: "translated from Malay", ms: "diterjemah" },
     stars: { en: "5 out of 5 stars", ms: "5 daripada 5 bintang" },
+    customerPhoto: { en: "A customer's photo", ms: "Gambar pelanggan" },
     pairs: { en: "Two scents in one", ms: "Dua haruman dalam satu" },
     and: { en: "and", ms: "dan" },
-    shop: { en: "Shop", ms: "Beli" },
+    shop: { en: "Shop", ms: "Kedai" },
     privacy: { en: "Privacy and cookies", ms: "Privasi dan kuki" },
     skip: { en: "Skip to content", ms: "Terus ke kandungan" },
     language: { en: "Language", ms: "Bahasa" },
@@ -70,14 +70,11 @@ window.MEDIN = {
     size: { en: "Size", ms: "Saiz" },
     price: { en: "Price", ms: "Harga" },
     sizePrice: { en: "Size and price", ms: "Saiz dan harga" },
-    soldOut: { en: "Sold out", ms: "Habis dijual" },
-    soldText: { en: "This scent is sold out.", ms: "Haruman ini sudah habis dijual." },
-    seeAll: { en: "See the whole collection", ms: "Lihat seluruh koleksi" },
     scent: { en: "Scent", ms: "Haruman" },
     note: { en: "Note", ms: "Nota" },
     foundIn: { en: "Found in", ms: "Terdapat dalam" },
     wear: { en: "How to wear it", ms: "Cara pakai" },
-    buy: { en: "Where to buy", ms: "Tempat beli" },
+    buy: { en: "Also sold on", ms: "Juga dijual di" },
     follow: { en: "Follow us", ms: "Ikuti kami" },
     boutique: { en: "Boutique", ms: "Butik" },
     online: { en: "Online", ms: "Dalam talian" },
@@ -103,7 +100,6 @@ window.MEDIN = {
 
     home: {
       ring: "Jenama lokal haruman terpaling Malaysia",
-      hint: { en: "Scroll to discover", ms: "Skrol untuk teroka" },
       /* the scents that ride on the flower, in order */
       slider: ["harimau", "dayang", "jamek", "rajamahkota", "bidasari", "langkasuka", "alor", "tunteja", "ratna-kesuma", "bujang", "musang", "mahsuri", "teruna", "laksamana", "gajah", "saloma", "prameswari", "jefri", "kirana", "helang"]
     },
@@ -190,9 +186,10 @@ window.MEDIN = {
         {
           title: { en: "Online, to your door", ms: "Dalam talian, ke pintu rumah" },
           image: "assets/cover/poster-bidasari.webp",
-          where: { en: "TikTok Shop and Shopee Malaysia", ms: "TikTok Shop dan Shopee Malaysia" },
-          visit: { en: "Most 50 ml bottles are around RM89 on TikTok Shop, and the 30 ml Armada and Hybrid bottles are RM89 too. Shopee also carries smaller sizes when you want to try before you commit.", ms: "Kebanyakan botol 50 ml sekitar RM89 di TikTok Shop, dan botol 30 ml Armada dan Hybrid juga RM89. Shopee turut menawarkan saiz lebih kecil jika anda ingin mencuba dahulu." },
-          find: { en: "The latest releases, and smaller 15 to 30 ml sizes on Shopee.", ms: "Keluaran terkini, serta saiz kecil 15 hingga 30 ml di Shopee." }
+          where: { en: "Here, TikTok Shop and Shopee Malaysia", ms: "Di sini, TikTok Shop dan Shopee Malaysia" },
+          visit: { en: "Pick your scents in our shop, become a member and pay by online banking, card or e-wallet. We send them across Malaysia.", ms: "Pilih haruman di kedai kami, jadi ahli dan bayar melalui perbankan dalam talian, kad atau e-dompet. Kami hantar ke seluruh Malaysia." },
+          find: { en: "Every scent we have in stock, member offers, and smaller 15 to 30 ml sizes on Shopee.", ms: "Setiap haruman yang ada dalam stok, tawaran ahli, serta saiz kecil 15 hingga 30 ml di Shopee." },
+          link: { to: "shop", text: { en: "Go to the shop", ms: "Ke kedai" } }
         },
         {
           title: { en: "Pop-ups and fairs", ms: "Pop-up dan pameran" },
@@ -293,6 +290,13 @@ window.MEDIN = {
         alt: { en: "Visitors at the MÉDIN pop-up booth", ms: "Pengunjung di gerai pop-up MÉDIN" },
         /* file names in assets/popup */
         photos: ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11"]
+      },
+      shelf: {
+        title: { en: "Home with\nyou", ms: "Di rumah\nanda" },
+        text: { en: "Tubes that found a home, photographed by the customers who bought them.", ms: "Tiub yang sudah bertemu tuan, dirakam sendiri oleh pelanggan yang membelinya." },
+        alt: { en: "A customer's photo of the MÉDIN tubes they bought", ms: "Gambar pelanggan bersama tiub MÉDIN yang dibeli" },
+        /* file names in assets/photo */
+        photos: ["armada-tubes", "rajamahkota", "laksamana", "panglima", "satria", "gombang", "megat-bidasari"]
       }
     },
 
@@ -306,8 +310,26 @@ window.MEDIN = {
     privacy: {
       title: { en: "Privacy", ms: "Privasi" },
       text: {
-        en: ["This website sets no cookies, runs no analytics and has no forms, so it collects nothing about you.", "Links to TikTok, Shopee, Instagram, Threads, Facebook, WhatsApp, Google Maps and Waze open those services, which follow their own privacy policies.", "Questions about privacy? Write to medinfragrance@gmail.com."],
-        ms: ["Laman web ini tidak menggunakan kuki, tidak menjalankan analitik dan tiada borang, jadi ia tidak mengumpul apa-apa tentang anda.", "Pautan ke TikTok, Shopee, Instagram, Threads, Facebook, WhatsApp, Google Maps dan Waze membuka perkhidmatan tersebut, yang mengikut dasar privasi masing-masing.", "Ada soalan tentang privasi? Tulis kepada medinfragrance@gmail.com."]
+        en: [
+          "This notice explains what MÉDIN Fragrance does with your personal data, under Malaysia's Personal Data Protection Act 2010.",
+          "What we keep: your name, email, phone number, delivery address and orders. Your password is stored scrambled, so nobody here can read it. We never see your card or bank details: you give those to our payment partner, Billplz, on its own page.",
+          "What it is for: your account, packing and delivering your orders, receipts, and answering you. We only send news and offers if you tick that box, and you can untick it in your account at any time.",
+          "Who else sees it: the payment partner, the courier that delivers your parcel, and the companies that run our website, database and email. We do not sell your data.",
+          "Your choices: you can see your orders and delete your account on the account page. Order records stay for our tax accounts after an account is deleted. To see, correct or limit anything else, write to us. Without a name, phone number and address we cannot deliver an order.",
+          "Cookies: we set one kind, which keeps you logged in. Your language and your bag are remembered in your own browser. There is no advertising or tracking.",
+          "Links to TikTok, Shopee, Instagram, Threads, Facebook, WhatsApp, Google Maps and Waze open those services, which follow their own privacy policies.",
+          "Questions or requests about your data: medinfragrance@gmail.com."
+        ],
+        ms: [
+          "Notis ini menerangkan apa yang MÉDIN Fragrance lakukan dengan data peribadi anda, di bawah Akta Perlindungan Data Peribadi 2010.",
+          "Apa yang kami simpan: nama, e-mel, nombor telefon, alamat penghantaran dan pesanan anda. Kata laluan anda disimpan dalam bentuk yang tidak boleh dibaca oleh sesiapa. Kami tidak pernah melihat butiran kad atau bank anda: anda memberikannya kepada rakan pembayaran kami, Billplz, di halaman mereka sendiri.",
+          "Kegunaannya: akaun anda, pembungkusan dan penghantaran pesanan, resit, dan menjawab pertanyaan anda. Kami hanya menghantar berita dan tawaran jika anda menanda kotak itu, dan anda boleh membatalkannya pada bila-bila masa di halaman akaun.",
+          "Siapa lagi yang melihatnya: rakan pembayaran, syarikat kurier yang menghantar bungkusan anda, dan syarikat yang mengendalikan laman web, pangkalan data dan e-mel kami. Kami tidak menjual data anda.",
+          "Pilihan anda: anda boleh melihat pesanan dan memadam akaun di halaman akaun. Rekod pesanan disimpan untuk akaun cukai kami selepas akaun dipadam. Untuk melihat, membetulkan atau mengehadkan perkara lain, tulis kepada kami. Tanpa nama, nombor telefon dan alamat, kami tidak dapat menghantar pesanan.",
+          "Kuki: kami menggunakan satu jenis sahaja, untuk mengekalkan log masuk anda. Bahasa dan beg anda diingati dalam pelayar anda sendiri. Tiada pengiklanan atau penjejakan.",
+          "Pautan ke TikTok, Shopee, Instagram, Threads, Facebook, WhatsApp, Google Maps dan Waze membuka perkhidmatan tersebut, yang mengikut dasar privasi masing-masing.",
+          "Soalan atau permintaan tentang data anda: medinfragrance@gmail.com."
+        ]
       }
     }
   },
@@ -317,10 +339,11 @@ window.MEDIN = {
              "pair"  = two cards + text
              "band"  = full-width picture with the title behind the people
              "table" = centred text, wide picture, table, then a row of cards
-             "duo"   = centred text, two pictures side by side, then a row of cards
+             "duo"   = centred text, a poster beside a line-up of bottles ("fleet", from left to right), then a row of cards
              "map"   = centred text, a list of scents beside a picture you can click, then a row of cards
      tall:   only for "cover". Shows the whole poster instead of a wide crop.
      emblem: only for "table". The picture is a logo on white, so it blends into the page.
+     price:  in ringgit. stock: 0 shows "Ask on WhatsApp" in place of "Add to bag"; leave it out if you don't count bottles.
      size:   optional. Leave it out for the usual size in section 1.
      picks:  optional. Shows these scents from other series instead of its own.
      film:   optional, for any series. "ambient: true" plays it silently until someone presses the button.
@@ -328,7 +351,7 @@ window.MEDIN = {
      spots:  only for "map". Where each scent sits on the picture, in percent: [left, top, width, height] */
   series: [
     {
-      id: "kl", layout: "map", image: "kl-map", price: "RM159", soldOut: true,
+      id: "kl", layout: "map", image: "kl-map", price: 159, stock: 0,
       label: { en: "Kuala Lumpur", ms: "Kuala Lumpur" }, name: "Kuala Lumpur Series", title: { en: "Kuala\nLumpur", ms: "Kuala\nLumpur" },
       text: {
         en: "Our signature line-up since 2023: the city, one landmark at a time. Some of these scents became bestsellers, some are underrated and some have been discontinued. Which one is your favourite?",
@@ -355,7 +378,7 @@ window.MEDIN = {
                saloma: [75.6, 15.7, 19.7, 8.3] }
     },
     {
-      id: "srikandi", layout: "cover", image: "flanker",
+      id: "srikandi", layout: "cover", image: "flanker", price: 89,
       more: [
         { name: "Purnama", notes: ["Lychee", "Peach", "Peony", "Musk"] }
       ],
@@ -371,7 +394,7 @@ window.MEDIN = {
       }
     },
     {
-      id: "teruna-dara", layout: "pair",
+      id: "teruna-dara", layout: "pair", price: 89,
       label: { en: "Teruna & Dara", ms: "Teruna & Dara" }, name: "Teruna & Dara", title: { en: "Teruna\n& Dara", ms: "Teruna\n& Dara" },
       text: {
         en: "A young man, a young woman and a garden in full bloom. Teruna opens on pear and lavender, then settles into cinnamon and vanilla.",
@@ -382,7 +405,7 @@ window.MEDIN = {
       ]
     },
     {
-      id: "jalanampas", layout: "band", image: "sja-cast",
+      id: "jalanampas", layout: "band", image: "sja-cast", price: 89,
       label: { en: "Jalan Ampas", ms: "Jalan Ampas" }, name: "Studio Jalan Ampas", title: { en: "Jalan\nAmpas", ms: "Jalan\nAmpas" },
       text: {
         en: "Nine scents for the golden age of Malay cinema and the studio at Jalan Ampas. Hand-lettered titles, matinee colours and a cast you can recognise from across the room, in a lighter Eau de Toilette.",
@@ -390,7 +413,7 @@ window.MEDIN = {
       }
     },
     {
-      id: "zoo", layout: "table", image: "zoo-top",
+      id: "zoo", layout: "table", image: "zoo-top", price: 159,
       label: { en: "Zoo Malaya", ms: "Zoo Malaya" }, name: "Zoo Malaya", title: { en: "Zoo\nMalaya", ms: "Zoo\nMalaya" },
       text: {
         en: "Ten animals in batik and floral shirts, by two local perfumers: Fayzi of Bebunga and Fida Sabihim of Bunga & Rimba. The tiger wears bergamot and civet, the elephant lavender and oakmoss, and the bear, of course, honey.",
@@ -402,7 +425,7 @@ window.MEDIN = {
       ]
     },
     {
-      id: "warisan", layout: "cover", image: "warisan",
+      id: "warisan", layout: "cover", image: "warisan", price: 329,
       label: { en: "Warisan", ms: "Warisan" }, name: "Warisan Series", title: { en: "Warisan", ms: "Warisan" },
       text: {
         en: "Warisan means heritage. Four scents carry names from the old Malay world: Inderaloka, Langkasuka, Temasek and Majapahit. Each was made with a local perfumer and has its own carved frame on the label.",
@@ -410,7 +433,7 @@ window.MEDIN = {
       }
     },
     {
-      id: "armada", layout: "duo", images: ["armada", "armada-tubes"], size: "30 ml", price: "RM89",
+      id: "armada", layout: "duo", image: "armada", fleet: ["satria", "gombang", "rajamahkota", "panglima", "laksamana"], size: "30 ml", price: 89,
       label: { en: "Armada", ms: "Armada" }, name: "Armada Series", title: { en: "Armada", ms: "Armada" },
       text: {
         en: "Five men of the old Malay court and its ships: a king, an admiral, a sea captain, a warrior and a knight. Each one stands in a gold frame above his own line of verse, in a 30 ml Eau de Parfum.",
@@ -418,7 +441,7 @@ window.MEDIN = {
       }
     },
     {
-      id: "hybrid", layout: "table", image: "hybrid", emblem: true, size: "30 ml", price: "RM89",
+      id: "hybrid", layout: "table", image: "hybrid", emblem: true, size: "30 ml", price: 89,
       label: { en: "Hybrid", ms: "Hybrid" }, name: "Hybrid Series", title: { en: "Hybrid", ms: "Hybrid" },
       text: {
         en: "Two scents from our other series, blended into one bottle. There are eight pairs, each drawn as a playing card with both characters on the label.",
@@ -644,5 +667,155 @@ window.MEDIN = {
     "Sweet": "Manis", "Woody": "Kayu-kayuan", "Cacao": "Kakao", "Apricot": "Aprikot", "Lemon zest": "Parutan kulit lemon", "Oud": "Gaharu", "Smoky": "Asap", "Tea": "Teh", "Blackberry": "Beri hitam", "Orchid": "Orkid", "Seaweed": "Rumpai laut", "Ylang-ylang": "Kenanga", "Passionfruit": "Markisa",
     "Blackcurrant": "Beri hitam kecil", "Frankincense": "Kemenyan Arab", "Agarwood": "Gaharu", "Orange blossom": "Bunga oren", "Watery": "Air", "Patchouli": "Nilam", "Fresh spicy": "Rempah segar", "Almond": "Badam", "Lychee": "Laici", "Peony": "Peoni", "Rice": "Beras",
     "Violet leaf": "Daun violet", "Chlorophyll": "Klorofil", "Pomelo": "Limau bali", "Mandarin orange": "Limau mandarin", "Juniper berries": "Beri juniper", "Lily of the valley": "Lili lembah", "Bourbon vanilla": "Vanila bourbon", "Nutty": "Rasa kekacang", "Nectarine": "Nektarin", "Pink pepper": "Lada merah jambu", "Benzoin": "Kemenyan", "Musk wood": "Kayu kasturi"
+  },
+
+  /* ---------- 8. The shop: words on the buttons, bag, login and checkout ---------- */
+  shop: {
+    /* Used once, when the shop is first set up. After that, change these in the admin. ship is in sen: 800 = RM8. */
+    start: {
+      ship: { west: 800, east: 1500, free: 0 },
+      promos: [
+        { name: { en: "10% off your first order", ms: "Diskaun 10% untuk pesanan pertama" }, text: { en: "Become a member and it comes off by itself at checkout. No code to remember.", ms: "Jadi ahli dan potongan dibuat secara automatik semasa pembayaran. Tiada kod perlu diingat." }, kind: "percent", value: 10, scope: [], first: true, active: true, popup: true, look: "hibiscus" }
+      ]
+    },
+    title: { en: "Shop", ms: "Kedai" },
+    account: { en: "Account", ms: "Akaun" },
+    login: { en: "Log in", ms: "Log masuk" },
+    logout: { en: "Log out", ms: "Log keluar" },
+    checkout: { en: "Checkout", ms: "Pembayaran" },
+    admin: { en: "Admin", ms: "Admin" },
+    thanks: { en: "Thank you", ms: "Terima kasih" },
+    unpaid: { en: "Not paid yet", ms: "Belum dibayar" },
+    all: { en: "All", ms: "Semua" },
+    search: { en: "Search a name or a note", ms: "Cari nama atau nota" },
+    none: { en: "No scent matches that. Try a note such as rose, vanilla or musk.", ms: "Tiada haruman yang sepadan. Cuba nota seperti ros, vanila atau kasturi." },
+    count: { en: "{n} scents", ms: "{n} haruman" },
+    add: { en: "Add to bag", ms: "Masukkan ke beg" },
+    addName: { en: "Add {name} to your bag", ms: "Masukkan {name} ke dalam beg" },
+    pickSize: { en: "Choose a size of {name}", ms: "Pilih saiz {name}" },
+    added: { en: "{name} is in your bag", ms: "{name} sudah dalam beg" },
+    ask: { en: "Ask on WhatsApp", ms: "Tanya di WhatsApp" },
+    askText: { en: "Hi MÉDIN, when can I get {name}?", ms: "Hai MÉDIN, bila saya boleh dapatkan {name}?" },
+    askNote: { en: "Message us and we'll tell you when the next bottles are ready.", ms: "Hantar mesej dan kami akan beritahu bila botol seterusnya sedia." },
+    left: { en: "Only {n} left", ms: "Tinggal {n} sahaja" },
+    bag: { en: "Your bag", ms: "Beg anda" },
+    openBag: { en: "Open your bag, {n} items", ms: "Buka beg anda, {n} barang" },
+    empty: { en: "Your bag is empty.", ms: "Beg anda kosong." },
+    browse: { en: "Browse the shop", ms: "Lihat kedai" },
+    drop: { en: "Remove", ms: "Buang" },
+    remove: { en: "Remove {name}", ms: "Buang {name}" },
+    fewer: { en: "One fewer {name}", ms: "Kurangkan satu {name}" },
+    extra: { en: "One more {name}", ms: "Tambah satu {name}" },
+    qty: { en: "Quantity", ms: "Kuantiti" },
+    view: { en: "View bag", ms: "Lihat beg" },
+    close: { en: "Close", ms: "Tutup" },
+    code: { en: "Promo code", ms: "Kod promosi" },
+    apply: { en: "Apply", ms: "Guna" },
+    codeOn: { en: "Code applied.", ms: "Kod digunakan." },
+    codeBetter: { en: "You already have a better offer, so we kept that one.", ms: "Anda sudah mendapat tawaran yang lebih baik, jadi kami kekalkan." },
+    codeUnknown: { en: "That code isn't valid. Check the spelling and the dates.", ms: "Kod itu tidak sah. Semak ejaan dan tarikhnya." },
+    codeMin: { en: "Spend {n} or more to use this code.", ms: "Belanja {n} atau lebih untuk menggunakan kod ini." },
+    codeFirst: { en: "This code is for a first order.", ms: "Kod ini untuk pesanan pertama sahaja." },
+    codeItems: { en: "This code doesn't cover the scents in your bag.", ms: "Kod ini tidak meliputi haruman dalam beg anda." },
+    sub: { en: "Subtotal", ms: "Jumlah kecil" },
+    delivery: { en: "Delivery", ms: "Penghantaran" },
+    deliveryFrom: { en: "from {n}", ms: "dari {n}" },
+    free: { en: "Free", ms: "Percuma" },
+    total: { en: "Total", ms: "Jumlah" },
+    freeFrom: { en: "Free delivery from {n}", ms: "Penghantaran percuma dari {n}" },
+    joinSave: { en: "Become a member and save {n} on this order.", ms: "Jadi ahli dan jimat {n} untuk pesanan ini." },
+    toCheckout: { en: "Go to checkout", ms: "Terus ke pembayaran" },
+    soon: { en: "Online orders open soon. Until then, find us on TikTok Shop and Shopee.", ms: "Pesanan dalam talian akan dibuka tidak lama lagi. Buat masa ini, dapatkan kami di TikTok Shop dan Shopee." },
+    until: { en: "Until {d}", ms: "Hingga {d}" },
+    claim: { en: "Become a member", ms: "Jadi ahli" },
+    later: { en: "Not now", ms: "Lain kali" },
+    see: { en: "See the scents", ms: "Lihat haruman" },
+    joinTitle: { en: "Become a member", ms: "Jadi ahli" },
+    joinText: { en: "One account for your orders, your address and member offers.", ms: "Satu akaun untuk pesanan, alamat dan tawaran ahli." },
+    loginTitle: { en: "Welcome back", ms: "Selamat kembali" },
+    name: { en: "Name", ms: "Nama" },
+    email: { en: "Email", ms: "E-mel" },
+    password: { en: "Password", ms: "Kata laluan" },
+    passwordHint: { en: "8 characters or more", ms: "8 aksara atau lebih" },
+    newPassword: { en: "New password", ms: "Kata laluan baharu" },
+    oldPassword: { en: "Current password", ms: "Kata laluan sekarang" },
+    show: { en: "Show", ms: "Papar" },
+    hide: { en: "Hide", ms: "Sorok" },
+    news: { en: "Email me about new scents and offers", ms: "E-mel saya tentang haruman baharu dan tawaran" },
+    agree: { en: "By joining you accept our", ms: "Dengan menyertai, anda menerima" },
+    agreeLink: { en: "privacy notice", ms: "notis privasi kami" },
+    join: { en: "Join", ms: "Sertai" },
+    haveAccount: { en: "Already a member?", ms: "Sudah menjadi ahli?" },
+    noAccount: { en: "New here?", ms: "Baru di sini?" },
+    forgot: { en: "Forgot your password?", ms: "Lupa kata laluan?" },
+    forgotTitle: { en: "Reset your password", ms: "Tetapkan semula kata laluan" },
+    forgotText: { en: "Type your email and we'll send you a link to choose a new one.", ms: "Taip e-mel anda dan kami akan hantar pautan untuk memilih yang baharu." },
+    sendLink: { en: "Send the link", ms: "Hantar pautan" },
+    linkSent: { en: "If that email has an account, a link is on its way. It works for one hour.", ms: "Jika e-mel itu mempunyai akaun, pautan sedang dihantar. Ia sah selama satu jam." },
+    savePassword: { en: "Save the new password", ms: "Simpan kata laluan baharu" },
+    passwordSaved: { en: "Password saved. Log in with the new one.", ms: "Kata laluan disimpan. Log masuk dengan yang baharu." },
+    stepTitle: { en: "Enter your code", ms: "Masukkan kod" },
+    stepText: { en: "Open your authenticator app and type the 6 numbers for MÉDIN Admin. Lost your phone? Type one of your backup codes.", ms: "Buka aplikasi pengesah anda dan taip 6 nombor untuk MÉDIN Admin. Telefon hilang? Taip salah satu kod sandaran anda." },
+    stepCode: { en: "Code", ms: "Kod" },
+    confirm: { en: "Confirm", ms: "Sahkan" },
+    hello: { en: "Hello, {name}", ms: "Hai, {name}" },
+    welcome: { en: "Welcome, {name}", ms: "Selamat datang, {name}" },
+    whereTo: { en: "Where should we send it?", ms: "Ke mana patut kami hantar?" },
+    phone: { en: "Mobile number", ms: "Nombor telefon bimbit" },
+    phoneHint: { en: "The courier calls this number", ms: "Kurier akan menghubungi nombor ini" },
+    address: { en: "Address", ms: "Alamat" },
+    addressHint: { en: "Unit, building, street", ms: "Unit, bangunan, jalan" },
+    postcode: { en: "Postcode", ms: "Poskod" },
+    city: { en: "City", ms: "Bandar" },
+    state: { en: "State", ms: "Negeri" },
+    choose: { en: "Choose", ms: "Pilih" },
+    note: { en: "Note for us (optional)", ms: "Nota untuk kami (pilihan)" },
+    pay: { en: "Pay {n}", ms: "Bayar {n}" },
+    payNote: { en: "You pay on Billplz's secure page by online banking, card or e-wallet. We never see your card or bank details.", ms: "Anda membayar di halaman selamat Billplz melalui perbankan dalam talian, kad atau e-dompet. Kami tidak pernah melihat butiran kad atau bank anda." },
+    opening: { en: "Opening the payment page…", ms: "Membuka halaman pembayaran…" },
+    thanksText: { en: "Order M{n} is confirmed. We'll email you the tracking number when it ships.", ms: "Pesanan M{n} disahkan. Kami akan e-melkan nombor penjejakan apabila ia dihantar." },
+    unpaidText: { en: "The payment didn't go through and nothing was charged. Your bag is still here.", ms: "Pembayaran tidak berjaya dan tiada caj dikenakan. Beg anda masih di sini." },
+    tryAgain: { en: "Try again", ms: "Cuba lagi" },
+    seeOrders: { en: "See your orders", ms: "Lihat pesanan anda" },
+    orders: { en: "Your orders", ms: "Pesanan anda" },
+    noOrders: { en: "No orders yet.", ms: "Belum ada pesanan." },
+    orderNo: { en: "Order M{n}", ms: "Pesanan M{n}" },
+    st_pending: { en: "Waiting for payment", ms: "Menunggu bayaran" },
+    st_paid: { en: "Paid, being prepared", ms: "Dibayar, sedang disediakan" },
+    st_packed: { en: "Packed", ms: "Sudah dibungkus" },
+    st_shipped: { en: "On its way", ms: "Dalam perjalanan" },
+    st_cancelled: { en: "Cancelled", ms: "Dibatalkan" },
+    tracking: { en: "Tracking number", ms: "Nombor penjejakan" },
+    payNow: { en: "Pay now", ms: "Bayar sekarang" },
+    again: { en: "Buy again", ms: "Beli semula" },
+    details: { en: "Your details", ms: "Butiran anda" },
+    change: { en: "Change password", ms: "Tukar kata laluan" },
+    erase: { en: "Delete my account", ms: "Padam akaun saya" },
+    eraseText: { en: "This removes your account for good. Type your password to confirm.", ms: "Akaun anda akan dipadam selama-lamanya. Taip kata laluan untuk mengesahkan." },
+    erased: { en: "Your account has been deleted.", ms: "Akaun anda telah dipadam." },
+    needLogin: { en: "Log in to see your orders and details.", ms: "Log masuk untuk melihat pesanan dan butiran anda." },
+    saved: { en: "Saved", ms: "Disimpan" },
+    err: {
+      server: { en: "Something went wrong on our side. Please try again in a minute.", ms: "Ada masalah di pihak kami. Sila cuba lagi sebentar." },
+      offline: { en: "We can't reach the shop. Check your connection and try again.", ms: "Kami tidak dapat menghubungi kedai. Semak sambungan anda dan cuba lagi." },
+      slow: { en: "Too many tries. Wait a few minutes, then try again.", ms: "Terlalu banyak percubaan. Tunggu beberapa minit, kemudian cuba lagi." },
+      wrong: { en: "That email and password don't match.", ms: "E-mel dan kata laluan itu tidak sepadan." },
+      taken: { en: "That email already has an account. Log in instead.", ms: "E-mel itu sudah mempunyai akaun. Sila log masuk." },
+      email: { en: "Check the email address.", ms: "Semak alamat e-mel." },
+      password: { en: "Use 8 characters or more.", ms: "Gunakan 8 aksara atau lebih." },
+      oldPassword: { en: "That isn't your current password.", ms: "Itu bukan kata laluan semasa anda." },
+      link: { en: "This link has expired. Ask for a new one.", ms: "Pautan ini telah tamat tempoh. Minta yang baharu." },
+      stepCode: { en: "That code isn't right. Try the newest one.", ms: "Kod itu tidak betul. Cuba yang terbaharu." },
+      name: { en: "Type your name.", ms: "Taip nama anda." },
+      phone: { en: "Type a Malaysian number, such as 012 345 6789.", ms: "Taip nombor Malaysia, contohnya 012 345 6789." },
+      address: { en: "Type your address.", ms: "Taip alamat anda." },
+      postcode: { en: "Type the 5-number postcode.", ms: "Taip poskod 5 nombor." },
+      city: { en: "Type your city.", ms: "Taip bandar anda." },
+      state: { en: "Choose your state.", ms: "Pilih negeri anda." },
+      stock: { en: "Some bottles just sold. We've updated your bag, so please check it.", ms: "Sesetengah botol baru sahaja dijual. Beg anda telah dikemas kini, sila semak." },
+      changed: { en: "A price or an offer changed. Check the new total, then pay.", ms: "Harga atau tawaran telah berubah. Semak jumlah baharu, kemudian bayar." },
+      closed: { en: "Online orders are closed right now.", ms: "Pesanan dalam talian ditutup buat masa ini." },
+      gateway: { en: "The payment page didn't open. Nothing was charged. Please try again.", ms: "Halaman pembayaran tidak dapat dibuka. Tiada caj dikenakan. Sila cuba lagi." }
+    }
   }
 };

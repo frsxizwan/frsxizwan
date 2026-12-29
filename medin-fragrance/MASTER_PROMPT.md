@@ -10,10 +10,10 @@ Match the layout, proportions, section order, interactions and motion of **https
 
 ## 1. Technical rules
 
-- Static site: `index.html`, `css/style.css`, `js/content.js`, `js/main.js`, `assets/`. No build step. It must also work when I double-click `index.html`.
+- The pages are static files: `index.html`, `css/`, `js/`, `assets/`. They must also work when I double-click `index.html`, with my TikTok Shop as the buy button. The shop in section 5 adds a small server and a database.
 - **Every word, price, link, product and image name lives in `js/content.js`.** Every colour, font, radius and spacing value lives in `:root` in `css/style.css`. I will edit these by hand, so name things plainly and comment each section.
 - Two languages, [English and Bahasa Malaysia], switchable in the header. Store text as `{ en: "", ms: "" }`.
-- Pages are hash routes: `#home #collection #notes #experience #about #reviews #contact #privacy`, plus one page per product (`#harimau`) and a jump per series (`#kl`, `#zoo`). Back, forward, reload and direct links must work.
+- Pages are hash routes: `#home #shop #collection #notes #experience #about #reviews #contact #privacy #checkout #account #admin`, plus one page per product (`#harimau`) and a jump per series (`#kl`, `#zoo`). Back, forward, reload and direct links must work.
 - Libraries, stored locally: GSAP + ScrollTrigger (reveals, scroll-linked motion), Lenis (smooth scroll), Matter.js (contact page only).
 - Works from 360 px to 1920 px with no sideways page scroll. Visible keyboard focus, real links and buttons, alt text, Escape closes the menu. With `prefers-reduced-motion`, show everything in its final state.
 - Finished work only: no lorem ipsum, no TODO comments, no dead links. If a fact is missing, leave it out and list it for me at the end.
@@ -37,7 +37,7 @@ Match the layout, proportions, section order, interactions and motion of **https
 ## 3. On every page
 
 - **Header:** two 37 px language circles on the left (active one filled), logo centred (135 × 116 px), "Menu" pill (90 × 37 px) with a 37 px accent disc on the right. The logo slides away on scroll. The buttons hide when scrolling down and return when scrolling up.
-- **Menu:** full-screen accent colour, wipes down from the top. Four huge capital links step diagonally to the right, separated by thin lines that draw from left to right. Letters roll up one by one. The current page is light with the ornament beside it. Small links at bottom left: Reviews, About, Contact, Shop ↗. The pill text rolls from "Menu" to "Close" and the disc becomes an ×.
+- **Menu:** full-screen accent colour, wipes down from the top. Four huge capital links step diagonally to the right, separated by thin lines that draw from left to right. Letters roll up one by one. The current page is light with the ornament beside it. The four links: Shop, Collection, Notes, Experience. Small links at bottom left: Reviews, About, Contact, Log in. The pill text rolls from "Menu" to "Close" and the disc becomes an ×.
 - **Titles:** each letter rises from behind a mask with a slight rotation, about 0.03 s apart. Paragraphs reveal line by line. Keep the font's kerning.
 - **Page change:** an accent-coloured panel wipes up, shows the mark, then wipes away.
 - **Cursor label:** a white pill with the ornament follows the pointer over sliders: "Discover the scent" or "Drag".
@@ -47,7 +47,7 @@ Match the layout, proportions, section order, interactions and motion of **https
 
 ## 4. Pages
 
-1. **Home:** one screen, no page scroll. An endless wheel of products: each item is `[the bottle in front of its tube]`, about 500 px high, spaced 30% of the screen width. Items tilt with distance from the centre, drop slightly, shrink and blur at the edges. Mouse wheel, drag, touch and arrow keys turn it and it snaps to the nearest product. Click opens the product. Behind it, a large shape 1106 px wide rises from y = 428 px and turns with the wheel. Mine is `[a red five-petal hibiscus]` with our tagline running around it: `[Jenama lokal haruman terpaling Malaysia]`. At the bottom: product name, "Scroll to discover", and a privacy link at bottom left.
+1. **Home:** one screen, no page scroll. An endless wheel of products: each item is `[the bottle in front of its tube]`, about 500 px high, spaced 30% of the screen width. Items tilt with distance from the centre, drop slightly, shrink and blur at the edges. Mouse wheel, drag, touch and arrow keys turn it and it snaps to the nearest product. Click opens the product. Behind it, a large shape 1106 px wide rises from y = 428 px and turns with the wheel. Mine is `[a red five-petal hibiscus]` with our tagline running around it: `[Jenama lokal haruman terpaling Malaysia]`. At the bottom: product name, a "Shop" button, and a privacy link at bottom left.
 2. **Collection** (reference: Pantry). One section per series, each with a different layout:
    - `[Kuala Lumpur]`, our signature series, comes first: title, centred text, then our illustrated city map at 60% of the width with its white paper blended into the page. Beside it, a list of the scents and their notes that stays in view while the map scrolls. Each landmark that has a scent is clickable; pointing at a landmark highlights its name and the other way round. On phones the map comes first, then the list. Then a row of product cards.
    - `[SriKandi]`: title; picture 796 × 574 px on the left, text at the top right and size chips (outlined circles) at the bottom right; row of 334 × 437 px product cards. Between the picture and the cards, a 1147 px wide 16:9 film `[SriKandi, 1 min]`: it plays silently while on screen, and a round play button starts it again with sound and controls.
@@ -55,7 +55,7 @@ Match the layout, proportions, section order, interactions and motion of **https
    - `[Studio Jalan Ampas]`: full-width scene with a 270 px title **behind** the cut-out figures, the two moving at different speeds; centred text, chips, cards.
    - `[Zoo Malaya]`: title, centred text, 913 × 559 px picture, 1147 px wide table (name, notes, size) with thin lines, cards.
    - `[Warisan]`: like SriKandi, with the picture cropped to 796 × 574 px.
-   - `[Armada]`: title, centred text, two 3:4 pictures side by side (the poster and a real photo of the tubes), size chip `[30 ml]`, cards.
+   - `[Armada]`: title, centred text, the 3:4 poster beside a 3:4 panel where five bottles stand in a V, like a fleet, over a gold hibiscus on deep green; each bottle links to its scent. Size chip `[30 ml]`, cards.
    - `[Hybrid]`: title, centred text, the series emblem blended into the page, a table, cards. Each product is one picture of the bottle, box and fruit together, and its page links to the two scents it is made from.
    - `[Greatest Hits]`: title, the whole poster on the left, text on the right, cards of scents picked from the other series.
    - Finish with a full-width parallax picture that runs into the footer.
@@ -63,13 +63,25 @@ Match the layout, proportions, section order, interactions and motion of **https
 3. **Notes** (reference: Production). One section per family: `[citrus and fruit, flowers, woods and musk, sweet and spice]`. Each has a title, short text, a two-column table (note → scents that contain it, linked and worked out from the product data) and a drag gallery with an 878 × 629 px centre slide and its neighbours showing at the sides.
 4. **Experience:** hero and intro, then the highlight colour band with a three-line title and two small floating labels. Three white 1147 × 645 px cards stick and stack: each new card slides over the last, which shrinks, tilts about 3° and darkens. Card: tall picture on the left; big "01." number, title, where, the visit, what you'll find. Mine: `[1 Medin Boutique 2.0, StarParc Point, Setapak; 2 TikTok Shop and Shopee; 3 pop-ups and fragrance fairs]`.
 5. **About:** hero and intro; the founder's film `[Fitri Pahimi, 4 min]` with Malay and English subtitles, loaded only when played; the grand opening poster with a short text beside it; a pinned scene where four cut-outs `[hornbill, hibiscus, rose, honey jar]` start in a cluster and scatter to the corners while a short line appears in the middle; story paragraph; full-width parallax picture with a small caption; closing paragraph; large centred picture.
-6. **Reviews:** calm and easy to scan. Giant title, then one line with five stars and `[12.1K five-star reviews on TikTok Shop]`. A slider that shows one review at a time: customer photo (3:4) on the left, a short quote in the display font on the right, the scent and the masked name below. Then six short reviews in three columns under thin lines (stars, words, small photo, scent, name) and a "Show more reviews" button. Then `[At our pop-up booth]`: title, two lines of text and a row of 3:4 visitor photos to drag. Use only real reviews, in the customer's own words, and mark translations.
+6. **Reviews:** calm and easy to scan. Giant title, then one line with five stars and `[12.1K five-star reviews on TikTok Shop]`. A slider that shows one review at a time: customer photo (3:4) on the left, a short quote in the display font on the right, the scent and the masked name below. Then six short reviews in three columns under thin lines (stars, words, small photo, scent, name) and a "Show more reviews" button. Then `[Home with you]`: photos customers took of their own bottles. Then `[At our pop-up booth]`: title, two lines of text and a row of 3:4 visitor photos to drag. Use only real reviews, in the customer's own words, and mark translations.
 7. **Contact:** one screen. On the left, `[bottles, tubes, stamps and flowers]` fall and pile up with real physics and can be picked up and thrown. On the right: title, one line in the display font, address, shops, social links, question and email.
-8. **Product page:** giant name; series on the left and type on the right; the bottle rises from the bottom, then climbs, tilts 17° and shrinks as you scroll. Then the verse from the label, a one-sentence description, the notes; a three-part row with thin dividers (how to wear it, size, where to buy); a drag gallery with a real product photo where I have one; up to three customer reviews of that scent; "The other scents" with a row of cards.
+8. **Product page:** giant name; series on the left and type on the right; the bottle rises from the bottom, then climbs, tilts 17° and shrinks as you scroll. Then the verse from the label, a one-sentence description, the notes; a three-part row with thin dividers (how to wear it, size and price, where else it is sold); a drag gallery with a customer's photo where I have one, labelled as such; up to three customer reviews of that scent; "The other scents" with a row of cards.
 
-## 5. Content
+## 5. Shop, members and admin
 
-- Contact: `[medinfragrance@gmail.com]`, `[@medinfragrance]` on Instagram, Threads and Facebook, `[@medin_fragrance]` on TikTok, WhatsApp `[60126996196]`. Prices: about `[RM89]` for `[50 ml]`; `[Armada and Hybrid, 30 ml]` `[RM89]`; `[Kuala Lumpur]` `[RM159, sold out]`. Show the price beside the size. When a scent is sold out, say so on its card and page and replace the shop links with a link to the collection.
+- **Buying takes as few steps as possible.** Every card has the price and a round "+" that adds the bottle. Every product page has a floating bar with price, quantity and "Add to bag". The bag slides in from the right. Anyone can fill a bag; checkout asks people to join or log in, then brings them straight back. One checkout page: the postcode fills in the state, the last address is remembered, and mistakes are shown beside the field.
+- **Shop page:** current offers as wide banners, then search by name or note, a filter per series, and a grid of all scents.
+- **First visit:** one pop-up with the welcome offer `[10% off the first order for new members]`, once, easy to close. The discount comes off by itself.
+- **Members:** join, log in, reset the password, see orders and tracking, buy again, choose news or not, change the password, delete the account.
+- **Payment:** `[Billplz]`, on its own page (online banking, cards, e-wallets). Card and bank details never touch my server.
+- **Admin, only for `[the owner and me]`:** a listed email, a one-time setup code and a phone code at every login. Orders (pack, ship, tracking, WhatsApp the customer), products (price, stock, size, SKU, hide, new scents with pictures), promotions (percent, RM off or free delivery; all scents, a series or single ones; dates, codes, pop-up, festive designs for `[Raya, Chinese New Year, Deepavali, Merdeka, 12.12]`), settings (delivery fees, open or closed, who changed what). It must work well on a phone.
+- **One rule for promotions:** offers never add up; the customer gets the one that saves the most. Show the old price struck through beside the new one.
+- **Security:** the server works out every total again, stock cannot go below zero when two people buy at once, payment messages need a valid signature, repeated guesses are blocked, secrets stay out of the code. Write tests that try to break each of these.
+- Never write "sold out". With no stock, show the price and an "Ask on WhatsApp" button.
+
+## 6. Content
+
+- Contact: `[medinfragrance@gmail.com]`, `[@medinfragrance]` on Instagram, Threads and Facebook, `[@medin_fragrance]` on TikTok, WhatsApp `[60126996196]`. Starting prices: `[50 ml: SriKandi, Teruna & Dara and Studio Jalan Ampas RM89; Kuala Lumpur and Zoo Malaya RM159; Warisan RM329. 30 ml: Armada and Hybrid RM89]`. Show the price beside the size.
 - Voice: warm, plain, a little playful. Describe what is in the bottle and who is on the label. No superlatives beyond the tagline and no invented awards, reviews or opening hours.
 - Products, one per line as `name | series | type | style | notes | verse`:
 
@@ -81,16 +93,16 @@ Match the layout, proportions, section order, interactions and motion of **https
 [add the rest]
 ```
 
-## 6. Artwork I will attach
+## 7. Artwork I will attach
 
 - Logo as SVG or a large PNG. Split it into mark, wordmark and full logo in dark, light and accent colours.
 - Per product, named after the product: bottle and tube on transparent backgrounds (1300 px high), label portrait (900 px), full square artwork (1200 px). If a product has no bottle picture, show the tube on its own.
 - One wide or tall picture per page hero and per series.
 - Do not redraw, retouch or replace my illustrations. Only crop and cut out.
 
-## 7. Before you finish
+## 8. Before you finish
 
-Open every page at 360, 768, 1440 and 1920 px in both languages. Confirm: no console errors, no sideways scroll, no title wider than the screen, dragging never opens a link by accident, every product page loads, the back button works. Then list anything you could not confirm.
+Open every page at 360, 768, 1440 and 1920 px in both languages. Confirm: no console errors, no sideways scroll, no title wider than the screen, dragging never opens a link by accident, every product page loads, the back button works. Buy a bottle from start to finish on a phone, then find that order in the admin. Then list anything you could not confirm.
 
 ## Follow-up prompts
 

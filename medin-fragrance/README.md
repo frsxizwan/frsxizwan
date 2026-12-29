@@ -1,6 +1,6 @@
 # MÉDIN Fragrance website
 
-Open `index.html` in a browser. There is nothing to install or build.
+Open `index.html` in a browser to see the pages. There is nothing to install or build. Members, the bag, payments and the admin need the server: `SHOP.md` explains how to switch them on.
 
 | To change | Edit |
 | --- | --- |
@@ -9,7 +9,10 @@ Open `index.html` in a browser. There is nothing to install or build.
 | A scent's name, notes, verse, description, colour | `js/content.js`, section 5 |
 | Which scents ride the flower on the home page | `js/content.js`, `pages.home.slider` |
 | The order or layout of the series | `js/content.js`, section 4 |
-| Prices and sold-out series | `js/content.js`, section 4: `price: "RM89"` and `soldOut: true` on the series. Put them on a single scent in section 5 to change only that one; `soldOut: false` there brings one scent back |
+| Prices, stock, promotions, orders | the admin at `/admin` once the shop is online (see `SHOP.md`). Before that: `price: 89` on the series in `js/content.js`, section 4, or on one scent in section 5 |
+| Words on the bag, login and checkout | `js/content.js`, section 8 |
+| The five Armada bottles beside the poster | `js/content.js`, section 4, `fleet` |
+| Customers' own photos on the Reviews page | `js/content.js`, `pages.reviews.shelf`; the photos are in `assets/photo/` |
 | Customer reviews | `js/content.js`, section 6; their photos are in `assets/review/` |
 | The rating line, the pop-up title, text and photos | `js/content.js`, `pages.reviews`; the photos are in `assets/popup/` |
 | Which landmarks on the Kuala Lumpur map can be clicked | `js/content.js`, section 4, `spots` |
@@ -20,6 +23,8 @@ Open `index.html` in a browser. There is nothing to install or build.
 
 ## Add a scent
 
+Once the shop is online, use **Add a scent** in the admin. To add one to the files instead:
+
 1. Put four pictures in place, all named after the scent, for example `dara`:
    `assets/bottle/dara.webp` and `assets/tube/dara.webp` (transparent background, 1300 px high),
    `assets/art/dara.webp` (label portrait, 900 px wide), `assets/scene/dara.webp` (full artwork, 1200 × 1200).
@@ -28,7 +33,7 @@ Open `index.html` in a browser. There is nothing to install or build.
 4. No pictures at all? List the name and notes under `more` in its series (section 4). It appears as plain text until you have the pictures.
 
 5. Bottle and box in one picture, like the Hybrid Series? Save it as `assets/tube/name.webp` and add `bottle: false, set: true`. `parents: ["ratna", "kesuma"]` links the two scents it is made from.
-6. A real photo of the product: put it in `assets/photo/` and add `photo: "file name"`. It joins the gallery on the scent's page.
+6. A customer's photo of the product: put it in `assets/photo/` and add `photo: "file name"`. It joins the gallery on the scent's page.
 7. A different size: add `size: "30 ml"` to the series, or to one scent.
 
 ## Add a review
@@ -45,6 +50,6 @@ Put `name.mp4` (H.264) and a still `name.webp` in `assets/film/`, then copy the 
 
 ## Folders
 
-`assets/cover` wide pictures and posters, `assets/cut` cut-outs, `assets/film` the two films and their stills, `assets/photo` real product photos, `assets/review` customers' photos, `assets/popup` the pop-up booth, `assets/fonts` Bodoni Moda and Jost (Open Font License), `assets/vendor` GSAP 3.15.1, Lenis 1.3.32, Matter.js 0.20.0.
+`assets/cover` wide pictures and posters, `assets/cut` cut-outs, `assets/film` the two films and their stills, `assets/photo` photos taken by customers, `assets/review` customers' photos, `assets/popup` the pop-up booth, `assets/fonts` Bodoni Moda and Jost (Open Font License), `assets/vendor` GSAP 3.15.1, Lenis 1.3.32, Matter.js 0.20.0, qrcode-generator 2.0.4.
 
 `MASTER_PROMPT.md` is the full brief for rebuilding or restyling the site with an AI tool.
