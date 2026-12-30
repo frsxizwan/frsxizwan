@@ -1,6 +1,6 @@
-"""Signs and dates the pictures in "My art". Usage: python3 art/sign.py <signature.png>
+"""Signs the pictures in "My art", with the date where there is one. Usage: python3 art/sign.py <signature.png> [picture ...]
 
-Run it last, on freshly made pictures; it stops at one that is signed already. Each one is signed with the tool it was drawn with:
+Run it last, on freshly made pictures; it stops at one that is signed already. Name pictures to sign only those. Each one is signed with the tool it was drawn with:
 the line is as wide, as dark and as soft as the lines beside it, and the surface underneath (paper, cardboard, wall) breaks it up in
 the same way. The signature is a see-through picture of pen lines and is not in the repository."""
 import sys
@@ -16,7 +16,7 @@ NOTE = 0x010E                                   # the picture's own description 
 
 
 class Mark(NamedTuple):
-    date: str
+    date: str                                   # empty for the signature alone
     x: float                                    # the middle of the mark, partly over the drawing, as parts of the picture
     y: float
     wide: float
@@ -26,6 +26,7 @@ class Mark(NamedTuple):
     fray: float                                 # how ragged the edge is, in pixels
     soft: float                                 # how soft the edge is
     fade: float                                 # how much the pressure of the hand changes along the line
+    smooth: bool = False                        # the picture shows no surface of its own, only lines: use an even grain
 
 
 MARKS = {
@@ -35,6 +36,8 @@ MARKS = {
     "sketch-nezuko": Mark("Apr 2019", 0.852, 0.795, 0.195, 5.2, (36, 31, 36), 0.36, 1.2, 0.85, 0.14),       # softer, thicker tip; the month season 1 started
     "raptor": Mark("2023", 0.466, 0.872, 0.145, 4.4, (26, 21, 18), 0.24, 0.9, 0.55, 0.08),                  # marker, while on site at Intel
     "profile": Mark("May 2024", 0.715, 0.862, 0.200, 3.1, (226, 214, 204), 0.26, 1.2, 0.75, 0.16),          # chalky brush, like its white stars
+    "beat-blake": Mark("", 0.598, 0.842, 0.112, 1.7, (74, 72, 73), 0.40, 0.6, 0.45, 0.45, smooth=True),     # pencil, over the loose lines below the shoulder
+    "stickers": Mark("", 0.664, 0.966, 0.150, 3.2, (24, 22, 26), 0.10, 0.4, 0.45, 0.05),                    # ink pen, as black as the outlines of the heads
 }
 
 
@@ -69,8 +72,9 @@ def written(date, tall, rng):
     return np.asarray(page.crop(page.getbbox())), big
 
 
-def tooth(grey, rng):
+def tooth(grey, rng, smooth):
     """How far each spot of the surface stands out, mean 0 and spread 1: read from the picture, with a little finer grain added."""
+    if smooth: return slow(rng, *grey.shape, 1.6)
     relief = grey / cv2.GaussianBlur(grey, (0, 0), 5) - 1
     bare = cv2.erode((grey > np.median(grey) * 0.86).astype(np.uint8), np.ones((5, 5))) > 0
     relief = np.where(bare, relief / max(relief[bare].std(), 1e-3), 0)
@@ -101,7 +105,7 @@ def sign(name, pen):
         m = cv2.resize(big, (w + 2 * pad, h + 2 * pad), interpolation=cv2.INTER_AREA)
         y0, x0 = round(top) - pad, round(cx - w / 2) - pad
         here = rgb[y0:y0 + m.shape[0], x0:x0 + m.shape[1]]
-        t = tooth(here.mean(-1), rng)
+        t = tooth(here.mean(-1), rng, k.smooth)
         # a valley takes less ink than a peak, and the hand never presses evenly
         hold = 1 - k.skip * np.clip(-t - 0.1, 0, 1.6) - k.fade * np.clip(slow(rng, *m.shape, 34) + 0.3, 0, 2) * 0.6
         a = cv2.GaussianBlur((m * hold).clip(0, 1), (0, 0), k.soft)[..., None]
@@ -113,8 +117,9 @@ def sign(name, pen):
     w = W * k.wide
     top = H * k.y - w * pen.shape[0] / pen.shape[1] / 2
     h = draw(pen, w / pen.shape[1], W * k.x, top)
-    date, big = written(k.date, w * 0.125, rng)
-    draw(date, big, W * k.x + w * 0.16, top + h + w * 0.035)
+    if k.date:
+        date, big = written(k.date, w * 0.125, rng)
+        draw(date, big, W * k.x + w * 0.16, top + h + w * 0.035)
     exif = Image.Exif()
     exif[NOTE] = "signed"
     Image.fromarray(rgb.clip(0, 255).round().astype(np.uint8)).save(path, quality=90, method=6, exif=exif)
@@ -122,4 +127,4 @@ def sign(name, pen):
 
 if __name__ == "__main__":
     pen = cv2.imread(sys.argv[1], cv2.IMREAD_UNCHANGED)[..., 3]
-    for name in MARKS: sign(name, pen)
+    for name in sys.argv[2:] or MARKS: sign(name, pen)

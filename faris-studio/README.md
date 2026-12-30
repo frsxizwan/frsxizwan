@@ -154,7 +154,7 @@ node art/render.mjs              # all artwork, or name pieces: node art/render.
 python3 art/photos.py <folder>   # crops of Faris's photos (originals are not in the repository)
 python3 art/drawings.py <folder> # clean prints of Faris's murals and the raptor, from phone photos
 python3 art/stickers.py <heads>  # the sheet of die-cut stickers in "My art"
-python3 art/sign.py <signature>  # last: signs and dates each picture with the tool it was drawn with
+python3 art/sign.py <signature>  # last: signs each picture, with its date if known, using the tool it was drawn with
 python3 art/sfx.py               # phone ring, pick-up, tap, paper, reveal, PC start-up and hop sounds
 ```
 
