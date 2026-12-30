@@ -869,6 +869,7 @@ html[data-motion="reduced"] .b-bubble > span {
 .g-shelf {
   --row: 47cqw;
   --side: 4cqw;
+  --box: 28.6cqw;
   position: absolute;
   inset: 0;
   overflow-y: auto;
@@ -917,10 +918,11 @@ html[data-motion="reduced"] .b-bubble > span {
   left: 50%;
   bottom: calc(var(--row) * 0.02);
   max-width: 100%;
-  padding: 0.1em 0.5em 0;
+  padding: 0.1em 0.35em 0;
   overflow: hidden;
   font-family: var(--font-terminal);
-  font-size: clamp(0.9375rem, 2.6cqw, 1.375rem);
+  /* a letter is 0.4em wide, so longer names (--n letters) get smaller ones and still fit under their box */
+  font-size: min(clamp(0.9375rem, 2.6cqw, 1.375rem), var(--box) / (var(--n) * 0.4 + 0.75));
   line-height: 1.05;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -965,7 +967,8 @@ html[data-motion="reduced"] .b-bubble > span {
   rotate: -2.5deg;
 }
 @container glass (min-width: 560px) {
-  .g-shelf { --row: 38cqw; --side: 4cqw; }
+  /* two rows fill the 4:3 glass exactly */
+  .g-shelf { --row: 36.8cqw; --side: 4cqw; --box: 21.3cqw; }
   .g-shelf ul { grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 2.2cqw; }
 }
 
@@ -1026,7 +1029,8 @@ html[data-motion="reduced"] .b-bubble > span {
   border-top: 1px solid #c9bb9f;
 }
 .g-jump { grid-area: 2 / 1; }
-.g-reset { grid-area: 2 / 2; justify-content: flex-end; }
+.g-reset { grid-area: 2 / 1 / auto / span 2; justify-content: flex-end; }
+.g-reset:not(:last-child) { grid-area: 2 / 2; }
 .g-stage {
   --depth: 2.5rem;
   grid-column: 1 / -1;
@@ -1090,6 +1094,7 @@ html[data-motion="reduced"] .b-bubble > span {
 .g-play:hover { background: #c23422; }
 .g-play:active { translate: 0 0.2rem; box-shadow: 0 0.1rem 0 #6d150e; }
 .g-hint { margin-top: 0.8rem; font-size: 0.9375rem; line-height: 1.4; color: #5a4a3d; }
+.g-hint a { font-weight: 700; color: #8a1c16; text-decoration: underline; text-underline-offset: 0.15em; }
 .g-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem 1rem; padding: 1rem; background: #e4d9c2; }
 .g-facts dt { font-size: 0.875rem; font-weight: 600; color: #6b5a4a; }
 .g-facts dd, .g-synopsis p { font-family: var(--font-mono); font-size: 0.9375rem; line-height: 1.5; }

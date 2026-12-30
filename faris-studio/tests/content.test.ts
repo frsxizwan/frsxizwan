@@ -144,6 +144,8 @@ describe("play room", () => {
     for (const g of arcade) {
       expect(g.id, "used in the address").toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
       expect(g.synopsis.length, g.id).toBeGreaterThan(20);
+      // people who speak to their phone say the words they see
+      if (g.short) expect(g.title).toContain(g.short);
       if (g.cover) expect(publicFile(g.cover), g.cover).toBe(true);
       for (const p of g.photos ?? []) {
         expect(publicFile(p.src), p.src).toBe(true);
@@ -157,6 +159,10 @@ describe("play room", () => {
       if (g.rom) {
         expect(g.system, `${g.id}: a rom needs a system`).toBeTruthy();
         expect(publicFile(`/games/roms/${g.rom}`), `${g.id}: put ${g.rom} in public/games/roms/`).toBe(true);
+      }
+      if (g.from) {
+        expect(g.from, g.id).toMatch(/^https:\/\//);
+        expect(g.system && !g.rom, `${g.id}: from is for games people fetch themselves`).toBe(true);
       }
       const start = startOf(g);
       if (start?.on === "monitor") expect(publicFile(start.src.split(/[?#]/)[0]!), `${start.src}: point at the file itself, inside public/games/`).toBe(true);

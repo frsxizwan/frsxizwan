@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { arcade, type ArcadeGame } from "@/content/arcade";
 import { playSound } from "@/lib/sound";
 import { useDialogPage } from "@/lib/use-hash-dialog";
@@ -16,7 +16,7 @@ function Shelf({ last, onPick }: { last: string; onPick: (game: ArcadeGame) => v
           <li key={g.id}>
             <button type="button" aria-label={g.title} autoFocus={g.id === last} onClick={() => onPick(g)}>
               <Cover game={g} />
-              <span className="g-tag">{g.short ?? g.title}</span>
+              <span className="g-tag" style={{ "--n": (g.short ?? g.title).length } as CSSProperties}>{g.short ?? g.title}</span>
             </button>
           </li>
         ))}

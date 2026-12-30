@@ -10,7 +10,8 @@ import type { ArtName } from "./board";
  *  - `system` and `rom`: a console game. Put the file in public/games/roms/ and give its name. Runs inside the monitor.
  *    Only for games that may be shared: homebrew, or games made by you. The site is public.
  *  - `system` without `rom`: a game that may not be shared, such as one sold in shops. Whoever owns a copy picks the file
- *    from their own device and it runs inside the monitor. The file never leaves that device.
+ *    from their own device and it runs inside the monitor. The file never leaves that device. When the maker gives the file
+ *    out themselves, put the address of their page in `from`.
  *  - `href` to a file in public/games/, such as "/games/my-game.html": a web game. Runs inside the monitor.
  *  - `href` to an https:// address: a web game or a shop page. Opens in a new tab.
  *  - None of these: the box is there to look at.
@@ -32,7 +33,7 @@ export interface ArcadeGame {
   /** Short and lowercase: it becomes the address, /#pc/<id>. */
   id: string;
   title: string;
-  /** For the strip under the box, when the title is too long for it. */
+  /** For the strip under the box, when the title is too long for it: a few words out of the title. */
   short?: string;
   /** A few sentences for the card. */
   synopsis: string;
@@ -48,7 +49,11 @@ export interface ArcadeGame {
   platforms?: string;
   system?: System;
   rom?: string;
+  /** The maker's own page, where people can get the game file. */
+  from?: string;
   href?: string;
+  /** A line under the Play button, such as whose site it opens. */
+  note?: string;
 }
 
 const art = (name: ArtName) => `/board/${name}.webp`;
@@ -71,6 +76,67 @@ export const arcade: ArcadeGame[] = [
     platforms: "NES",
     system: "nes",
     rom: "kancil.nes",
+  },
+  {
+    id: "virtua-cop-2",
+    title: "Virtua Cop 2",
+    synopsis:
+      "Sega's light gun shooter from the 90s arcades. The camera drives, you aim: a big chase through the city, a mayor to save and a shootout on the railway, with a choice of routes along the way. Shoot the crooks, spare the bystanders, and remember to reload.",
+    cover: art("box-vcop2"),
+    color: "#7a1a2c",
+    developer: "Sega AM2",
+    publisher: "Sega",
+    released: "1995 in arcades, 1997 on PC",
+    genre: "Light gun shooter",
+    platforms: "Arcade, Saturn, PC, Dreamcast, PlayStation 2",
+    href: "https://vcop2.lol/",
+    note: "Opens vcop2.lol, a fan-made web version that is not mine. Game © SEGA. Mouse to aim, left click to shoot, right click to reload. On a phone, turn it sideways and tap.",
+  },
+  {
+    id: "super-street-fighter-2",
+    title: "Super Street Fighter II",
+    short: "Street Fighter",
+    synopsis:
+      "The one everybody queued for. Sixteen fighters from around the world, with newcomers Cammy, Fei Long, Dee Jay and T. Hawk joining the original twelve. Best of three rounds, and bragging rights until the next one.",
+    cover: art("box-ssf2"),
+    color: "#8a1626",
+    developer: "Capcom",
+    publisher: "Capcom",
+    released: "1993 in arcades, 1994 at home",
+    genre: "Fighting",
+    platforms: "Arcade, Mega Drive, Super Nintendo",
+    href: "https://www.letsplaysega.com/play-super-street-fighter-ii-online/?play=true&emulator=java#content",
+    note: "Opens letsplaysega.com, which is not my site and shows ads. Game © Capcom. Press START GAME on the page.",
+  },
+  {
+    id: "shizuka",
+    title: "Shrine Maiden Shizuka",
+    short: "Shizuka",
+    synopsis:
+      "A new game for a console from 1988. Shizuka flies to Unjima, a small island taken over by demons, to find out where the villagers went. Attack, glide and shelter under an umbrella. This is the second demo of a game still being made, with music by Rowan Pizzino.",
+    cover: art("box-shizuka"),
+    color: "#3a2170",
+    developer: "Jean-André Santoni (kivutar)",
+    released: "Demo 2, August 2021",
+    genre: "Metroidvania",
+    platforms: "Mega Drive",
+    system: "segaMD",
+    from: "https://kivutaro.itch.io/shrine-maiden-shizuka",
+  },
+  {
+    id: "pocket-of-horror",
+    title: "Pocket of Horror: Lighthouse",
+    short: "Lighthouse",
+    synopsis:
+      "Something strange is happening in a Japanese town in the 1980s. Choose a character and a mystery, look around, fight what you meet, and find out what is behind it before the doom counter fills up. A Game Boy tribute to World of Horror. Creepy, so not for small children.",
+    cover: art("box-poh"),
+    color: "#1c1826",
+    developer: "CURSED BOOTLEG INC",
+    released: "June 2024",
+    genre: "Horror, turn-based",
+    platforms: "Game Boy Color",
+    system: "gb",
+    from: "https://hwilson.itch.io/poh",
   },
   {
     id: "nexus",

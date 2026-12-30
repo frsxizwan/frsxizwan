@@ -99,8 +99,12 @@ a `cover` the shelf makes a plain box with the title on it.
   photos: [{ src: "/games/pictures/my-game-disc.webp", alt: "The disc and the manual" }],
   developer: "…", publisher: "…", released: "1994", genre: "Platformer", platforms: "Super Nintendo",
   system: "snes",
+  note: "A line under the Play button",
 },
 ```
+
+Games made by others are credited to their makers and never copied into this repository. Their boxes are drawn for this site
+in `art/boxes.mjs` and marked FAN ART.
 
 What the Play button does:
 
@@ -108,6 +112,7 @@ What the Play button does:
 | --- | --- |
 | `system` and `rom: "file.nes"` | Runs the file from `public/games/roms/` inside the monitor. Only for games that may be shared: homebrew, or made by you |
 | `system` and no `rom` | Asks for the player's own copy and runs it inside the monitor. The file stays on their device |
+| `system` and `from: "https://…"` | The same, with a link to the maker's page where the file can be downloaded. For homebrew whose maker has not said others may host it |
 | `href: "/games/my-game.html"` | Runs that web page from `public/games/` inside the monitor |
 | `href: "https://…"` | Opens in a new tab |
 | none of these | No button, the box is only there to look at |

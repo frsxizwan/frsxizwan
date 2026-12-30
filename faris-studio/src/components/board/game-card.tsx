@@ -2,8 +2,21 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import { startOf, systems, type ArcadeGame } from "@/content/arcade";
+import { startOf, systems, type ArcadeGame, type System } from "@/content/arcade";
 import { GameBox } from "./game-box";
+
+/** Where the console's buttons are on a keyboard. */
+const keys: Record<System, string> = {
+  nes: "X and Z for the buttons",
+  snes: "X, Z, S and A for the buttons",
+  gb: "X and Z for the buttons",
+  gba: "X and Z for the buttons",
+  segaMD: "S, X and Z for A, B and C",
+  segaMS: "X and Z for the buttons",
+  segaGG: "X and Z for the buttons",
+  n64: "T, F, G and H for the stick, X and S for A and B",
+  psx: "X, Z, S and A for the buttons",
+};
 
 const facts = (g: ArcadeGame) =>
   (
@@ -76,8 +89,19 @@ export function GameCard({ game, focusPlay, onPlay, onBack }: { game: ArcadeGame
         ) : start ? (
           <a className="g-play" href={start.src} target="_blank" rel="noopener noreferrer">Play<span className="sr-only"> {game.title} (opens in a new tab)</span></a>
         ) : null}
-        {start?.on === "monitor" && start.own ? <p className="g-hint">This one is not mine to give away. If you own it, choose your game file: it stays on your device.</p> : null}
-        {game.system ? <p className="g-hint g-keys">Arrow keys to move, X and Z for the buttons, Enter to start. On a phone, buttons appear on the screen.</p> : null}
+        {start?.on === "monitor" && start.own ? (
+          <p className="g-hint">
+            {game.from ? (
+              <>
+                The game file comes from its maker: <a href={game.from} target="_blank" rel="noopener noreferrer">download it on their page<span className="sr-only"> (opens in a new tab)</span></a>, then press Play here and choose it. It stays on your device.
+              </>
+            ) : (
+              "This one is not mine to give away. If you own it, choose your game file: it stays on your device."
+            )}
+          </p>
+        ) : null}
+        {game.system ? <p className="g-hint g-keys">Arrow keys to move, {keys[game.system]}, Enter to start. On a phone, buttons appear on the screen.</p> : null}
+        {game.note ? <p className="g-hint">{game.note}</p> : null}
         {start ? null : <p className="g-hint">Only on my shelf, not playable here.</p>}
       </div>
       <dl className="g-facts">

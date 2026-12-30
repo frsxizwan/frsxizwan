@@ -11,6 +11,8 @@ export const viewOf = (hash: string): View | null => (hash === "" || hash === "#
 export const hashOf = (view: View) => (view === "play" ? "#play" : "");
 
 const dialogOpen = () => document.querySelector("dialog[open]") !== null;
+/** The view that fills most of the window. */
+const seen = (el: HTMLElement): View => (el.scrollLeft / (el.clientWidth || 1) > 0.5 ? "play" : "board");
 const url = (view: View) => window.location.pathname + window.location.search + hashOf(view);
 
 /**
@@ -27,10 +29,15 @@ export function useRooms(reduced: boolean) {
   const drag = useRef<{ x: number; left: number; moved: boolean } | null>(null);
   const dragged = useRef(false);
 
+  /**
+   * Makes the address match what is on screen. It runs shortly after a swipe, and has to run before a dialog opens too:
+   * closing one goes back to this address. Looks at the scroller itself, whose scroll event may still be on its way.
+   */
   const settle = useCallback(() => {
     const el = pan.current;
     if (!el) return;
     delete el.dataset.dragging;
+    now.current = seen(el);
     const said = viewOf(window.location.hash);
     if (said && said !== now.current && !dialogOpen()) window.history.replaceState(window.history.state, "", url(now.current));
   }, []);
@@ -65,7 +72,7 @@ export function useRooms(reduced: boolean) {
     now.current = viewOf(window.location.hash) ?? now.current;
     const read = () => {
       const at = el.scrollLeft / (el.clientWidth || 1);
-      now.current = at > 0.5 ? "play" : "board";
+      now.current = seen(el);
       setView(now.current);
       setBetween(at > 0.01 && at < 0.99);
       settleSoon();
@@ -141,5 +148,5 @@ export function useRooms(reduced: boolean) {
     onDragStart: (e: { preventDefault: () => void }) => e.preventDefault(),
   };
 
-  return { pan, view, between, go, panProps };
+  return { pan, view, between, go, settle, panProps };
 }

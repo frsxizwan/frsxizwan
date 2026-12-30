@@ -78,7 +78,7 @@ export function Board() {
   const [stage, setStage] = useState<Stage>("wait");
   const { said, say: speak, hush } = useBubble();
   const { current, open, close } = useHashDialog();
-  const { pan, view, between, go, panProps } = useRooms(reduced);
+  const { pan, view, between, go, settle, panProps } = useRooms(reduced);
   const { ringing, stop } = useRing({ busy: current !== null || view === "play", enabled: stage === "lit" && !reduced });
 
   // 1. blank  2. the room in shade  3. the sun comes in
@@ -111,9 +111,10 @@ export function Board() {
       stop();
       playSound(id === "contact" ? "pickup" : id === "pc" ? "boot" : "paper");
       hush();
+      settle();
       open(id);
     },
-    [hush, open, stop],
+    [hush, open, settle, stop],
   );
 
   /** Signs and the GAMES note are plain links, so they also work before the script has loaded. */

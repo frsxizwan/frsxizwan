@@ -123,6 +123,24 @@ test.describe("board: clicking things", () => {
     }
   });
 
+  test("a note tapped straight after swiping back from the play room closes back to the board", async ({ page }) => {
+    await openBoard(page);
+    await page.locator(".b-pan").evaluate((el) => el.scrollTo({ left: el.clientWidth, behavior: "instant" }));
+    await inView(page, "play");
+    await expect(page).toHaveURL(/#play$/);
+    // back again and a tap in the same moment, before the address has caught up
+    await page.locator(".b-pan").evaluate((el) => {
+      el.scrollTo({ left: 0, behavior: "instant" });
+      document.querySelector<HTMLElement>('[data-item="nexus"]')!.click();
+    });
+    await expect(dialog(page, "nexus")).toBeVisible();
+    await page.waitForTimeout(350);
+    await page.keyboard.press("Escape");
+    await expect(dialog(page, "nexus")).toHaveCount(0);
+    await expect(page).toHaveURL(/\/$/);
+    await inView(page, "board");
+  });
+
   test("notes answer with a speech bubble that goes away", async ({ page }) => {
     await openBoard(page);
     await item(page, "kopi").click();
@@ -340,7 +358,9 @@ test.describe("play room", () => {
       const card = box.getByRole("article", { name: game.title });
       await expect(card.getByRole("heading", { name: game.title })).toBeVisible();
       await expect(card).toContainText(game.synopsis);
+      if (game.note) await expect(card).toContainText(game.note);
       for (const p of game.photos ?? []) await expect(card.getByAltText(p.alt)).toBeAttached();
+      if (game.from) await expect(card.getByRole("link", { name: /^download it on their page/ })).toHaveAttribute("href", game.from);
       const start = startOf(game);
       if (start?.on === "monitor") {
         await card.getByRole("button", { name: /^Play/ }).click();
