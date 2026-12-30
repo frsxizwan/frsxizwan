@@ -38,13 +38,14 @@ export function useHashDialog() {
     notify();
   }, []);
 
-  const close = useCallback(() => {
+  /** `base` is the hash to leave behind when there is no earlier page to go back to, after opening a shared link. */
+  const close = useCallback((base = "") => {
     if (!read()) return;
     if (pushed) {
       pushed = false;
       window.history.back();
     } else {
-      window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
+      window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search + base);
       notify();
     }
   }, []);

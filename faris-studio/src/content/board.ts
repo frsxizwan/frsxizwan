@@ -17,6 +17,8 @@ type Place = [x: number, y: number, w: number];
 export type BoardAction =
   | { type: "dialog"; id: DialogId }
   | { type: "link"; href: string; external?: boolean }
+  /** Goes to the play room, to the right of the board. */
+  | { type: "room" }
   | { type: "quip"; text: string }
   | { type: "none" };
 
@@ -36,6 +38,7 @@ export interface BoardItem {
 export const dialogIds = [
   "me", "about", "work", "life", "links", "contact",
   "nexus", "tahoo", "case-files", "medin", "soc-sentinel", "shadow-zero", "villainous-agenda",
+  "pc",
 ] as const;
 export type DialogId = (typeof dialogIds)[number];
 const open = (id: DialogId): BoardAction => ({ type: "dialog", id });
@@ -47,7 +50,7 @@ export const boardItems: BoardItem[] = [
   { art: "about", label: "About: what I do", wide: [390, 148, 137], tall: [44, 68, 98], z: 3, action: open("about") },
   { art: "everything", label: "Everything: all projects, work and skills on one page", wide: [566, 122, 114], tall: [146, 70, 100], z: 3, late: true, action: { type: "link", href: "/everything" } },
 
-  { art: "games", label: "Games", wide: [988, 300, 139], tall: [172, 497, 92], z: 3, action: quip("Go on, play one.") },
+  { art: "games", label: "Games: go to the play room", wide: [988, 300, 139], tall: [172, 497, 92], z: 3, action: { type: "room" } },
   { art: "arrow", label: "", wide: [1040, 264, 42], tall: [240, 474, 24], rotate: -38, z: 3, late: true, action: { type: "none" } },
   { art: "arrow", label: "", wide: [1056, 366, 42], tall: [234, 548, 24], rotate: 40, z: 3, late: true, action: { type: "none" } },
   { art: "nexus", label: "Game: Nexus Body Chronicles", wide: [1078, 134, 133], tall: [260, 424, 88], z: 4, late: true, action: open("nexus") },

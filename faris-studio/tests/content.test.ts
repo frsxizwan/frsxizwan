@@ -2,9 +2,12 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { skillGroups, skillLevels } from "@/content/profile";
+import { arcade, drives, runsInside } from "@/content/arcade";
 import { artSize, boardItems, dialogIds, lifePhotos, showcases, workPhotos } from "@/content/board";
+import { kidFrames, playArt, playSpots } from "@/content/playroom";
 import { caseStudyProjects, categories, projects } from "@/content/projects";
 import { site } from "@/content/site";
+import { quadMatrix, type Point } from "@/lib/quad";
 
 /**
  * Guards the content configuration: a malformed project entry should fail here,
@@ -83,7 +86,7 @@ describe("pinboard", () => {
 
   it("can reach every dialog from the board or from inside another dialog", () => {
     const pinned = new Set(boardItems.flatMap((i) => (i.action.type === "dialog" ? [i.action.id] : [])));
-    for (const id of dialogIds) if (id !== "contact") expect(pinned.has(id), id).toBe(true);
+    for (const id of dialogIds) if (id !== "contact" && id !== "pc") expect(pinned.has(id), id).toBe(true); // the phone and the PC are not pinned
   });
 
   it("shows real images and valid links in every dialog", () => {
@@ -99,6 +102,51 @@ describe("pinboard", () => {
       expect(publicFile(p.src), p.src).toBe(true);
       if (p.video) expect(publicFile(p.video), p.video).toBe(true);
       expect(p.alt.length, p.src).toBeGreaterThan(10);
+    }
+  });
+});
+
+describe("play room", () => {
+  const publicFile = (src: string) => existsSync(join(process.cwd(), "public", src));
+
+  it("has its pictures in both layouts, and a frame for every pose", () => {
+    for (const layout of ["wide", "tall"]) for (const part of ["play", "kid", "pc"]) expect(publicFile(`/board/${part}-${layout}.webp`), `${part}-${layout}`).toBe(true);
+    expect([...kidFrames].sort()).toEqual(["blink", "jump", "left", "play", "right", "wave"]);
+  });
+
+  it("keeps every spot on screen, with something to say", () => {
+    for (const s of playSpots) {
+      expect(s.wide ?? s.tall, s.id).toBeTruthy();
+      expect(s.label.length, s.id).toBeGreaterThan(2);
+      expect(s.text.length, s.id).toBeGreaterThan(5);
+    }
+    for (const [layout, w, h] of [["wide", 1440, 810], ["tall", 390, 844]] as const) {
+      const boxes = [...playSpots.flatMap((s) => (s[layout] ? [s[layout]] : [])), playArt[layout].kid, playArt[layout].pc];
+      for (const [x, y, bw, bh] of boxes as number[][]) expect(x! + bw! > 24 && x! < w - 24 && y! >= 0 && y! + bh! <= h, `${layout} ${x},${y} ${bw}x${bh}`).toBe(true);
+    }
+  });
+
+  it("lays the live picture exactly on the four corners of the drawn screen", () => {
+    for (const layout of ["wide", "tall"] as const) {
+      const corners = playArt[layout].screen as unknown as [Point, Point, Point, Point];
+      const m = quadMatrix(160, 120, corners);
+      ([[0, 0], [160, 0], [160, 120], [0, 120]] as const).forEach(([x, y], i) => {
+        const k = m[3]! * x + m[7]! * y + 1;
+        expect((m[0]! * x + m[4]! * y + m[12]!) / k).toBeCloseTo(corners[i]![0], 6);
+        expect((m[1]! * x + m[5]! * y + m[13]!) / k).toBeCloseTo(corners[i]![1], 6);
+      });
+    }
+  });
+
+  it("lists games that can really be started", () => {
+    expect(arcade.length).toBeGreaterThan(0);
+    expect(new Set(arcade.map((g) => g.id)).size).toBe(arcade.length);
+    expect(drives).toBeGreaterThan(0);
+    for (const g of arcade) {
+      if (runsInside(g)) expect(publicFile(g.href.split(/[?#]/)[0]!), `${g.href}: point at the file itself, inside public/games/`).toBe(true);
+      else expect(g.href, g.id).toMatch(/^https:\/\//);
+      if (g.picture) expect(publicFile(g.picture), g.picture).toBe(true);
+      expect(g.blurb.length, g.id).toBeGreaterThan(5);
     }
   });
 });

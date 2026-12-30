@@ -67,3 +67,19 @@ for i, f in enumerate((262, 330, 392, 523, 784)):
     t = T(d)
     put(up8, i * 0.085, (np.sign(np.sin(2 * np.pi * f * t)) * 0.6 + np.sign(np.sin(2 * np.pi * f * 1.003 * t)) * 0.4) * np.exp(-t / (0.12 if i < 4 else 0.13)))
 save("reveal", band(up8, 120, 6500), 0.5)
+
+# Old monitor waking up: relay thump, tube whine, then a two-tone beep
+boot = np.zeros(int(SR * 1.15))
+put(boot, 0, ping([58, 116, 171], 0.12, 0.45) * 1.1)
+put(boot, 0, 0.35 * band(rng.normal(size=2200), 200, 3000) * np.exp(-T(2200 / SR) / 0.012))
+t = T(0.9)
+put(boot, 0.05, 0.05 * np.sin(2 * np.pi * (5200 * t + 1400 * t * t)) * np.minimum(1, t / 0.2) * np.exp(-t / 0.4))
+for at, f, d in ((0.5, 880, 0.09), (0.6, 1320, 0.32)):
+    t = T(d)
+    put(boot, at, 0.42 * band(np.sign(np.sin(2 * np.pi * f * t)), 300, 7000) * np.exp(-t / (d * 0.7)))
+save("boot", boot, 0.6)
+
+# A hop in a 90s platform game
+t = T(0.24)
+f = 300 + 900 * (t / 0.24) ** 0.7
+save("hop", band(np.sign(np.sin(2 * np.pi * np.cumsum(f) / SR)), 200, 6000) * np.exp(-t / 0.12), 0.42)

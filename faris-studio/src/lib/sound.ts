@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from "react";
 
 /** Sound effects: small files, quarter volume, one on/off switch that is remembered. */
-export type SoundName = "ring" | "pickup" | "tap" | "paper" | "reveal";
+export type SoundName = "ring" | "pickup" | "tap" | "paper" | "reveal" | "boot" | "hop";
 
 const KEY = "faris-studio:sound";
 const VOLUME = 0.25;

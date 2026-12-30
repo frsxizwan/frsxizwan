@@ -1,6 +1,8 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { arcade, drives, runsInside } from "../src/content/arcade";
 import { boardItems, dialogIds, showcases } from "../src/content/board";
+import { kidLines, playSpots } from "../src/content/playroom";
 import { caseStudyProjects, projects } from "../src/content/projects";
 import { site } from "../src/content/site";
 
@@ -8,6 +10,15 @@ const isMobile = (page: Page) => (page.viewportSize()?.width ?? 0) < 768;
 const room = (page: Page) => page.locator(".b-room");
 const item = (page: Page, art: string) => page.locator(`[data-item="${art}"]`);
 const dialog = (page: Page, id: string) => page.locator(`dialog[data-dialog="${id}"]`);
+
+const spot = (page: Page, id: string) => page.locator(`[data-spot="${id}"]`);
+
+/** Waits until a view has stopped moving and fills the window. */
+async function inView(page: Page, view: "board" | "play") {
+  await expect(room(page)).toHaveAttribute("data-view", view);
+  await expect(room(page)).toHaveAttribute("data-between", "false");
+  await expect.poll(() => page.locator(`#${view}`).evaluate((el) => Math.round(el.getBoundingClientRect().left))).toBe(0);
+}
 
 async function openBoard(page: Page, path = "/") {
   await page.goto(path);
@@ -116,7 +127,7 @@ test.describe("board: clicking things", () => {
     await openBoard(page);
     await item(page, "kopi").click();
     await expect(page.locator(".b-bubble")).toContainText("Kurang manis");
-    await expect(page.locator('.b-over [role="status"]')).toHaveText(/Kurang manis/);
+    await expect(page.locator('#board [role="status"]')).toHaveText(/Kurang manis/);
     await expect(page.locator(".b-bubble")).toHaveCount(0, { timeout: 4_000 });
   });
 
@@ -219,6 +230,158 @@ test.describe("board: sound", () => {
     await page.locator("body").dispatchEvent("pointerdown");
     await page.clock.runFor(20_000);
     expect(await played()).toEqual([]);
+  });
+});
+
+test.describe("play room", () => {
+  test("the sign and the GAMES note lead there, the other sign and the back button lead home", async ({ page }) => {
+    await openBoard(page);
+    await inView(page, "board");
+    for (const way of ["toplay", "games"]) {
+      await item(page, way).click();
+      await inView(page, "play");
+      await expect(page).toHaveURL(/#play$/);
+      await expect(page.locator("#play")).toBeFocused();
+      await page.goBack();
+      await inView(page, "board");
+      await expect(page).toHaveURL(/\/$/);
+    }
+    await item(page, "toplay").click();
+    await inView(page, "play");
+    await page.getByRole("link", { name: "Back to the board" }).click();
+    await inView(page, "board");
+    await expect(page).toHaveURL(/\/$/);
+  });
+
+  test("a swipe goes right and back again", async ({ page }) => {
+    await openBoard(page);
+    const { width, height } = page.viewportSize()!;
+    const cdp = await page.context().newCDPSession(page);
+    /** A finger on a phone, two fingers on a trackpad elsewhere. */
+    const swipe = async (distance: number) => {
+      const y = height / 2, start = width / 2 - distance / 2;
+      if (!isMobile(page)) return void (await cdp.send("Input.synthesizeScrollGesture", { x: width / 2, y, xDistance: distance, yDistance: 0, speed: 1600, gestureSourceType: "mouse" }));
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: start, y }] });
+      for (let i = 1; i <= 10; i++) await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: start + (distance * i) / 10, y }] });
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    };
+    await swipe(-width * 0.6);
+    await inView(page, "play");
+    await expect(page).toHaveURL(/#play$/);
+    await swipe(width * 0.6);
+    await inView(page, "board");
+    await expect(page).toHaveURL(/\/$/);
+  });
+
+  test("dragging with a mouse and the arrow keys work too, and a drag does not click", async ({ page }) => {
+    test.skip(isMobile(page), "mouse and keyboard");
+    await openBoard(page);
+    const from = (await item(page, "nexus").boundingBox())!;
+    await page.mouse.move(from.x + 40, from.y + 60);
+    await page.mouse.down();
+    await page.mouse.move(from.x - 500, from.y + 60, { steps: 8 });
+    await page.mouse.up();
+    await inView(page, "play");
+    await expect(page.locator("dialog")).toHaveCount(0);
+    // a small wobble is not a swipe
+    await page.mouse.move(500, 760);
+    await page.mouse.down();
+    await page.mouse.move(540, 760, { steps: 4 });
+    await page.mouse.up();
+    await inView(page, "play");
+    await page.keyboard.press("ArrowLeft");
+    await inView(page, "board");
+    await page.keyboard.press("ArrowRight");
+    await inView(page, "play");
+  });
+
+  test("everything in the room can be clicked and answers", async ({ page }) => {
+    await openBoard(page, "/#play");
+    await inView(page, "play");
+    const bubble = page.locator("#play .b-bubble");
+    let answered = 0;
+    for (const s of playSpots) {
+      const box = await spot(page, s.id).boundingBox();
+      if (!box?.width) continue;
+      await spot(page, s.id).click({ position: { x: box.width / 2, y: Math.min(box.height / 2, 60) } });
+      await expect(bubble).toHaveText(s.text);
+      answered++;
+    }
+    expect(answered).toBeGreaterThan(3);
+    await spot(page, "kid").click();
+    await expect(bubble).toHaveText(kidLines[0]!);
+    await expect(spot(page, "kid")).toHaveAttribute("data-pose", "wave");
+    await expect(spot(page, "kid")).not.toHaveAttribute("data-pose", "wave", { timeout: 4_000 });
+    const edge = await page.locator("#play .b-over").evaluate((el) => [...el.querySelectorAll(".b-bubble > span")].every((b) => b.getBoundingClientRect().right <= innerWidth));
+    expect(edge).toBe(true);
+  });
+
+  test("the game on the monitor plays, and rests while a dialog covers it", async ({ page }) => {
+    await openBoard(page, "/#play");
+    await inView(page, "play");
+    const picture = () => page.locator(".p-screen canvas").evaluate((c: HTMLCanvasElement) => c.toDataURL());
+    const first = await picture();
+    await expect.poll(picture).not.toBe(first);
+    await spot(page, "pc").click();
+    await expect(dialog(page, "pc")).toBeVisible();
+    const rest = await picture();
+    await page.waitForTimeout(300);
+    expect(await picture()).toBe(rest);
+  });
+
+  test("the PC lists every game, and each one starts", async ({ page }) => {
+    await openBoard(page, "/#pc");
+    const box = dialog(page, "pc");
+    await expect(box.getByRole("heading", { name: "Pick a game" })).toBeVisible();
+    await expect(box.getByRole("listitem")).toHaveCount(Math.max(drives, arcade.length));
+    for (const game of arcade) {
+      if (runsInside(game)) {
+        await box.getByRole("button", { name: game.title }).click();
+        await expect(box.locator("iframe")).toHaveAttribute("src", game.href);
+        await box.getByRole("button", { name: "Eject" }).click();
+        await expect(box.locator("iframe")).toHaveCount(0);
+        await expect(box.getByRole("button", { name: game.title })).toBeFocused();
+      } else {
+        const link = box.getByRole("link", { name: game.title });
+        await expect(link).toHaveAttribute("href", game.href);
+        await expect(link).toHaveAttribute("target", "_blank");
+        await link.focus();
+        await expect(box.locator(".pc-seen")).toContainText(game.blurb);
+      }
+    }
+    // opened from a shared link: closing it leaves people in the play room, not on the board
+    await page.keyboard.press("Escape");
+    await expect(box).toHaveCount(0);
+    await expect(page).toHaveURL(/#play$/);
+    await inView(page, "play");
+  });
+
+  test("turning the phone or resizing the window keeps the same view", async ({ page }) => {
+    await openBoard(page, "/#play");
+    await inView(page, "play");
+    for (const size of [{ width: 844, height: 390 }, { width: 390, height: 844 }, { width: 1600, height: 900 }]) {
+      await page.setViewportSize(size);
+      await inView(page, "play");
+    }
+  });
+
+  test("the PC and the kid have their own sounds", async ({ page }) => {
+    const played = await spyOnSound(page);
+    await openBoard(page, "/#play");
+    await inView(page, "play");
+    await spot(page, "kid").click();
+    await spot(page, "pc").click();
+    await expect(dialog(page, "pc")).toBeVisible();
+    expect(await played()).toEqual(["hop", "boot"]);
+  });
+
+  test("without JavaScript the sign still leads there", async ({ browser }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false });
+    const page = await context.newPage();
+    await page.goto("/");
+    await item(page, "toplay").click();
+    await expect(page.locator("#play")).toBeInViewport({ ratio: 0.9 });
+    await context.close();
   });
 });
 
@@ -334,13 +497,14 @@ test.describe("accessibility and SEO", () => {
     await expect(dialog(page, "about")).toBeVisible();
   });
 
-  for (const path of ["/", ...dialogIds.map((id) => `/#${id}`), "/everything", `/projects/${caseStudyProjects[0]!.slug}`, "/nope"]) {
+  for (const path of ["/", "/#play", ...dialogIds.map((id) => `/#${id}`), "/everything", `/projects/${caseStudyProjects[0]!.slug}`, "/nope"]) {
     test(`no WCAG A/AA violations on ${path}`, async ({ browser }) => {
       // Reduced motion shows the final state at once, so contrast is measured on what people read.
       const context = await browser.newContext({ reducedMotion: "reduce" });
       const page = await context.newPage();
       await page.goto(path);
-      if (path.startsWith("/#")) await expect(page.locator("dialog")).toBeVisible({ timeout: 10_000 });
+      if (path === "/#play") await inView(page, "play");
+      else if (path.startsWith("/#")) await expect(page.locator("dialog")).toBeVisible({ timeout: 10_000 });
       const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
       expect(results.violations.map((v) => `${v.id}: ${v.nodes.length} node(s), ${v.nodes[0]?.html}, ${v.nodes[0]?.failureSummary}`)).toEqual([]);
       await context.close();
@@ -364,7 +528,7 @@ test.describe("accessibility and SEO", () => {
     expect((await request.get("/robots.txt")).ok()).toBe(true);
   });
 
-  for (const path of ["/", "/#me", "/#life", "/#contact", "/everything", `/projects/${caseStudyProjects[0]!.slug}`]) {
+  for (const path of ["/", "/#play", "/#pc", "/#me", "/#life", "/#contact", "/everything", `/projects/${caseStudyProjects[0]!.slug}`]) {
     test(`no sideways scrolling on ${path}`, async ({ page }) => {
       await page.goto(path);
       const over = await page.evaluate(() => {

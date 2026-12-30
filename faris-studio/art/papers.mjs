@@ -48,6 +48,8 @@ export const papers = [
 
   P("everything", 106, 50, paper("1,2 104,0 106,47 2,50", "#63b9a0") + paper("1,40 105,38 106,47 2,50", "#4fa58c") + hand(53, 34, 26, "Everything", "#173b36") + tape(52, 2, 32, 11, -3), { rot: -3 }),
 
+  P("toplay", 146, 54, `<polygon points="1,6 114,2 144,28 115,52 2,50" fill="#c9352b"/><polygon points="6,11 112,7 136,28 113,47 7,45" fill="none" stroke="#fff3d6" stroke-width="2"/>` + hand(68, 38, 31, "Play room", "#fff3d6") + pin(10, 8, "#f8d463", "#b98a1c"), { rot: -3 }),
+  P("toboard", 118, 52, `<polygon points="117,6 30,2 2,27 29,50 116,48" fill="#c9352b"/><polygon points="112,11 32,7 10,27 31,45 111,43" fill="none" stroke="#fff3d6" stroke-width="2"/>` + hand(68, 37, 31, "Board", "#fff3d6") + pin(108, 9, "#f8d463", "#b98a1c"), { rot: 3 }),
   P("games", 124, 48, paper("1,2 122,0 124,45 0,48", "#fbf4e4") + [12, 20, 28, 36].map((y) => `<path d="M1 ${y} L123 ${y - 1}" stroke="#7fa3d8" stroke-width="1.3"/>`).join("") + `<path d="M14 1 L13 47" stroke="#df7d76" stroke-width="1.3"/>` + hand(66, 36, 36, "GAMES", "#24336b", 'letter-spacing="2"'), { rot: 5 }),
   P("arrow", 38, 30, `<polygon points="1,10 18,8 17,1 37,14 20,29 19,21 2,22" fill="#7c1d20"/><polygon points="3,11 19,10 19,4 33,14 21,16 3,16" fill="#9d2a2a"/>`, { shadow: [3, 4], wob: 1.5 }),
 

@@ -10,8 +10,8 @@ Each case study also has its own storyboard on its page, written in `src/content
 | 3 | 0:18 to 0:28 | Close. Click Nexus, then **Play now** | Straight from the board into a game |
 | 4 | 0:28 to 0:34 | Click the Case Files folder, then the MÉDIN poster | More projects |
 | 5 | 0:34 to 0:40 | Click the pool photo and scroll sideways | Life outside work |
-| 6 | 0:40 to 0:44 | Tap the fish bowl twice | Small surprises |
-| 7 | 0:44 to 0:54 | Click **Everything**, open a job, tap a skill | Everything is clickable |
+| 6 | 0:40 to 0:50 | Swipe right, click the kid, open the PC | Where it started, and every game in one place |
+| 7 | 0:50 to 0:54 | Back to the board, click **Everything** | All of it on one page |
 | 8 | 0:54 to 1:00 | Back to the board, pick up the phone | Contact |
 
 ## Reference frames
