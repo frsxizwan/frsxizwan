@@ -24,7 +24,14 @@ SPOTS = {
     "profile": (0.715, 0.862, 0.175, 0.85, CREAM),
 }
 # when each one was drawn, written under the mark; a picture without a date gets only the mark
-DATES: dict[str, str] = {}
+DATES = {
+    "mural-komtar": "Oct 2018",
+    "mural-paris": "Oct 2018",
+    "sketch-itachi": "May 2019",
+    "sketch-nezuko": "Apr 2019",                # the month the first season of Demon Slayer started
+    "raptor": "2023",                           # while on site at Intel, June to November
+    "profile": "May 2024",
+}
 
 
 def mark(pen, width):
