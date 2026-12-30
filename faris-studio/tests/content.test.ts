@@ -160,6 +160,8 @@ describe("play room", () => {
         expect(g.system, `${g.id}: a rom needs a system`).toBeTruthy();
         expect(publicFile(`/games/roms/${g.rom}`), `${g.id}: put ${g.rom} in public/games/roms/`).toBe(true);
       }
+      if (g.rom && g.developer !== "Faris Studio") expect(g.credit, `${g.id}: a game by someone else that is shared here names them`).toBeTruthy();
+      if (g.credit) expect(g.credit.href, g.id).toMatch(/^https:\/\//);
       if (g.from) {
         expect(g.from, g.id).toMatch(/^https:\/\//);
         expect(g.system && !g.rom, `${g.id}: from is for games people fetch themselves`).toBe(true);

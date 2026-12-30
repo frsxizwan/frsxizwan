@@ -100,11 +100,14 @@ a `cover` the shelf makes a plain box with the title on it.
   developer: "…", publisher: "…", released: "1994", genre: "Platformer", platforms: "Super Nintendo",
   system: "snes",
   note: "A line under the Play button",
+  credit: { by: "The maker", href: "https://…" }, // under the box, for a shared game by someone else
 },
 ```
 
-Games made by others are credited to their makers and never copied into this repository. Their boxes are drawn for this site
-in `art/boxes.mjs` and marked FAN ART.
+A game by someone else is only copied into `public/games/roms/` when its maker or its licence allows that, and its entry names
+them in `credit`, with a link to support them. Tobu Tobu Girl Deluxe (Tangram Games, CC BY 4.0, licence beside the file) and
+Swordbird Song (Felipe Reinicke) are there on those terms; their boxes show the games' own title screens. Other games by
+others are never copied into this repository, and their boxes are drawn for this site in `art/boxes.mjs`, marked FAN ART.
 
 What the Play button does:
 

@@ -864,7 +864,7 @@ html[data-motion="reduced"] .b-bubble > span {
   45% { filter: brightness(2.2); clip-path: inset(49% 0 49% 0 round 1rem); }
   100% { filter: none; clip-path: inset(0 round 1rem); }
 }
-/* The shelf on the glass. Sizes follow the glass (cqw), so a phone shows three boxes in a row and a computer four. */
+/* The shelf on the glass. Sizes follow the glass (cqw), so a phone shows three boxes in a row and a computer five. */
 .pc-glass { container: glass / inline-size; }
 .g-shelf {
   --row: 47cqw;
@@ -967,9 +967,13 @@ html[data-motion="reduced"] .b-bubble > span {
   rotate: -2.5deg;
 }
 @container glass (min-width: 560px) {
-  /* two rows fill the 4:3 glass exactly */
-  .g-shelf { --row: 36.8cqw; --side: 4cqw; --box: 21.3cqw; }
-  .g-shelf ul { grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 2.2cqw; }
+  /* two rows fill the 4:3 glass exactly: ten games without scrolling */
+  .g-shelf { --row: 36.8cqw; --side: 3cqw; --box: 17.2cqw; }
+  .g-shelf ul { grid-template-columns: repeat(5, minmax(0, 1fr)); column-gap: 2cqw; }
+}
+/* a phone held sideways: shorter shelves, so the next row peeks in and people know to scroll */
+@media (max-height: 500px) {
+  @container glass (min-width: 560px) { .g-shelf { --row: 32cqw; } }
 }
 
 /* One game, taken off the shelf */
@@ -1030,7 +1034,9 @@ html[data-motion="reduced"] .b-bubble > span {
 }
 .g-jump { grid-area: 2 / 1; }
 .g-reset { grid-area: 2 / 1 / auto / span 2; justify-content: flex-end; }
-.g-reset:not(:last-child) { grid-area: 2 / 2; }
+.g-reset:has(+ .g-jump) { grid-area: 2 / 2; }
+/* who made a borrowed game, right under its box */
+.g-credit { grid-column: 1 / -1; padding: 0.7rem 1rem; font-size: 0.9375rem; line-height: 1.4; color: #5a4a3d; border-top: 1px solid #c9bb9f; }
 .g-stage {
   --depth: 2.5rem;
   grid-column: 1 / -1;
@@ -1094,7 +1100,7 @@ html[data-motion="reduced"] .b-bubble > span {
 .g-play:hover { background: #c23422; }
 .g-play:active { translate: 0 0.2rem; box-shadow: 0 0.1rem 0 #6d150e; }
 .g-hint { margin-top: 0.8rem; font-size: 0.9375rem; line-height: 1.4; color: #5a4a3d; }
-.g-hint a { font-weight: 700; color: #8a1c16; text-decoration: underline; text-underline-offset: 0.15em; }
+.g-hint a, .g-credit a { font-weight: 700; color: #8a1c16; text-decoration: underline; text-underline-offset: 0.15em; }
 .g-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem 1rem; padding: 1rem; background: #e4d9c2; }
 .g-facts dt { font-size: 0.875rem; font-weight: 600; color: #6b5a4a; }
 .g-facts dd, .g-synopsis p { font-family: var(--font-mono); font-size: 0.9375rem; line-height: 1.5; }

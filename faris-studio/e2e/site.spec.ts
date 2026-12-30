@@ -360,6 +360,10 @@ test.describe("play room", () => {
       await expect(card).toContainText(game.synopsis);
       if (game.note) await expect(card).toContainText(game.note);
       for (const p of game.photos ?? []) await expect(card.getByAltText(p.alt)).toBeAttached();
+      if (game.credit) {
+        await expect(card).toContainText(`Made by ${game.credit.by}.`);
+        await expect(card.getByRole("link", { name: /^Support them/ })).toHaveAttribute("href", game.credit.href);
+      }
       if (game.from) await expect(card.getByRole("link", { name: /^download it on their page/ })).toHaveAttribute("href", game.from);
       const start = startOf(game);
       if (start?.on === "monitor") {
@@ -422,9 +426,8 @@ test.describe("play room", () => {
     await expect.poll(angle).toBe("-32deg");
   });
 
-  test("a console game really runs on the monitor", async ({ page }) => {
+  for (const game of arcade.filter((g) => g.rom)) test(`${game.title} really runs on the monitor`, async ({ page }) => {
     test.slow();
-    const game = arcade.find((g) => g.rom)!;
     await openBoard(page, `/#pc/${game.id}`);
     const failed: string[] = [];
     page.on("response", (r) => { if (r.status() >= 400) failed.push(r.url()); });

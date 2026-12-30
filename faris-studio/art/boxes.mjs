@@ -153,6 +153,14 @@ export const boxes = [
     [[24, 1], [256, -1]].map(([x, d]) => `<rect x="${x - 4}" y="232" width="208" height="24" fill="#1a0d2b"/><rect x="${x}" y="236" width="200" height="16" fill="#c9352b"/><rect x="${d > 0 ? x + 48 : x}" y="236" width="${d > 0 ? 152 : 118}" height="16" fill="#ffe14a"/>`).join("") +
     `<rect width="${W}" height="230" fill="url(#down)" opacity=".55"/>` +
     text(240, 66, 50, "#fff", "SUPER", 'letter-spacing="10" stroke="#1a0d2b" stroke-width="12" paint-order="stroke"') + logo(228, 138, 76, "#ffd02e", "#9c1420", "STREET", 'transform="skewX(-8) translate(18 0)"') + logo(216, 208, 80, "#ffd02e", "#9c1420", "FIGHTER II", 'transform="skewX(-8) translate(30 0)" textLength="400"'), "WEB", "FAN ART"),
+  // these two are shared by their makers, so their boxes show the games' own title screens
+  box("tobu",
+    `<rect width="${W}" height="${H}" fill="#f7f3f7"/><rect width="${W}" height="120" fill="#6b89c6"/>` + pic(0, 104, W, 432, "src/title-tobu.png", "xMidYMid meet", `style="image-rendering:pixelated"`) +
+    text(240, 68, 34, "#ffffff", "A GAME BY TANGRAM", 'letter-spacing="3"') + text(240, 562, 28, "#c4566a", "MUSIC BY POTATO-TAN", 'letter-spacing="2"'), "GB", "TANGRAM"),
+  box("swordbird",
+    `<rect width="${W}" height="${H}" fill="#030a12"/>` + pic(0, 104, W, 432, "src/title-swordbird.png", "xMidYMid meet", `style="image-rendering:pixelated"`) +
+    `<g fill="none" stroke="#e0b45a" stroke-width="4"><path d="M24 52H190M290 52H456M24 62H190M290 62H456"/><path d="M240 32l24 25-24 25-24-25z"/></g>` +
+    text(240, 566, 28, "#e0b45a", "MUSIC BY MATIAS PANTO", 'letter-spacing="2"'), "GBC", "FREINICKE"),
   box("shizuka",
     `<defs><linearGradient id="eve" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b1a63"/><stop offset=".5" stop-color="#8a3f9e"/><stop offset="1" stop-color="#f59a8c"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#eve)"/><circle cx="344" cy="330" r="104" fill="#ffe9b8"/><circle cx="344" cy="330" r="122" fill="#ffe9b8" opacity=".22"/>` +
     // hills, a shrine gate and its steps

@@ -81,6 +81,17 @@ export function GameCard({ game, focusPlay, onPlay, onBack }: { game: ArcadeGame
             Photos
           </button>
         ) : null}
+        {game.credit ? (
+          <p className="g-credit">
+            Made by {game.credit.by}.{" "}
+            {game.credit.licence ? (
+              <>
+                Shared under <a href={game.credit.licence.href} target="_blank" rel="noopener noreferrer">{game.credit.licence.name}<span className="sr-only"> (opens in a new tab)</span></a>.{" "}
+              </>
+            ) : null}
+            <a href={game.credit.href} target="_blank" rel="noopener noreferrer">Support them on their page<span className="sr-only"> (opens in a new tab)</span></a>
+          </p>
+        ) : null}
       </div>
       <div className="g-about">
         <h2>{game.title}</h2>

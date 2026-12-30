@@ -8,6 +8,7 @@ import type { ArtName } from "./board";
  * What the Play button does depends on what the entry has:
  *
  *  - `system` and `rom`: a console game. Put the file in public/games/roms/ and give its name. Runs inside the monitor.
+ *    Only for your own games and games whose maker lets you share the file; name that maker in `credit`.
  *    Only for games that may be shared: homebrew, or games made by you. The site is public.
  *  - `system` without `rom`: a game that may not be shared, such as one sold in shops. Whoever owns a copy picks the file
  *    from their own device and it runs inside the monitor. The file never leaves that device. When the maker gives the file
@@ -54,6 +55,8 @@ export interface ArcadeGame {
   href?: string;
   /** A line under the Play button, such as whose site it opens. */
   note?: string;
+  /** Under the box, for a game someone else made and lets this site share: their names, their page and the licence. */
+  credit?: { by: string; href: string; licence?: { name: string; href: string } };
 }
 
 const art = (name: ArtName) => `/board/${name}.webp`;
@@ -76,6 +79,44 @@ export const arcade: ArcadeGame[] = [
     platforms: "NES",
     system: "nes",
     rom: "kancil.nes",
+  },
+  {
+    id: "tobu-tobu-girl",
+    title: "Tobu Tobu Girl Deluxe",
+    short: "Tobu Tobu Girl",
+    synopsis:
+      "Her cat has floated away on a balloon, so up she goes. Bounce off whatever is in the air, dash to climb higher and try not to fall. Quick rounds, soft colours and a very catchy soundtrack.",
+    cover: art("box-tobu"),
+    color: "#c4566a",
+    developer: "Tangram Games",
+    genre: "Arcade platformer",
+    platforms: "Game Boy, Game Boy Color",
+    system: "gb",
+    rom: "tobu-tobu-girl.gb",
+    credit: {
+      by: "Tangram Games, with music by potato-tan",
+      href: "https://tangramgames.itch.io/tobu-tobu-girl-deluxe",
+      licence: { name: "CC BY 4.0", href: "https://creativecommons.org/licenses/by/4.0/" },
+    },
+  },
+  {
+    id: "swordbird-song",
+    title: "Swordbird Song: The Iron Owl Tower",
+    short: "Swordbird Song",
+    synopsis:
+      "A magic storm knocks you out of the sky and onto an island where the Owl King puts everyone to work on his tower. Explore, find maps and keys, and fight your way up to face him. An adventure in the spirit of the Game Boy classics.",
+    cover: art("box-swordbird"),
+    color: "#16232f",
+    developer: "Felipe Reinicke (freinicke)",
+    released: "2022, version 3.1",
+    genre: "Adventure",
+    platforms: "Game Boy Color",
+    system: "gb",
+    rom: "swordbird-song.gb",
+    credit: {
+      by: "Felipe Reinicke, with music by Matias Panto and character design with Andrea Carpentiere",
+      href: "https://freinicke.itch.io/swordbird",
+    },
   },
   {
     id: "virtua-cop-2",
