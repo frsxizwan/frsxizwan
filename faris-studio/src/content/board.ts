@@ -239,6 +239,8 @@ export const workPhotos: Photo[] = [
 export const artPhotos: Photo[] = [
   { src: "/photos/mural-komtar.webp", size: [1200, 1500], alt: "Black line drawing of the KOMTAR tower rising behind old Penang shophouses, with PENANG lettered up the side", caption: "KOMTAR, Penang. A mural from my high school years at MRSM." },
   { src: "/photos/mural-paris.webp", size: [1200, 1500], alt: "Black line drawing of the Eiffel Tower standing on a ribbon that says France", caption: "The Eiffel Tower. Another mural from MRSM." },
+  { src: "/photos/sketch-itachi.webp", size: [1200, 1500], alt: "Pen drawing of Itachi in a high-collared cloak with red clouds, a crow landing beside his head", caption: "Itachi from Naruto. Fan art, black and red pen." },
+  { src: "/photos/sketch-nezuko.webp", size: [1200, 1500], alt: "Small, round drawing of Nezuko with a bamboo mouthpiece, frowning with both fists in the air", caption: "A tiny angry Nezuko from Demon Slayer. Fan art." },
   { src: "/photos/raptor.webp", size: [1500, 963], alt: "Green striped velociraptor with its mouth open, drawn in marker on a cardboard box next to the words Raptor Lake", caption: "A raptor on a cardboard box. Two minutes, just for fun." },
   { src: "/photos/profile.webp", alt: "Cartoon portrait of Faris smiling, in a dark jacket and a chain, in front of a red circle", caption: "My profile picture." },
 ];

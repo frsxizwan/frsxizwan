@@ -1,7 +1,8 @@
 """Turns phone photos of Faris's murals and sketches into clean prints. Usage: python3 art/drawings.py <folder with the originals>
 
 Nothing is redrawn: each mural is straightened, the uneven light and the rough wall are taken out, and the painted lines are
-smoothed at a larger size. The raptor stays on its cardboard box; the desk around it and the box's part number go. The originals are not in the repository."""
+smoothed at a larger size. The raptor stays on its cardboard box; the desk around it and the box's part number go. The pen
+drawings get even light and darker ink, on paper grown from the grain of their own sheet. The originals are not in the repository."""
 import sys
 from pathlib import Path
 import cv2
@@ -116,7 +117,87 @@ def raptor(key):
     cut.resize((620, round(620 * cut.height / cut.width)), Image.LANCZOS).save(root / "art/src/raptor.webp", quality=88, method=6)
 
 
+def quilt(sample, h, w, block=112, lap=34, seed=5):
+    """Grows a sheet of any size out of a scrap of real paper, joining pieces along the seams where they already match."""
+    rng, step = np.random.default_rng(seed), block - lap
+    H2, W2 = h + block, w + block
+    sheet = np.zeros((H2, W2), np.float32)
+    ramp = np.linspace(0, 1, lap, dtype=np.float32)
+    for y in range(0, H2 - block + 1, step):
+        for x in range(0, W2 - block + 1, step):
+            best, cost = None, np.inf
+            for _ in range(70):
+                sy, sx = rng.integers(0, sample.shape[0] - block + 1), rng.integers(0, sample.shape[1] - block + 1)
+                piece = sample[sy:sy + block, sx:sx + block]
+                c = 0.0
+                if x: c += ((piece[:, :lap] - sheet[y:y + block, x:x + lap]) ** 2).sum()
+                if y: c += ((piece[:lap] - sheet[y:y + lap, x:x + block]) ** 2).sum()
+                if c < cost: best, cost = piece, c
+            m = np.ones((block, block), np.float32)
+            if x: m[:, :lap] *= ramp
+            if y: m[:lap] *= ramp[:, None]
+            here = sheet[y:y + block, x:x + block]
+            # blending two pieces evens the grain out, so give the seam its strength back
+            sheet[y:y + block, x:x + block] = (here * (1 - m) + best * m) / np.sqrt(m * m + (1 - m) ** 2)
+    return sheet[:h, :w]
+
+
+def light_on_paper(photo):
+    """The light falling on the sheet, for each colour: a smooth surface fitted to the bare paper only."""
+    small = cv2.resize(photo, None, fx=0.2, fy=0.2, interpolation=cv2.INTER_AREA).astype(np.float64)
+    h, w = small.shape[:2]
+    yy, xx = np.mgrid[-1:1:h * 1j, -1:1:w * 1j]
+    terms = lambda x, y: np.stack([x ** i * y ** j for i in range(4) for j in range(4 - i)], -1)
+    A, lum = terms(xx, yy), small.mean(-1)
+    bare = lum > np.percentile(lum, 55)
+    for _ in range(12):
+        k, *_ = np.linalg.lstsq(A[bare], lum[bare], rcond=None)
+        bare = np.abs(lum / (A @ k) - 1) < 0.07
+    H2, W2 = photo.shape[:2]
+    fy, fx = np.mgrid[-1:1:H2 * 1j, -1:1:W2 * 1j]
+    F = terms(fx, fy)
+    return np.stack([F @ np.linalg.lstsq(A[bare], small[..., c][bare], rcond=None)[0] for c in range(3)], -1)
+
+
+def sketch(key, name, scrap, white, colour, least, smooth, crisp):
+    """A pen drawing: even light, darker ink, crisper strokes, on a sheet grown from the paper it was drawn on."""
+    photo = read(key)
+    flat = (photo / light_on_paper(photo)).clip(0, 1.25)
+    g = flat.mean(-1).astype(np.float32)
+    grain = g - cv2.GaussianBlur(g, (0, 0), 16)
+    x0, y0, x1, y1 = scrap
+    grain = grain[y0:y1, x0:x1]
+
+    clean = cv2.fastNlMeansDenoisingColored((flat * 204).clip(0, 255).astype(np.uint8), None, smooth, smooth, 5, 21).astype(np.float32) / 204
+    clean = clean + crisp * (clean - cv2.GaussianBlur(clean, (0, 0), 1.5)) + 0.3 * (clean - cv2.GaussianBlur(clean, (0, 0), 5))
+    black = np.percentile(clean.reshape(-1, 3), 3, axis=0) + 0.02      # solid ink is black, whatever colour the lamp was
+    t = ((clean - black) / (white - black)).clip(0, 1)       # 1 bare paper, 0 solid ink
+    grey = t.mean(-1, keepdims=True)
+    t = (grey + (t - grey) * colour).clip(0, 1)
+    solid = specks(1 - t.min(-1), least)
+    ys, xs = np.where(solid > 0.5)
+    y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
+    t = np.where((solid > 0)[..., None], t, 1)[y0:y1, x0:x1]
+
+    k = min((W - 2 * 88) / t.shape[1], (H - 2 * 88) / t.shape[0])
+    t = cv2.resize(t, None, fx=k, fy=k, interpolation=cv2.INTER_AREA if k < 1 else cv2.INTER_CUBIC).clip(0, 1)
+    page = np.ones((H, W, 3), np.float32)
+    y, x = (H - t.shape[0]) // 2, (W - t.shape[1]) // 2
+    page[y:y + t.shape[0], x:x + t.shape[1]] = t[..., ::-1]
+
+    relief = quilt(grain, H, W)[..., None]
+    relief = relief * (0.045 / relief.std())
+    yy, xx = np.mgrid[0:1:H * 1j, 0:1:W * 1j]
+    lamp = (1.02 - 0.075 * (0.45 * xx + 0.55 * yy))[..., None]          # a lamp from the upper left
+    sheet = np.array([243, 236, 222.0]) * (1 + relief) * lamp
+    inked = np.array([24, 19, 24.0]) * (1 + 2.2 * relief)                 # the grain shows through the ink too
+    rgb = inked + (sheet - inked) * page
+    Image.fromarray(rgb.clip(0, 255).round().astype(np.uint8)).save(out / f"{name}.webp", quality=82, method=6)
+
+
 if __name__ == "__main__":
     mural("cb53f270", "mural-komtar", [[206.7, 91.5], [771, 92], [717.5, 873], [244.5, 865]], 0.669, 3000, 9, 0.5, 0.93, 2.3, 260)
     mural("4dfee02c", "mural-paris", [[707, 184], [1029.5, 165.5], [1045, 861], [707.5, 849]], 0.475, 3200, 9, 0.55, 0.965, 2.3, 260)
     raptor("9b4cb792")
+    sketch("4b0cfa03", "sketch-itachi", (0, 0, 520, 330), 0.89, 1.12, 24, 6, 0.7)
+    sketch("711a065b", "sketch-nezuko", (330, 0, 1080, 235), 0.93, 0.35, 170, 4, 0.45)
