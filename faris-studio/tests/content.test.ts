@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { skillGroups, skillLevels } from "@/content/profile";
 import { arcade, startOf } from "@/content/arcade";
-import { artPhotos, artSize, boardItems, dialogIds, lifePhotos, showcases, startStory, workPhotos } from "@/content/board";
+import { aboutCard, artPhotos, artSize, boardItems, dialogIds, lifePhotos, me, showcases, startStory, workPhotos } from "@/content/board";
 import { kidFrames, playArt, playSpots } from "@/content/playroom";
 import { caseStudyProjects, categories, projects } from "@/content/projects";
 import { site } from "@/content/site";
@@ -212,5 +212,14 @@ describe("site configuration", () => {
 
   it("links a resume that exists", () => {
     expect(site.resumePdf && existsSync(join(process.cwd(), "public", site.resumePdf))).toBe(true);
+  });
+});
+
+describe("wording", () => {
+  // The work history and the work photos name real employers and products, so they stay as they are.
+  it("does not mention AI outside the work history", () => {
+    const words = JSON.stringify([site, projects, categories, skillGroups, showcases, me, aboutCard, lifePhotos, artPhotos, startStory, boardItems, arcade])
+      .replaceAll("claude.ai/", "");
+    expect(words.match(/.{0,40}(\bAI\b|\bLLMs?\b|gemini|sihat).{0,40}/gi)).toBeNull();
   });
 });

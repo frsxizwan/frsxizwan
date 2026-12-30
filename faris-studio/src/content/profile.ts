@@ -43,14 +43,8 @@ export const skillGroups: SkillGroup[] = [
       { name: "TypeScript · React", level: "demonstrated", evidence: "SOC Sentinel, Villainous Agenda, Shadow Zero" },
       { name: "Tailwind CSS · Vite", level: "demonstrated", evidence: "SOC Sentinel, Villainous Agenda, Shadow Zero" },
       { name: "Node.js · Express", level: "demonstrated", evidence: "Villainous Agenda" },
+      { name: "API integration · structured JSON", level: "demonstrated", evidence: "Villainous Agenda" },
       { name: "SQL · Java · C++ · PHP", level: "practiced" },
-    ],
-  },
-  {
-    title: "AI",
-    skills: [
-      { name: "LLM API integration (Gemini)", level: "demonstrated", evidence: "Villainous Agenda" },
-      { name: "Structured (JSON) model output", level: "demonstrated", evidence: "Villainous Agenda" },
     ],
   },
   {

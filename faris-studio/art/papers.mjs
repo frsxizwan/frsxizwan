@@ -32,7 +32,7 @@ export const papers = [
     paper("2,4 506,2 522,20 521,196 509,205 522,214 523,355 260,357 1,354", "#f7e6c2") +
     `<g transform="skewX(-7) translate(-2 -20)">${cutWord("FARIS", 76, 186, 186, [[84, -2, 0, 1], [94, 1.5, 4, 1], [95, -1.5, -2, 1], [47, 2, 3, 1.05], [80, -2, -3, 1.02]])}${cutWord("IZWAN", 76, 318, 160, [[45, 1.5, 0, 1.15], [77, -2, 3, 1.04], [121, 1, -1, 1], [82, -1.5, 3, 1], [80, 2, 0, 1.02]])}</g>` +
     `<path d="M60 315 C170 307 330 311 456 304" stroke="#b4471d" stroke-width="4" fill="none" stroke-linecap="round"/>` +
-    hand(262, 342, 24, "games, AI things and safer systems", "#7a3a22"),
+    hand(262, 342, 24, "games, drawings and safer systems", "#7a3a22"),
     { tex: 0.09, dab: 3.4, dir: 0.25, wob: 2 }),
 
   P("me", 132, 172,

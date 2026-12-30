@@ -5,9 +5,9 @@
 export const site = {
   name: "Faris Izwan",
   studio: "Faris Studio",
-  roles: ["Cybersecurity Engineer", "AI Product Developer", "Creative Technologist"],
+  roles: ["Cybersecurity Engineer", "Game Developer", "Creative Technologist"],
   description:
-    "Faris Izwan makes games, AI products and security tools in Malaysia. Click around the pinboard to play, look and say hi.",
+    "Faris Izwan makes games, websites and security tools in Malaysia. Click around the pinboard to play, look and say hi.",
   location: "Penang, Malaysia",
 
   /** Canonical URL. Set NEXT_PUBLIC_SITE_URL to override it, for example after buying a domain. */

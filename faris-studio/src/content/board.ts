@@ -188,12 +188,12 @@ export const showcases: Showcase[] = [
   {
     id: "villainous-agenda",
     title: "Villainous Agenda",
-    kind: "AI to-do list",
+    kind: "Evil to-do list",
     image: { src: "/projects/supervillain-agenda.webp", alt: "Villainous Agenda app with a chore box, three evil levels and a monologue panel", width: 2000, height: 890 },
     caption: "2026, prototype",
     body: [
       ["Type a boring chore and get back a ", ["supervillain master plan", "purple"], "."],
-      ["A fun way to learn how to put an ", ["AI model", "teal"], " safely behind a real app."],
+      ["A fun way to learn how to put a ", ["text generator", "teal"], " safely behind a real app."],
     ],
     links: [
       { label: "How I built it", href: "/projects/villainous-agenda", primary: true },
@@ -207,16 +207,17 @@ export const me = {
   lines: [
     { title: "I love", text: "Making games. I design them, code them and test them myself." },
     { title: "For fun", text: "Muay Thai, pool, golf and rugby." },
-    { title: "I want", text: "To grow in cybersecurity and AI, and keep making things people enjoy using." },
+    { title: "I want", text: "To grow in cybersecurity, and keep making things people enjoy using." },
   ],
 };
 
 export const aboutCard = {
   title: "What I do",
   body: [
-    ["I make games, apps, murals and small sketches. I value ", ["every piece of art", "red"], ", even a two-minute dinosaur on a cardboard box, because someone gave it their time and heart."],
-    ["I look for ", ["the good side of people", "teal"], ". It's almost always there, if you stay long enough to see it. I studied cybersecurity so I can help keep them safe."],
-    ["My hope? That something I made gives someone a better day, and some kid wonders ", ["how it was made", "gold"], ", just like I did."],
+    ["When I was five, we had a big, heavy computer. My mom would sit down with me and I'd watch her play Zuma, the frog that shoots coloured marbles. My dad played Ricochet. I loved just being there, and I kept wondering ", ["who made this", "red"], "."],
+    ["Now I make my own games, and I draw. So when I see someone's art, even if it's not perfect, I know ", ["the hours in it", "teal"], ". I think about what they were feeling. Then I want to draw too."],
+    ["Same with people. ", ["Everyone has bad days.", "gold"], " My family raised me to be good to people first."],
+    ["So now you know me a bit. I hope you leave with a small smile, and maybe remember your own big, heavy computer."],
   ] as Run[][],
 };
 
@@ -230,7 +231,7 @@ export interface Photo {
 }
 
 export const workPhotos: Photo[] = [
-  { src: "/photos/sihat-ai.webp", alt: "Faris standing with arms folded inside a Sihat AI Smart Wellness Hub kiosk", caption: "The Sihat AI kiosk I worked on at COEXRT.AI." },
+  { src: "/photos/sihat-ai.webp", alt: "Faris standing with arms folded inside a Sihat AI Smart Wellness Hub kiosk", caption: "The Sihat AI kiosk. My day job at COEXRT.AI." },
   { src: "/photos/kesuma.webp", alt: "Faris smiling with a thumbs up at the Ministry of Human Resources booth", caption: "Showing Sihat AI at the Ministry of Human Resources (KESUMA) booth." },
   { src: "/board/intel.webp", alt: "Faris in front of the Intel sign in Bayan Lepas", caption: "Intel, through Sophic Automation. I supported Intel engineers across Asia and clients around the world." },
 ];

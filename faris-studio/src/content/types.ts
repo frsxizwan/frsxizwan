@@ -1,4 +1,4 @@
-export type CategoryId = "games" | "websites" | "security" | "ai";
+export type CategoryId = "games" | "websites" | "security";
 
 export interface Category {
   id: CategoryId;

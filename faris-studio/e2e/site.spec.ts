@@ -159,7 +159,7 @@ test.describe("board: clicking things", () => {
     await portrait.click();
     await expect(portrait).toHaveAttribute("data-real", "false");
     await expect(dialog(page, "me")).toContainText("Muay Thai");
-    await expect(dialog(page, "me")).toContainText("cybersecurity and AI");
+    await expect(dialog(page, "me")).toContainText("cybersecurity");
   });
 
   test("the player card flips, and dialogs lead to each other", async ({ page }) => {
@@ -195,7 +195,7 @@ test.describe("board: clicking things", () => {
     await openBoard(page);
     await item(page, "about").click();
     const card = dialog(page, "about");
-    await expect(card).toContainText("My hope?");
+    await expect(card).toContainText("who made this");
     await expect(card).not.toContainText(/coexrt|sihat/i);
     await card.getByRole("button", { name: "See my art" }).click();
     await expect(dialog(page, "art")).toBeVisible();
@@ -204,6 +204,21 @@ test.describe("board: clicking things", () => {
     await card.getByRole("button", { name: "How I started" }).click();
     await expect(dialog(page, "start")).toBeVisible();
     await expect(dialog(page, "about")).toHaveCount(0);
+  });
+
+  test("no page mentions AI outside the work history", async ({ page }) => {
+    for (const path of ["/", "/everything", ...caseStudyProjects.map((p) => `/projects/${p.slug}`)]) {
+      await page.goto(path);
+      const words = await page.evaluate(() => {
+        const copy = document.body.cloneNode(true) as HTMLElement;
+        copy.querySelectorAll("#jobs, script, style").forEach((el) => el.remove());
+        const labels = [...copy.querySelectorAll("[alt], [aria-label], [title]")].flatMap((el) => ["alt", "aria-label", "title"].map((a) => el.getAttribute(a) ?? ""));
+        const meta = [...document.querySelectorAll("meta[content]")].map((el) => el.getAttribute("content"));
+        return [document.title, copy.textContent, ...labels, ...meta].join("\n");
+      });
+      expect(words, path).toContain("Faris");
+      expect(words.match(/.{0,40}(\bAI\b|\bLLMs?\b|gemini|sihat).{0,40}/gi), path).toBeNull();
+    }
   });
 
   test("small me tells how it started, and leads to the art and the games", async ({ page }) => {

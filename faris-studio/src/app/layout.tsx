@@ -6,7 +6,7 @@ import { fontVariables } from "./fonts";
 import "./globals.css";
 import "./board.css";
 
-const title = `${site.name}: games, AI and security`;
+const title = `${site.name}: games, art and security`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -15,7 +15,7 @@ export const metadata: Metadata = {
   applicationName: site.studio,
   authors: [{ name: site.name, url: site.links.github }],
   creator: site.name,
-  keywords: ["Faris Izwan", "cybersecurity", "SOC", "threat detection", "AI products", "game developer", "Malaysia", "portfolio"],
+  keywords: ["Faris Izwan", "cybersecurity", "SOC", "threat detection", "websites", "game developer", "Malaysia", "portfolio"],
   alternates: { canonical: "/" },
   openGraph: {
     type: "website",

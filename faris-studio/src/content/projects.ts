@@ -17,7 +17,6 @@ export const categories: Category[] = [
   { id: "games", title: "Games", summary: "Play them right now, on a phone or a laptop." },
   { id: "websites", title: "Websites", summary: "Real pages for real people." },
   { id: "security", title: "Security", summary: "Finding trouble in logs and in labs." },
-  { id: "ai", title: "AI", summary: "Putting a model behind something useful, or silly." },
 ];
 
 const gh = "https://github.com/frsxizwan";
@@ -167,7 +166,7 @@ export const projects: Project[] = [
       ],
       limitations: [
         "A simulation: it analyses a bundled sample CSV, not live telemetry or a SIEM feed.",
-        "Rules are deterministic heuristics. There is no machine learning and no measured detection rate.",
+        "Rules are deterministic heuristics, with no measured detection rate.",
         "The repository ships a CI workflow that runs pytest, but no test suite exists yet.",
       ],
     },
@@ -185,11 +184,11 @@ export const projects: Project[] = [
     slug: "villainous-agenda",
     title: "Villainous Agenda",
     summary:
-      "A to-do app that sends each chore to Gemini and gets it back rewritten as a supervillain master plan, as structured JSON.",
-    category: "ai",
+      "A to-do app that sends each chore to a text generator and gets it back rewritten as a supervillain master plan, as structured JSON.",
+    category: "websites",
     status: "prototype",
     year: "2026",
-    stack: ["TypeScript", "React", "Express", "Gemini API", "Tailwind CSS", "Vite"],
+    stack: ["TypeScript", "React", "Express", "Tailwind CSS", "Vite"],
     repo: `${gh}/Supervillain-To-Do-List-App`,
     cover: {
       src: "/projects/supervillain-agenda.webp",
@@ -200,11 +199,11 @@ export const projects: Project[] = [
     },
     caseStudy: {
       problem:
-        "A small, complete exercise in putting a language model behind a product surface: the model has to return data the UI can trust, and the API key must never reach the browser.",
+        "A small, complete exercise in putting a text generator behind a product surface: it has to return data the UI can trust, and the API key must never reach the browser.",
       approach: [
-        "Keep the Gemini key server-side behind two Express endpoints, /api/diabolize and /api/monologue.",
-        "Fix the persona in a system instruction and require JSON responses so the client renders typed fields rather than free text.",
-        "Let the user pick one of three complexity levels — petty, grand, cosmic — which shape the prompt.",
+        "Keep the API key server-side behind two Express endpoints, /api/diabolize and /api/monologue.",
+        "Fix the villain's voice in one set of instructions and require JSON responses so the client renders typed fields rather than free text.",
+        "Let the user pick one of three complexity levels — petty, grand, cosmic — which shape the rewrite.",
         "Persist tasks in localStorage so the list survives a reload without a database.",
       ],
       architecture: [
@@ -216,7 +215,7 @@ export const projects: Project[] = [
             { name: "POST /api/monologue", detail: "Task list → monologue + threat level" },
           ],
         },
-        { label: "Model", nodes: [{ name: "Gemini", detail: "System-instructed persona, JSON-only output" }] },
+        { label: "Generator", nodes: [{ name: "Text generator", detail: "Fixed villain voice, JSON-only output" }] },
         { label: "State", nodes: [{ name: "localStorage", detail: "Tasks persisted in the browser" }] },
       ],
       screenshots: [
@@ -231,13 +230,13 @@ export const projects: Project[] = [
       storyboard: [
         { title: "Enter a chore", description: "Type something ordinary — “pay the electricity bill”." },
         { title: "Choose the malice", description: "Select Petty Revenge, Grand Malice or Cosmic Chaos." },
-        { title: "Diabolize", description: "The server calls Gemini; the chore returns as a scheme with a villain's comment." },
+        { title: "Diabolize", description: "The server calls the text generator; the chore returns as a scheme with a villain's comment." },
         { title: "Request a monologue", description: "The current task list is summarised into a monologue with a threat level and plan phase." },
         { title: "Complete objectives", description: "Tick tasks off and watch the “evil achieved” percentage climb." },
       ],
       limitations: [
-        "Scaffolded in Google AI Studio and extended from there.",
-        "Requires your own GEMINI_API_KEY; there is no hosted demo.",
+        "Scaffolded in an online app builder and extended from there.",
+        "Requires your own API key; there is no hosted demo.",
         "No authentication, rate limiting or automated tests.",
       ],
     },
@@ -265,7 +264,7 @@ export const projects: Project[] = [
       approach: [
         "Build a playable simulator with a dojo mode and a multi-phase boss encounter.",
         "Wire an upgrade store to the simulator so stat changes are felt immediately.",
-        "Keep ten C# reference scripts alongside it — player controller, combat, enemy and boss AI, camera, effects — each mapped to one responsibility.",
+        "Keep ten C# reference scripts alongside it — player controller, combat, enemy and boss behaviour, camera, effects — each mapped to one responsibility.",
         "Include a setup guide covering Unity project configuration and mobile export.",
       ],
       architecture: [
@@ -311,7 +310,7 @@ export const projects: Project[] = [
       ],
       limitations: [
         "The playable part is a web simulator. The repository contains C# reference scripts, not a Unity project or a compiled mobile build.",
-        "Scaffolded in Google AI Studio and extended from there.",
+        "Scaffolded in an online app builder and extended from there.",
         "It is 2D. No 3D or hardware work is represented here yet.",
       ],
     },
