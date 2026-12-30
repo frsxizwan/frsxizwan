@@ -60,6 +60,8 @@ const photos = [
   { href: "/#me", src: "/board/faris.webp", label: "Me" },
   { href: "/#work", src: "/photos/sihat-ai.webp", label: "At work" },
   { href: "/#life", src: "/photos/muay-thai.webp", label: "Off the clock" },
+  { href: "/#art", src: "/photos/mural-komtar.webp", label: "My art" },
+  { href: "/#start", src: "/photos/small-me.webp", label: "How I started" },
 ];
 
 export default function Everything() {
@@ -111,12 +113,11 @@ export default function Everything() {
         <SkillPicker groups={skillGroups} levels={skillLevels} projects={projects.map((p) => ({ title: p.title, href: caseHref(p) ?? `#${p.slug}` }))} />
       </Block>
 
-      <Block id="study" title="Study" note="These open my resume.">
+      <Block id="study" title="Study" note="Tap one to read more.">
         <ul>
           {[
             ...resume.education.map((e) => ({ title: e.title, detail: [e.institution, e.period].filter(Boolean).join(", ") })),
             ...resume.certifications.map((c) => ({ title: c, detail: "Certificate" })),
-            ...resume.recognition.map((r) => ({ title: r, detail: "Achievement" })),
           ].map((row) => (
             <li key={row.title} className="border-b border-line-strong">
               <a href={site.resumePdf ?? "#find-me"} target="_blank" rel="noopener noreferrer" className="flex flex-wrap items-baseline justify-between gap-x-6 py-3.5 hover:text-accent">
@@ -124,6 +125,14 @@ export default function Everything() {
                 <span className="text-muted">{row.detail}</span>
                 <span className="sr-only"> (opens my resume in a new tab)</span>
               </a>
+            </li>
+          ))}
+          {resume.recognition.map((r) => (
+            <li key={r} className="border-b border-line-strong">
+              <Link href="/#start" className="flex flex-wrap items-baseline justify-between gap-x-6 py-3.5 hover:text-accent">
+                <span className="text-lg font-bold">{r}</span>
+                <span className="text-muted">High school award</span>
+              </Link>
             </li>
           ))}
         </ul>

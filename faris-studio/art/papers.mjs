@@ -25,7 +25,7 @@ const cutWord = (word, x, y, size, tweak) => {
   }).join("");
 };
 
-const P = (name, w, h, body, o = {}) => ({ name, w, h, html: svg(w, h, body, o.wob), finish: { rot: 0, seed: uid + 9, ...o }, quality: o.quality ?? 84 });
+const P = (name, w, h, body, o = {}) => ({ name, w, h, html: svg(w, h, body, o.wob), finish: { rot: 0, seed: uid + 9, ...o }, quality: o.quality ?? 84, scale: o.scale });
 
 export const papers = [
   P("poster", 524, 358,
@@ -82,6 +82,12 @@ export const papers = [
   P("golf", 112, 88, paper("0,2 110,0 112,85 2,88", "#fbf6ea") + `<rect x="7" y="7" width="98" height="73" fill="#444"/>` + pic(7, 7, 98, 73, "../public/photos/golf.webp", "xMidYMin slice") + pin(54, 8, "#d99a35", "#875419"), { rot: -13, tex: 0.06, wob: 1.2 }),
   P("pool", 146, 92, paper("2,0 144,2 146,90 0,92", "#fbf6ea") + `<rect x="7" y="7" width="132" height="77" fill="#444"/>` + pic(7, 7, 132, 77, "../public/photos/pool.webp", "xMidYMid slice") + `<circle cx="73" cy="46" r="13" fill="#241a35" opacity=".72"/><path d="M69 39.5 L80 46 L69 52.5Z" fill="#ffe7a6"/>` + tape(8, 6, 26, 10, -42) + tape(140, 7, 26, 10, 42), { rot: 3, tex: 0.06, wob: 1.2 }),
   P("strip", 150, 62, paper("0,1 149,0 150,61 1,62", "#2b1c22") + ["robot", "sunset", "muay-thai"].map((n, i) => pic(6 + i * 47, 6, 44, 50, `../public/photos/${n}.webp`, "xMidYMid slice")).join("") + pin(75, 5), { rot: -2, tex: 0.05, wob: 1 }),
+
+  P("small", 112, 104, paper("0,1 111,0 112,103 1,104", "#fbf6ea") + `<rect x="7" y="7" width="98" height="73.5" fill="#444"/>` + `<svg x="7" y="7" width="98" height="73.5" viewBox="300 180 860 645"><image href="../public/photos/small-me.webp" width="1280" height="960"/></svg>` + hand(56, 98, 18, "small me") + tape(56, 3, 34, 11, -4), { rot: 3, tex: 0.05, wob: 1.2 }),
+
+  // Faris's own art: a mural painted straight on the wall, and the raptor cut out of its box to stand on the desk
+  P("mural", 132, 165, `<image href="../public/photos/mural-komtar.webp" width="132" height="165"/><rect width="132" height="165" fill="#2c4a48" opacity=".17"/>`, { rot: 0, tex: 0.1, dab: 1.6, wob: 1.6, shadow: [0, 0], quality: 88, scale: 3 }),
+  P("raptor", 155, 152, `<image href="src/raptor.webp" width="155" height="152"/>`, { rot: 0, tex: 0.05, wob: 0, shadow: [9, 3], quality: 86, scale: 3 }),
 
   P("kopi", 60, 58, paper("0,2 58,0 60,55 2,58", "#f8df8a") + paper("1,47 60,44 60,55 2,58", "#ecca66") + hand(30, 26, 21, "need") + hand(30, 46, 23, "kopi"), { rot: -11, shadow: [4, 5] }),
   P("smiley", 60, 54, paper("0,0 59,2 60,50 1,54", "#fbd24e") + paper("0,42 60,40 60,50 1,54", "#f0bd3c") + `<g fill="none" stroke="${INK}" stroke-width="2"><circle cx="30" cy="26" r="13"/><path d="M23 29q7 8 14 0"/></g><circle cx="25.5" cy="22" r="1.7" fill="${INK}"/><circle cx="34.5" cy="22" r="1.7" fill="${INK}"/>`, { rot: -12, shadow: [4, 5] }),

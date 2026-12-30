@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useId, useLayoutEffect, useRef, useState, type FormEvent, type MouseEvent, type ReactNode } from "react";
-import { aboutCard, artSize, elsewhere, lifePhotos, me, showcases, workPhotos, type DialogId, type Photo, type Run, type Showcase } from "@/content/board";
+import { aboutCard, artPhotos, artSize, elsewhere, lifePhotos, me, showcases, startStory, workPhotos, type DialogId, type Photo, type Run, type Showcase } from "@/content/board";
 import { site } from "@/content/site";
 import { useReducedMotionPreference } from "@/lib/motion-preference";
 import { playSound } from "@/lib/sound";
@@ -160,14 +160,41 @@ function Gallery({ title, photos }: { title: string; photos: Photo[] }) {
       <h2 className="d-title" data-panel><span>{title}</span></h2>
       <ul tabIndex={0} aria-label={`${title}: photos`}>
         {photos.map((p) => (
-          <li key={p.src}>
+          <li key={p.src} data-landscape={p.size && p.size[0] > p.size[1] ? true : undefined}>
             <figure className="d-polaroid" data-panel>
-              {p.video ? <Clip photo={p} /> : <Image src={asset(p.src)} alt={p.alt} width={800} height={1000} unoptimized />}
+              {p.video ? <Clip photo={p} /> : <Image src={asset(p.src)} alt={p.alt} width={p.size?.[0] ?? 800} height={p.size?.[1] ?? 1000} unoptimized />}
               <figcaption>{p.caption}</figcaption>
             </figure>
           </li>
         ))}
       </ul>
+    </div>
+  );
+}
+
+function StartDialog({ go }: { go: (id: DialogId) => void }) {
+  const { photo, lines, title } = startStory;
+  return (
+    <div className="d-pair">
+      <figure className="d-polaroid" data-panel>
+        <Image src={asset(photo.src)} alt={photo.alt} width={photo.size![0]} height={photo.size![1]} unoptimized loading="eager" />
+        <figcaption className="d-hand">{photo.caption}</figcaption>
+      </figure>
+      <div className="d-paper" data-panel>
+        <h2 className="d-title"><span>{title}</span></h2>
+        <dl className="d-lines">
+          {lines.map((l) => (
+            <div key={l.title}>
+              <dt>{l.title}</dt>
+              <dd>{l.text}</dd>
+            </div>
+          ))}
+        </dl>
+        <div className="d-actions">
+          <button type="button" className="d-tag" onClick={() => go("pc")}><span>Play a game</span></button>
+          <button type="button" className="d-tag d-tag-quiet" onClick={() => go("art")}><span>See my art</span></button>
+        </div>
+      </div>
     </div>
   );
 }
@@ -241,6 +268,8 @@ export function BoardDialog({ id, onClose, go }: { id: DialogId; onClose: () => 
   if (id === "about") return <Sheet id={id} label={aboutCard.title} onClose={onClose}><AboutDialog go={go} /></Sheet>;
   if (id === "work") return <Sheet id={id} label="At work" onClose={onClose}><Gallery title="At work" photos={workPhotos} /></Sheet>;
   if (id === "life") return <Sheet id={id} label="Off the clock" onClose={onClose}><Gallery title="Off the clock" photos={lifePhotos} /></Sheet>;
+  if (id === "art") return <Sheet id={id} label="My art" onClose={onClose}><Gallery title="My art" photos={artPhotos} /></Sheet>;
+  if (id === "start") return <Sheet id={id} label={startStory.title} onClose={onClose}><StartDialog go={go} /></Sheet>;
   if (id === "links") return <Sheet id={id} label="Find me on" onClose={onClose}><LinksDialog /></Sheet>;
   if (id === "pc") return <Sheet id={id} label="Retro PC: my game shelf" onClose={onClose}><RetroPc /></Sheet>;
   return <Sheet id="contact" label="Contact me" onClose={onClose}><ContactDialog /></Sheet>;

@@ -32,13 +32,15 @@ export interface BoardItem {
   rotate?: number;
   /** Appears only when the lights come on. */
   late?: boolean;
+  /** Not pinned to the board: painted on the wall beside it, or standing on the desk. */
+  off?: "wall" | "desk";
   action: BoardAction;
 }
 
 export const dialogIds = [
   "me", "about", "work", "life", "links", "contact",
   "nexus", "tahoo", "case-files", "medin", "soc-sentinel", "shadow-zero", "villainous-agenda",
-  "pc",
+  "art", "start", "pc",
 ] as const;
 export type DialogId = (typeof dialogIds)[number];
 const open = (id: DialogId): BoardAction => ({ type: "dialog", id });
@@ -62,6 +64,10 @@ export const boardItems: BoardItem[] = [
   { art: "golf", label: "Photos: off the clock", wide: [256, 84, 116], tall: null, z: 5, late: true, action: open("life") },
   { art: "pool", label: "Video: off the clock, playing pool", wide: [546, 540, 132], tall: [168, 416, 92], z: 5, late: true, action: open("life") },
   { art: "strip", label: "Photo strip: off the clock", wide: [252, 520, 152], tall: null, z: 4, late: true, action: open("life") },
+  { art: "small", label: "Small me: how I started", wide: [706, 541, 98], tall: [163, 538, 72], z: 5, late: true, action: open("start") },
+
+  { art: "mural", label: "Mural of KOMTAR, Penang: my art", wide: [21, 150, 146], tall: null, z: 1, off: "wall", action: open("art") },
+  { art: "raptor", label: "Cardboard raptor: my art", wide: [352, 622, 152], tall: [136, 688, 104], z: 7, late: true, off: "desk", action: open("art") },
 
   { art: "resume", label: "Resume (PDF)", wide: [292, 318, 119], tall: null, z: 2, action: { type: "link", href: site.resumePdf ?? "/everything", external: true } },
   { art: "soc", label: "Security tool: SOC Sentinel", wide: [240, 380, 115], tall: null, z: 3, action: open("soc-sentinel") },
@@ -71,7 +77,7 @@ export const boardItems: BoardItem[] = [
   { art: "kopi", label: "Note: need kopi", wide: [992, 142, 78], tall: [284, 66, 56], z: 3, late: true, action: quip("Kurang manis, please.") },
   { art: "smiley", label: "Note: a smiley", wide: [926, 212, 76], tall: null, z: 4, action: quip("You're doing great.") },
   { art: "cat", label: "Note: a cat", wide: [1032, 456, 62], tall: null, z: 4, late: true, action: quip("Not my cat.") },
-  { art: "feed", label: "Note: feed the fish", wide: [1060, 540, 72], tall: [202, 594, 50], z: 3, late: true, action: quip("Tap the bowl.") },
+  { art: "feed", label: "Note: feed the fish", wide: [1060, 540, 72], tall: [210, 604, 46], z: 3, late: true, action: quip("Tap the bowl.") },
   { art: "findme", label: "Find me on: GitHub, LinkedIn, email", wide: [878, 508, 160], tall: [46, 562, 122], z: 4, action: open("links") },
 ];
 
@@ -219,6 +225,8 @@ export interface Photo {
   alt: string;
   caption: string;
   video?: string;
+  /** Pixels, for a picture that is not the usual 800 x 1000. */
+  size?: [width: number, height: number];
 }
 
 export const workPhotos: Photo[] = [
@@ -227,7 +235,27 @@ export const workPhotos: Photo[] = [
   { src: "/board/intel.webp", alt: "Faris in front of the Intel sign in Bayan Lepas", caption: "Intel, through Sophic Automation. I supported Intel engineers across Asia and clients around the world." },
 ];
 
+/** Murals and sketches. The clean prints are made by art/drawings.py. */
+export const artPhotos: Photo[] = [
+  { src: "/photos/mural-komtar.webp", size: [1200, 1500], alt: "Black line drawing of the KOMTAR tower rising behind old Penang shophouses, with PENANG lettered up the side", caption: "KOMTAR, Penang. A mural from my high school years at MRSM." },
+  { src: "/photos/mural-paris.webp", size: [1200, 1500], alt: "Black line drawing of the Eiffel Tower standing on a ribbon that says France", caption: "The Eiffel Tower. Another mural from MRSM." },
+  { src: "/photos/raptor.webp", size: [1500, 963], alt: "Green striped velociraptor with its mouth open, drawn in marker on a cardboard box next to the words Raptor Lake", caption: "A raptor on a cardboard box. Two minutes, just for fun." },
+  { src: "/photos/profile.webp", alt: "Cartoon portrait of Faris smiling, in a dark jacket and a chain, in front of a red circle", caption: "My profile picture." },
+];
+
+export const startStory = {
+  title: "How I started",
+  photo: { src: "/photos/small-me.webp", size: [1280, 960], alt: "Faris as a small child in a striped blue shirt, climbing a big inflatable slide and looking back", caption: "small me" } satisfies Photo as Photo,
+  lines: [
+    { title: "Five years old", text: "I started playing games with my mom." },
+    { title: "Ever since", text: "I love computers, and I kept wondering how people create so many games." },
+    { title: "High school", text: "At MRSM I painted murals and won Best Computer Science Student." },
+    { title: "Now", text: "I make my own." },
+  ],
+};
+
 export const lifePhotos: Photo[] = [
+  { src: "/photos/sea.webp", alt: "Faris sitting on a camping chair on a rocky beach at night, with ships and city lights on the horizon", caption: "Night by the sea." },
   { src: "/photos/muay-thai.webp", alt: "A Muay Thai fighter in blue gear in the ring corner while the coach adjusts the headguard", caption: "Fight day. My cornerman is my coach." },
   { src: "/photos/pool.webp", video: "/photos/pool.mp4", alt: "Faris leaning over a pool table, lining up a shot", caption: "Lining up the shot." },
   { src: "/photos/golf.webp", alt: "Faris finishing a golf swing at a driving range beside a lake", caption: "Driving range." },

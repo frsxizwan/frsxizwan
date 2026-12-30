@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { arcade, startOf } from "../src/content/arcade";
-import { boardItems, dialogIds, showcases } from "../src/content/board";
+import { artPhotos, boardItems, dialogIds, lifePhotos, showcases, startStory } from "../src/content/board";
 import { kidLines, playSpots } from "../src/content/playroom";
 import { caseStudyProjects, projects } from "../src/content/projects";
 import { site } from "../src/content/site";
@@ -168,8 +168,40 @@ test.describe("board: clicking things", () => {
     await card.click();
     await expect(card).toHaveAttribute("aria-pressed", "true");
     await page.getByRole("button", { name: "See my photos" }).click();
-    await expect(dialog(page, "life").getByRole("listitem")).toHaveCount(5);
+    await expect(dialog(page, "life").getByRole("listitem")).toHaveCount(lifePhotos.length);
     await expect(dialog(page, "me")).toHaveCount(0);
+  });
+
+  test("the raptor opens my art, with every drawing shown whole", async ({ page }) => {
+    await openBoard(page);
+    await item(page, "raptor").click();
+    const prints = dialog(page, "art").getByRole("listitem");
+    await expect(prints).toHaveCount(artPhotos.length);
+    for (const [i, p] of artPhotos.entries()) {
+      const img = prints.nth(i).getByAltText(p.alt);
+      await img.scrollIntoViewIfNeeded();
+      // same shape on screen as in the file: nothing cut off or stretched
+      await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.naturalWidth && Math.abs(el.offsetWidth / el.offsetHeight / (el.naturalWidth / el.naturalHeight) - 1) < 0.02), { message: p.src }).toBe(true);
+    }
+    await page.getByRole("button", { name: "Close" }).click();
+    await expect(dialog(page, "art")).toHaveCount(0);
+    if (!isMobile(page)) {
+      await item(page, "mural").click();
+      await expect(dialog(page, "art")).toBeVisible();
+    }
+  });
+
+  test("small me tells how it started, and leads to the art and the games", async ({ page }) => {
+    await openBoard(page);
+    await item(page, "small").click();
+    const box = dialog(page, "start");
+    await expect(box.getByAltText(startStory.photo.alt)).toBeVisible();
+    for (const l of startStory.lines) await expect(box).toContainText(l.text);
+    await box.getByRole("button", { name: "See my art" }).click();
+    await expect(dialog(page, "art")).toBeVisible();
+    await openBoard(page, "/#start");
+    await box.getByRole("button", { name: "Play a game" }).click();
+    await expect(dialog(page, "pc")).toBeVisible();
   });
 
   test("contact prepares an email and copies the address", async ({ page, context }) => {
@@ -623,7 +655,7 @@ test.describe("accessibility and SEO", () => {
     expect((await request.get("/robots.txt")).ok()).toBe(true);
   });
 
-  for (const path of ["/", "/#play", "/#pc", `/#pc/${arcade[0]!.id}`, "/#me", "/#life", "/#contact", "/everything", `/projects/${caseStudyProjects[0]!.slug}`]) {
+  for (const path of ["/", "/#play", "/#pc", `/#pc/${arcade[0]!.id}`, "/#me", "/#life", "/#art", "/#start", "/#contact", "/everything", `/projects/${caseStudyProjects[0]!.slug}`]) {
     test(`no sideways scrolling on ${path}`, async ({ page }) => {
       await page.goto(path);
       const over = await page.evaluate(() => {
@@ -645,7 +677,7 @@ test("a changed picture gets a new address, so nobody is shown a saved old one",
 
   await openBoard(page);
   await item(page, "about").click();
-  for (const path of ["/#me", "/#work", "/#life", "/#contact", "/#nexus", "/#tahoo", "/#play", "/#pc/nexus"]) {
+  for (const path of ["/#me", "/#work", "/#life", "/#art", "/#start", "/#contact", "/#nexus", "/#tahoo", "/#play", "/#pc/nexus"]) {
     await page.goto("about:blank");
     await page.goto(path, { waitUntil: "networkidle" });
   }

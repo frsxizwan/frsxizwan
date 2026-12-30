@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { skillGroups, skillLevels } from "@/content/profile";
 import { arcade, startOf } from "@/content/arcade";
-import { artSize, boardItems, dialogIds, lifePhotos, showcases, workPhotos } from "@/content/board";
+import { artPhotos, artSize, boardItems, dialogIds, lifePhotos, showcases, startStory, workPhotos } from "@/content/board";
 import { kidFrames, playArt, playSpots } from "@/content/playroom";
 import { caseStudyProjects, categories, projects } from "@/content/projects";
 import { site } from "@/content/site";
@@ -68,13 +68,22 @@ describe("pinboard", () => {
     }
   });
 
-  it("keeps every item on the board, in both layouts", () => {
-    const wide = { x0: 200, x1: 1245, y0: 80, y1: 690 }, tall = { x0: 28, x1: 364, y0: 50, y1: 664 };
+  it("keeps every item on the board, the wall or the desk, in both layouts", () => {
+    const areas = {
+      board: { wide: { x0: 200, x1: 1245, y0: 80, y1: 690 }, tall: { x0: 28, x1: 364, y0: 50, y1: 664 } },
+      wall: { wide: { x0: 10, x1: 187, y0: 40, y1: 560 }, tall: null },
+      desk: { wide: { x0: 300, x1: 580, y0: 600, y1: 800 }, tall: { x0: 128, x1: 262, y0: 664, y1: 800 } }, // between the phone and the bowl
+    };
+    const deskEdge = { wide: 708, tall: 744 };
     for (const item of boardItems) {
       const [iw, ih] = artSize(item.art);
-      for (const [name, place, box] of [["wide", item.wide, wide], ["tall", item.tall, tall]] as const) {
+      for (const name of ["wide", "tall"] as const) {
+        const place = item[name], box = areas[item.off ?? "board"][name];
         if (!place) continue;
+        expect(box, `${item.art} has no place here on the ${name} layout`).not.toBeNull();
+        if (!box) continue;
         const [x, y, w] = place, h = (w * ih) / iw;
+        if (item.off === "desk") expect(y + h, `${item.art} ${name}: feet on the desk`).toBeGreaterThan(deskEdge[name] + 10);
         expect(x >= box.x0 && x + w <= box.x1 && y >= box.y0 && y + h <= box.y1, `${item.art} ${name}: ${x},${y} ${w}x${Math.round(h)}`).toBe(true);
       }
     }
@@ -98,7 +107,7 @@ describe("pinboard", () => {
         else expect(l.href).toMatch(/^https:\/\//);
       }
     }
-    for (const p of [...workPhotos, ...lifePhotos]) {
+    for (const p of [...workPhotos, ...lifePhotos, ...artPhotos, startStory.photo]) {
       expect(publicFile(p.src), p.src).toBe(true);
       if (p.video) expect(publicFile(p.video), p.video).toBe(true);
       expect(p.alt.length, p.src).toBeGreaterThan(10);

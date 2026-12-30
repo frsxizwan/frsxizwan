@@ -673,7 +673,7 @@ html[data-motion="reduced"] .b-bubble > span {
 .d-lines { margin-top: 1.5rem; display: grid; gap: 1.1rem; }
 .d-lines dt { font-family: var(--font-hand); font-size: 1.75rem; line-height: 1; color: #a8331a; }
 .d-lines dd { margin-top: 0.15rem; font-size: 1.25rem; line-height: 1.4; }
-.d-lines > div:last-child { padding-right: 4rem; }
+.d-me .d-lines > div:last-child { padding-right: 4rem; }
 .d-card {
   position: absolute;
   right: -1.5rem;
@@ -725,6 +725,7 @@ html[data-motion="reduced"] .b-bubble > span {
   flex: 0 0 min(76vw, 20.5rem, 56vh);
   scroll-snap-align: center;
 }
+.d-gallery li[data-landscape] { flex-basis: min(86vw, 34rem, 88vh); }
 .d-gallery li:nth-child(odd) .d-polaroid { rotate: -1.4deg; }
 .d-gallery li:nth-child(even) .d-polaroid { rotate: 1.2deg; }
 
@@ -813,6 +814,7 @@ html[data-motion="reduced"] .b-bubble > span {
 @media (max-height: 560px) and (min-width: 600px) {
   .d-pair { max-width: 46rem; }
   .d-gallery li { flex-basis: 56vh; }
+  .d-gallery li[data-landscape] { flex-basis: 88vh; }
   .d-gallery .d-polaroid figcaption { font-size: 0.875rem; }
 }
 

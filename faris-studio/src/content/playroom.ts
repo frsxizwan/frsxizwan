@@ -31,7 +31,7 @@ export const playSpots: PlaySpot[] = [
 ];
 
 /** What the kid says, one line per click. */
-export const kidLines = ["Hi! I'm Faris. The small one.", "One more level.", "Did you see that jump?", "Five more minutes, Mak!"];
+export const kidLines = ["Hi! I'm Faris. The small one.", "One more level.", "Did you see that jump?", "Five more minutes, Mak!", "I started when I was five. With my mom!"];
 
 export const playArt = art;
 export const kidFrames = art.frames as readonly string[];
