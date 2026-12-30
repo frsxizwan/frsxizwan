@@ -166,13 +166,15 @@ describe("play room", () => {
         expect(g.from, g.id).toMatch(/^https:\/\//);
         expect(g.system && !g.rom, `${g.id}: from is for games people fetch themselves`).toBe(true);
       }
+      if (g.embed) expect(g.embed, g.id).toMatch(/^https:\/\//);
       const start = startOf(g);
-      if (start?.on === "monitor") expect(publicFile(start.src.split(/[?#]/)[0]!), `${start.src}: point at the file itself, inside public/games/`).toBe(true);
+      if (start?.on === "monitor" && !g.embed) expect(publicFile(start.src.split(/[?#]/)[0]!), `${start.src}: point at the file itself, inside public/games/`).toBe(true);
       else if (start) expect(start.src, g.id).toMatch(/^https:\/\//);
     }
   });
 
-  it("knows the four ways to start a game", () => {
+  it("knows the five ways to start a game", () => {
+    expect(startOf({ title: "Theirs", embed: "https://example.com/player" })).toEqual({ on: "monitor", src: "https://example.com/player", own: false });
     expect(startOf({ title: "A & B", system: "nes", rom: "a.nes" })).toEqual({ on: "monitor", src: "/games/emulator.html?system=nes&name=A+%26+B&rom=a.nes", own: false });
     expect(startOf({ title: "Mine", system: "snes" })).toEqual({ on: "monitor", src: "/games/emulator.html?system=snes&name=Mine", own: true });
     expect(startOf({ title: "Web", href: "/games/web.html" })).toEqual({ on: "monitor", src: "/games/web.html", own: false });

@@ -7,6 +7,8 @@ import type { ArtName } from "./board";
  *
  * What the Play button does depends on what the entry has:
  *
+ *  - `embed`: the address of an outside player that offers to be shown inside other pages. Runs inside the monitor,
+ *    walled off so it cannot move this page or open windows.
  *  - `system` and `rom`: a console game. Put the file in public/games/roms/ and give its name. Runs inside the monitor.
  *    Only for your own games and games whose maker lets you share the file; name that maker in `credit`.
  *    Only for games that may be shared: homebrew, or games made by you. The site is public.
@@ -53,6 +55,7 @@ export interface ArcadeGame {
   /** The maker's own page, where people can get the game file. */
   from?: string;
   href?: string;
+  embed?: string;
   /** A line under the Play button, such as whose site it opens. */
   note?: string;
   /** Under the box, for a game someone else made and lets this site share: their names, their page and the licence. */
@@ -150,6 +153,21 @@ export const arcade: ArcadeGame[] = [
     note: "Opens letsplaysega.com, which is not my site and shows ads. Game © Capcom. Press START GAME on the page.",
   },
   {
+    id: "metal-slug-7",
+    title: "Metal Slug 7",
+    synopsis:
+      "The run and gun classic, on two screens. Pick one of six soldiers, from Marco and Fio to Ralf and Clark, blast through seven new missions and climb into a Slug whenever you find one.",
+    cover: "/games/covers/metal-slug-7.webp",
+    color: "#7a2414",
+    developer: "SNK Playmore, with Noise Factory",
+    publisher: "SNK Playmore in Japan, Ignition Entertainment in North America",
+    released: "2008",
+    genre: "Run and gun",
+    platforms: "Nintendo DS",
+    embed: "https://www.retrogames.cc/embed/38120-metal-slug-7-usa.html",
+    note: "This runs retrogames.cc's player, which is not mine and has its own ads and trackers. Game and box art © SNK Playmore. Press PLAY NOW, then Start (Enter on a keyboard). On a phone, tap the picture to close the menu over the buttons.",
+  },
+  {
     id: "shizuka",
     title: "Shrine Maiden Shizuka",
     short: "Shizuka",
@@ -235,7 +253,8 @@ export type Start =
   | null;
 
 /** What happens when Play is pressed. */
-export function startOf(game: Pick<ArcadeGame, "title" | "system" | "rom" | "href">): Start {
+export function startOf(game: Pick<ArcadeGame, "title" | "system" | "rom" | "href" | "embed">): Start {
+  if (game.embed) return { on: "monitor", src: game.embed, own: false };
   if (game.system) {
     const ask = new URLSearchParams({ system: game.system, name: game.title, ...(game.rom ? { rom: game.rom } : {}) });
     return { on: "monitor", src: `/games/emulator.html?${ask}`, own: !game.rom };

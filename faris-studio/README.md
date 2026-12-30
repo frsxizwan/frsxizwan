@@ -107,12 +107,14 @@ a `cover` the shelf makes a plain box with the title on it.
 A game by someone else is only copied into `public/games/roms/` when its maker or its licence allows that, and its entry names
 them in `credit`, with a link to support them. Tobu Tobu Girl Deluxe (Tangram Games, CC BY 4.0, licence beside the file) and
 Swordbird Song (Felipe Reinicke) are there on those terms; their boxes show the games' own title screens. Other games by
-others are never copied into this repository, and their boxes are drawn for this site in `art/boxes.mjs`, marked FAN ART.
+others are never copied into this repository. Most of their boxes are drawn for this site in `art/boxes.mjs`, marked FAN ART;
+Metal Slug 7 shows its official box art (© SNK Playmore), in `public/games/covers/`.
 
 What the Play button does:
 
 | The entry has | Play |
 | --- | --- |
+| `embed: "https://…"` | Shows an outside player inside the monitor, sandboxed so it cannot move this page or open windows. Only for sites that offer to be embedded |
 | `system` and `rom: "file.nes"` | Runs the file from `public/games/roms/` inside the monitor. Only for games that may be shared: homebrew, or made by you |
 | `system` and no `rom` | Asks for the player's own copy and runs it inside the monitor. The file stays on their device |
 | `system` and `from: "https://…"` | The same, with a link to the maker's page where the file can be downloaded. For homebrew whose maker has not said others may host it |

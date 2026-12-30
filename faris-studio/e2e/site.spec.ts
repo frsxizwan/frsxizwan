@@ -369,6 +369,8 @@ test.describe("play room", () => {
       if (start?.on === "monitor") {
         await card.getByRole("button", { name: /^Play/ }).click();
         await expect(box.locator("iframe")).toHaveAttribute("src", start.src);
+        // an outside player is walled in: it may not move this page or open windows
+        if (game.embed) await expect(box.locator("iframe")).toHaveAttribute("sandbox", "allow-scripts allow-same-origin allow-pointer-lock");
         await box.getByRole("button", { name: "Eject" }).click();
         await expect(box.locator("iframe")).toHaveCount(0);
         await expect(card.getByRole("button", { name: /^Play/ })).toBeFocused();

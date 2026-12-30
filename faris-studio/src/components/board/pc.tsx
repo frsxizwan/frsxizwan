@@ -54,7 +54,14 @@ export function RetroPc() {
       <div className="pc-case">
         <div className="pc-glass" data-running={on !== null}>
           {on && game ? (
-            <iframe ref={frame} src={on.src} title={game.title} allow="autoplay; fullscreen; gamepad" />
+            <iframe
+              ref={frame}
+              src={on.src}
+              title={game.title}
+              allow="autoplay; fullscreen; gamepad"
+              // someone else's player may run, but may not send visitors away from this page or open windows
+              sandbox={on.src.startsWith("https://") ? "allow-scripts allow-same-origin allow-pointer-lock" : undefined}
+            />
           ) : game ? (
             <GameCard
               key={game.id}

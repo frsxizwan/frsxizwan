@@ -967,8 +967,8 @@ html[data-motion="reduced"] .b-bubble > span {
   rotate: -2.5deg;
 }
 @container glass (min-width: 560px) {
-  /* two rows fill the 4:3 glass exactly: ten games without scrolling */
-  .g-shelf { --row: 36.8cqw; --side: 3cqw; --box: 17.2cqw; }
+  /* three shelves of five fill the 4:3 glass: fifteen places without scrolling */
+  .g-shelf { --row: 25cqw; --side: 3cqw; --box: 17.2cqw; }
   .g-shelf ul { grid-template-columns: repeat(5, minmax(0, 1fr)); column-gap: 2cqw; }
 }
 /* a phone held sideways: shorter shelves, so the next row peeks in and people know to scroll */
