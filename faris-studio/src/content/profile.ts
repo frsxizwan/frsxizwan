@@ -1,33 +1,11 @@
 import type { SkillGroup, SkillLevel } from "./types";
 
 /**
- * About, skills and resume content.
- * SOURCE: the public GitHub profile README (github.com/frsxizwan) and the linked repositories.
+ * Skills and resume content.
+ * SOURCE: Faris's resume, GitHub profile README (github.com/frsxizwan), the linked repositories, and Faris directly.
  * Nothing here was inferred beyond those sources. Fields that the sources do not
  * state are null and render as "to be added" — fill them in, do not guess.
  */
-
-export const about = {
-  lead: "I build security tooling, small AI products and interactive prototypes — and I document how each one works, including where it stops.",
-  paragraphs: [
-    "My grounding is in cybersecurity: a bachelor's degree in the field, hands-on IT administration, and a current focus on SOC operations, threat detection and response.",
-    "The projects here are prototypes and learning builds. Each case study lists its architecture, its stack and its limitations so you can judge the work on what it actually is.",
-  ],
-  principles: [
-    {
-      title: "Evidence over adjectives",
-      body: "Every project links to its source, or says plainly when the source is private. If a claim cannot be checked against the code, it does not appear on this site.",
-    },
-    {
-      title: "Small, legible systems",
-      body: "One module, one responsibility. A parser parses, a detector detects, a scorer scores — so each part can be read and replaced.",
-    },
-    {
-      title: "State the limits",
-      body: "A simulation is labelled a simulation. Knowing what a tool does not do is part of knowing the tool.",
-    },
-  ],
-};
 
 export const skillLevels: Record<SkillLevel, { label: string; description: string; steps: 1 | 2 | 3 }> = {
   demonstrated: {
@@ -88,6 +66,7 @@ export const skillGroups: SkillGroup[] = [
     title: "Creative technology",
     skills: [
       { name: "Canvas game loops & interaction", level: "demonstrated", evidence: "Shadow Zero" },
+      { name: "Three.js", level: "practiced" },
       { name: "Unity · C#", level: "learning" },
     ],
   },
@@ -143,10 +122,26 @@ export const resume = {
       ],
     },
     {
+      title: "Sales Advisor",
+      organisation: "Proton e.MAS 7",
+      period: "Dec 2024 – Feb 2025" as string | null,
+      points: ["Turned EV and combustion engine specifications into clear buying advice for customers"],
+    },
+    {
+      title: "Executive Manager",
+      organisation: "Medin Fragrance",
+      period: "Nov 2023 – Nov 2024" as string | null,
+      points: [
+        "Led a team of 10, reworked workflow bottlenecks to cut operating costs by 15% and improve delivery efficiency by 20%",
+        "Built supplier partnerships that contributed to a 10% increase in revenue",
+      ],
+    },
+    {
       title: "IT Administrator",
-      organisation: "Sophic Automation",
+      organisation: "Sophic Automation, on site at Intel, Bayan Lepas",
       period: "Jun 2023 – Nov 2023" as string | null,
       points: [
+        "Based at Intel as a contingent worker, supporting Intel engineers across Asia and other clients around the world",
         "Facing system inefficiencies, worked with technical teams on improvements and internal process automation, raising operational efficiency by 15%",
         "Administered IT systems and network resources, monitoring performance and resolving issues promptly to maintain uptime",
       ],

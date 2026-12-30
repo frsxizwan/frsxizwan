@@ -1,25 +1,15 @@
-import { Hero } from "@/components/hero";
-import { About } from "@/components/sections/about";
-import { CaseStudies } from "@/components/sections/case-studies";
-import { Contact } from "@/components/sections/contact";
-import { Resume } from "@/components/sections/resume";
-import { Skills } from "@/components/sections/skills";
-import { Work } from "@/components/sections/work";
+import { Board } from "@/components/board/board";
 
-export default function HomePage() {
+/** Without JavaScript there is no light sequence and no dialogs: show the room lit, and the plain page is one click away. */
+const noScript = ".b-cover,.b-dim{display:none}.b-light{opacity:1!important}.b-late{opacity:1!important;translate:none!important}";
+
+export default function Home() {
   return (
     <>
-      <Hero />
-      <About />
-      <div className="container-page"><div className="hairline" /></div>
-      <Work />
-      <div className="container-page"><div className="hairline" /></div>
-      <CaseStudies />
-      <div className="container-page"><div className="hairline" /></div>
-      <Skills />
-      <div className="container-page"><div className="hairline" /></div>
-      <Resume />
-      <Contact />
+      <noscript>
+        <style>{noScript}</style>
+      </noscript>
+      <Board />
     </>
   );
 }

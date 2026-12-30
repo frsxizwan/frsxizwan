@@ -3,35 +3,21 @@ import type { Category, Project } from "./types";
 /**
  * PROJECT CONFIGURATION
  * ---------------------
- * To add a project: append an object to `projects`. That is the whole job —
- * the card, the category listing, the detail page, the sitemap entry and the
- * tests all derive from this array.
+ * To add a project: append an object to `projects`. The card on /everything, the detail page,
+ * the sitemap entry and the tests all derive from this array.
+ * To pin it on the board as well, add it to `boardItems` and `showcases` in board.ts.
  *
  * Rules this file follows (keep them):
- *  - Every claim is checkable against the linked repository.
+ *  - Every claim is checkable against the code or the live page.
  *  - No metrics, users, or outcomes that were not measured.
  *  - `limitations` is mandatory for case studies.
  */
 
 export const categories: Category[] = [
-  {
-    id: "cybersecurity",
-    index: "01",
-    title: "Cybersecurity",
-    summary: "Detection logic, log analysis and lab work aimed at SOC operations.",
-  },
-  {
-    id: "ai-software",
-    index: "02",
-    title: "AI & Software Engineering",
-    summary: "Products that put a language model behind a typed, server-side API.",
-  },
-  {
-    id: "creative",
-    index: "03",
-    title: "Creative Technology",
-    summary: "Real-time interaction and game feel.",
-  },
+  { id: "games", title: "Games", summary: "Play them right now, on a phone or a laptop." },
+  { id: "websites", title: "Websites", summary: "Real pages for real people." },
+  { id: "security", title: "Security", summary: "Finding trouble in logs and in labs." },
+  { id: "ai", title: "AI", summary: "Putting a model behind something useful, or silly." },
 ];
 
 const gh = "https://github.com/frsxizwan";
@@ -42,12 +28,13 @@ export const projects: Project[] = [
     title: "Nexus Body Chronicles",
     summary:
       "An independent game I design, code and ship alone: a mobile-first anime fighting and adventure game for ages 9–14, in which Guardians of the human body fight germs and players pick up everyday health habits.",
-    category: "creative",
+    category: "games",
     status: "in-progress",
     year: "2026",
     stack: ["TypeScript", "React", "Three.js", "Canvas 2D", "Vite", "Python (art pipeline)", "Vitest", "Playwright"],
     privateSource: true,
-    featured: true,
+    demo: "https://nexus-body-chronicles.vercel.app",
+    demoLabel: "Play now",
     cover: {
       src: "/projects/nexus-title.webp",
       alt: "Title illustration: the Guardians riding a winged craft over a fantasy landscape of the human body",
@@ -119,7 +106,7 @@ export const projects: Project[] = [
       ],
       limitations: [
         "Alpha (v0.10), built solo. Kira Kortex and Vera Vital, online play and cloud save are not finished.",
-        "The source is in a private repository and the deployed build is behind a sign-in, so there is no public link yet.",
+        "You can play the alpha in the browser, but the source is in a private repository.",
       ],
     },
   },
@@ -128,12 +115,11 @@ export const projects: Project[] = [
     title: "SOC Sentinel",
     summary:
       "A rule-based security log analyzer that correlates authentication events, scores risk from 0–100 and writes incident reports.",
-    category: "cybersecurity",
+    category: "security",
     status: "prototype",
     year: "2026",
     stack: ["Python 3 (stdlib only)", "TypeScript", "React", "Tailwind CSS", "Vite"],
     repo: `${gh}/soc-sentinel`,
-    featured: true,
     cover: {
       src: "/projects/soc-sentinel-dashboard.webp",
       alt: "SOC Sentinel dashboard showing a risk gauge, alert counts and a list of correlated incidents",
@@ -191,7 +177,7 @@ export const projects: Project[] = [
     title: "Home security lab",
     summary:
       "A virtualised practice environment — Kali Linux, Windows Server and Active Directory — for attack-and-detect exercises.",
-    category: "cybersecurity",
+    category: "security",
     status: "in-progress",
     stack: ["Kali Linux", "Windows Server", "Active Directory", "Virtual machines"],
   },
@@ -200,12 +186,11 @@ export const projects: Project[] = [
     title: "Villainous Agenda",
     summary:
       "A to-do app that sends each chore to Gemini and gets it back rewritten as a supervillain master plan, as structured JSON.",
-    category: "ai-software",
+    category: "ai",
     status: "prototype",
     year: "2026",
     stack: ["TypeScript", "React", "Express", "Gemini API", "Tailwind CSS", "Vite"],
     repo: `${gh}/Supervillain-To-Do-List-App`,
-    featured: true,
     cover: {
       src: "/projects/supervillain-agenda.webp",
       alt: "Villainous Agenda interface with a chore input, three malice levels and a monologue panel",
@@ -262,12 +247,11 @@ export const projects: Project[] = [
     title: "Shadow Zero: Katana Protocol",
     summary:
       "A browser combat sandbox for a 2D ninja fighter, paired with the C# scripts intended for a Unity build.",
-    category: "creative",
+    category: "games",
     status: "prototype",
     year: "2026",
     stack: ["TypeScript", "React", "HTML Canvas", "C# (Unity reference scripts)", "Vite"],
     repo: `${gh}/ninja-shadow-fight-game`,
-    featured: true,
     cover: {
       src: "/projects/shadow-zero-boss.webp",
       alt: "Two stylised ninja characters facing each other in a boss battle, with health bars and touch controls",
@@ -333,20 +317,79 @@ export const projects: Project[] = [
     },
   },
   {
-    slug: "placeholder-3d-iot",
-    title: "3D or IoT project",
+    slug: "tahoo",
+    title: "Tahoo",
     summary:
-      "Reserved slot. Add a project object to src/content/projects.ts with category “creative” and remove this entry.",
-    category: "creative",
+      "A quiz game for Malaysian classrooms, in Malay. Live rooms for up to 40 students with a six-digit code, solo practice, and 2,428 questions in 90 sets.",
+    category: "games",
+    status: "shipped",
+    year: "2026",
+    stack: ["JavaScript", "Node.js", "PostgreSQL", "WebSocket", "Vercel"],
+    privateSource: true,
+    demo: "https://tahoo.vercel.app",
+    demoLabel: "Play now",
+    cover: {
+      src: "/board/show-tahoo.webp",
+      alt: "Olli the blue owl beside a yellow quiz pad with four answer buttons",
+      caption: "Olli and the answer pad.",
+      width: 760,
+      height: 729,
+    },
+  },
+  {
+    slug: "the-case-files",
+    title: "The Case Files",
+    summary:
+      "A detective game on a 3D evidence wall, searched by torchlight, in English and Malay. Case 001, The Thirteenth Bed, is open; nine more are locked.",
+    category: "games",
     status: "in-progress",
-    stack: [],
-    placeholder: true,
+    year: "2026",
+    stack: ["Three.js", "JavaScript", "WebGL"],
+    privateSource: true,
+    demo: "https://claude.ai/artifact/1kNrM9Pc2oy6RTqkcRXY6H",
+    demoLabel: "Open the case",
+    cover: {
+      src: "/board/show-case.webp",
+      alt: "An abandoned school dormitory with rows of rusted beds",
+      caption: "The dormitory from Case 001.",
+      width: 900,
+      height: 506,
+    },
+  },
+  {
+    slug: "medin-fragrance",
+    title: "MÉDIN Fragrance",
+    summary:
+      "A website and online shop for a Malaysian perfume brand: spin the wheel of illustrated bottles, browse by scent, fill a bag. English and Malay.",
+    category: "websites",
+    status: "shipped",
+    year: "2026",
+    stack: ["HTML", "CSS", "JavaScript", "Vercel"],
+    privateSource: true,
+    demo: "https://medin-fragrance.vercel.app",
+    demoLabel: "Visit the shop",
+    cover: {
+      src: "/board/show-medin.webp",
+      alt: "MÉDIN Harimau perfume bottle and tube in front of a tiger illustration",
+      caption: "Harimau, one of the MÉDIN scents.",
+      width: 700,
+      height: 700,
+    },
+  },
+  {
+    slug: "nexus-command-center",
+    title: "Nexus Command Center",
+    summary: "The dashboard I use to plan and track work on Nexus Body Chronicles.",
+    category: "websites",
+    status: "in-progress",
+    year: "2026",
+    stack: ["HTML", "CSS", "JavaScript"],
+    privateSource: true,
+    demo: "https://claude.ai/artifact/PKAxbcVnaBqTTQL9FUELZF",
+    demoLabel: "Open the dashboard",
   },
 ];
 
-export const visibleProjects = (showPlaceholders: boolean) =>
-  projects.filter((p) => showPlaceholders || !p.placeholder);
-
-export const caseStudyProjects = projects.filter((p) => p.caseStudy && !p.placeholder);
+export const caseStudyProjects = projects.filter((p) => p.caseStudy);
 
 export const getProject = (slug: string) => caseStudyProjects.find((p) => p.slug === slug);

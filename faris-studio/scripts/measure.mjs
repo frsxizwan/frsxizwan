@@ -3,7 +3,7 @@
 import { chromium } from "@playwright/test";
 
 const base = process.env.BASE_URL ?? "http://localhost:3000";
-const browser = await chromium.launch();
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
 await page.goto(base, { waitUntil: "networkidle" });
 await page.waitForTimeout(1500);
