@@ -197,6 +197,10 @@ test.describe("board: clicking things", () => {
     const card = dialog(page, "about");
     await expect(card).toContainText("My hope?");
     await expect(card).not.toContainText(/coexrt|sihat/i);
+    await card.getByRole("button", { name: "See my art" }).click();
+    await expect(dialog(page, "art")).toBeVisible();
+    await page.getByRole("button", { name: "Close" }).click();
+    await item(page, "about").click();
     await card.getByRole("button", { name: "How I started" }).click();
     await expect(dialog(page, "start")).toBeVisible();
     await expect(dialog(page, "about")).toHaveCount(0);

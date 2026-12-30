@@ -214,9 +214,9 @@ export const me = {
 export const aboutCard = {
   title: "What I do",
   body: [
-    ["I love making things people can ", ["play with", "red"], ": games, websites and AI apps, from the first sketch to the last bug."],
-    ["I studied ", ["cybersecurity", "teal"], ", so I also like knowing how things break before someone else finds out."],
-    ["My hope? That some kid opens one of my games and wonders ", ["how it was made", "gold"], ", just like I did."],
+    ["I make games, apps, murals and small sketches. I value ", ["every piece of art", "red"], ", even a two-minute dinosaur on a cardboard box, because someone gave it their time and heart."],
+    ["I look for ", ["the good side of people", "teal"], ". It's almost always there, if you stay long enough to see it. I studied cybersecurity so I can help keep them safe."],
+    ["My hope? That something I made gives someone a better day, and some kid wonders ", ["how it was made", "gold"], ", just like I did."],
   ] as Run[][],
 };
 

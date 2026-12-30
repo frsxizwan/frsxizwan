@@ -140,6 +140,7 @@ function AboutDialog({ go }: { go: (id: DialogId) => void }) {
       </ul>
       <div className="d-actions">
         <button type="button" className="d-tag" onClick={() => go("start")}><span>How I started</span></button>
+        <button type="button" className="d-tag d-tag-quiet" onClick={() => go("art")}><span>See my art</span></button>
         {site.resumePdf ? <Tag href={site.resumePdf} quiet>Resume</Tag> : null}
         <Tag href="/everything" quiet>Everything</Tag>
       </div>
