@@ -38,7 +38,7 @@
 .b-wall {
   position: absolute;
   inset: 0;
-  background: url("/board/wall.webp") center / max(100vw, 178svh) auto;
+  background: url("../../public/board/wall.webp") center / max(100vw, 178svh) auto;
 }
 .b-stage {
   position: absolute;
@@ -61,7 +61,7 @@
   width: 100vw;
   height: 100vh;
   --desk: 706;
-  background: #6d371b url("/board/desk.webp") center top / calc(1300 * var(--u)) auto repeat-x;
+  background: #6d371b url("../../public/board/desk.webp") center top / calc(1300 * var(--u)) auto repeat-x;
 }
 .b-stage .b-board {
   position: absolute;
@@ -185,7 +185,7 @@
   top: calc(50% - 505 * var(--u));
   width: calc(1800 * var(--u));
   height: calc(1010 * var(--u));
-  background: #544547 url("/board/light-wide.webp") center / 100% 100%;
+  background: #544547 url("../../public/board/light-wide.webp") center / 100% 100%;
   box-shadow: 0 0 0 200vmax #544547;
   opacity: 0;
 }
@@ -215,7 +215,7 @@
   top: calc(60 * var(--u));
   width: calc(640 * var(--u));
   aspect-ratio: 900 / 620;
-  background: url("/board/leaf.webp") center / 100% 100%;
+  background: url("../../public/board/leaf.webp") center / 100% 100%;
   transform-origin: 100% 0;
   animation: sway 7s ease-in-out infinite alternate;
 }
@@ -361,7 +361,7 @@ html[data-motion="reduced"] .b-bubble > span {
     left: calc(50% - 300 * var(--u));
     top: calc(50% - 505 * var(--u));
     width: calc(600 * var(--u));
-    background-image: url("/board/light-tall.webp");
+    background-image: url("../../public/board/light-tall.webp");
   }
   .b-leaf {
     clip-path: polygon(calc(58 * var(--u)) calc(60 * var(--u)), calc(318 * var(--u)) calc(190 * var(--u)), calc(318 * var(--u)) calc(634 * var(--u)), calc(58 * var(--u)) calc(504 * var(--u)));
@@ -884,7 +884,7 @@ html[data-motion="reduced"] .b-bubble > span {
   column-gap: 3cqw;
   min-height: 100%;
   padding-inline: var(--side);
-  background: url("/board/shelf.webp") 0 0 / 100% var(--row);
+  background: url("../../public/board/shelf.webp") 0 0 / 100% var(--row);
 }
 .g-shelf li { position: relative; min-width: 0; }
 .g-shelf li > button {

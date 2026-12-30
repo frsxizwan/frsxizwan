@@ -9,6 +9,7 @@ import { quadMatrix, type Point } from "@/lib/quad";
 import { playSound } from "@/lib/sound";
 import { createAttract } from "./attract";
 import { Bubble, useBubble, type Spot } from "./bubble";
+import { asset } from "@/lib/asset";
 
 const TALL = "(max-aspect-ratio: 1/1)";
 const { wide, tall } = playArt;
@@ -30,8 +31,8 @@ const beside = (box: readonly number[] | null, limit: number): Spot => {
 /** One picture for wide windows, one for phones; the browser only fetches the one it needs, after the board. */
 const Art = ({ name }: { name: string }) => (
   <picture>
-    <source media={TALL} srcSet={`/board/${name}-tall.webp`} />
-    <img src={`/board/${name}-wide.webp`} alt="" draggable={false} fetchPriority="low" decoding="async" />
+    <source media={TALL} srcSet={asset(`/board/${name}-tall.webp`)} />
+    <img src={asset(`/board/${name}-wide.webp`)} alt="" draggable={false} fetchPriority="low" decoding="async" />
   </picture>
 );
 
@@ -142,7 +143,7 @@ export function PlayRoom({ awake, onPc, onBoard }: { awake: boolean; onPc: () =>
         <span className="p-at p-fan" aria-hidden="true" style={place([25, 192, 197, 190], null)} />
 
         <a href="#board" className="b-item p-sign" style={place([44, 66, 126], [14, 22, 96])} onClick={onBoard} aria-label="Back to the board">
-          <Image src="/board/toboard.webp" alt="" width={sw} height={sh} unoptimized draggable={false} />
+          <Image src={asset("/board/toboard.webp")} alt="" width={sw} height={sh} unoptimized draggable={false} />
         </a>
         {playSpots.map((s) => (
           <button

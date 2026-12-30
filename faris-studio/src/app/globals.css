@@ -84,7 +84,7 @@ button {
     position: fixed;
     inset: 0;
     z-index: -1;
-    background: linear-gradient(rgb(20 36 40 / 0.45), rgb(20 36 40 / 0.45)), url("/board/wall.webp") center / cover;
+    background: linear-gradient(rgb(20 36 40 / 0.45), rgb(20 36 40 / 0.45)), url("../../public/board/wall.webp") center / cover;
   }
 
   /* A big sheet of paper on the wall */

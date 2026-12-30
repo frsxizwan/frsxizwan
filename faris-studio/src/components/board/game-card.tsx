@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { startOf, systems, type ArcadeGame, type System } from "@/content/arcade";
 import { GameBox } from "./game-box";
+import { asset } from "@/lib/asset";
 
 /** Where the console's buttons are on a keyboard. */
 const keys: Record<System, string> = {
@@ -130,7 +131,7 @@ export function GameCard({ game, focusPlay, onPlay, onBack }: { game: ArcadeGame
       {game.photos?.length ? (
         <ul ref={photos} className="g-photos">
           {game.photos.map((p) => (
-            <li key={p.src}><Image src={p.src} alt={p.alt} width={720} height={540} unoptimized /></li>
+            <li key={p.src}><Image src={asset(p.src)} alt={p.alt} width={720} height={540} unoptimized /></li>
           ))}
         </ul>
       ) : null}

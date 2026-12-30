@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { artSize } from "@/content/board";
 import { useReducedMotionPreference } from "@/lib/motion-preference";
 import { playSound } from "@/lib/sound";
+import { asset } from "@/lib/asset";
 
 /** Widths the photo passes through on its way from pixel art to the real thing. */
 const STEPS = [56, 80, 112, 190, 340];
@@ -57,8 +58,8 @@ export function PixelPortrait() {
   return (
     <button type="button" className="d-portrait" aria-pressed={real} onClick={() => show(!real)} data-testid="portrait" data-real={real}>
       <span className="d-portrait-frame">
-        <Image ref={photo} src="/board/faris.webp" alt="Faris Izwan in a dark suit and teal tie" width={w} height={h} unoptimized loading="eager" />
-        <Image src="/board/faris-pixels.png" alt="" width={40} height={51} unoptimized loading="eager" className="d-pixels" hidden={real || mid} />
+        <Image ref={photo} src={asset("/board/faris.webp")} alt="Faris Izwan in a dark suit and teal tie" width={w} height={h} unoptimized loading="eager" />
+        <Image src={asset("/board/faris-pixels.png")} alt="" width={40} height={51} unoptimized loading="eager" className="d-pixels" hidden={real || mid} />
         <canvas ref={canvas} aria-hidden="true" className="d-pixels" hidden={!mid} />
         <span aria-hidden="true" className="d-hud">
           {real ? "That's me" : "Player 1"}

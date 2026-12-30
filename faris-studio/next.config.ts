@@ -1,14 +1,40 @@
 import type { NextConfig } from "next";
+import { createHash } from "node:crypto";
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+
+// Board art, photos and sounds keep their names from one release to the next. So their addresses carry a stamp made from
+// what is in them (see src/lib/asset.ts): change a file and the addresses change, so nobody is shown a saved old picture.
+const STAMPED = ["board", "photos", "audio"];
+const hash = createHash("sha256");
+for (const dir of STAMPED) {
+  for (const file of readdirSync(join(process.cwd(), "public", dir)).sort()) {
+    hash.update(`${dir}/${file}`).update(readFileSync(join(process.cwd(), "public", dir, file)));
+  }
+}
+const stamp = hash.digest("hex").slice(0, 10);
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
-  images: { formats: ["image/avif", "image/webp"], qualities: [75, 90] },
+  env: { ASSET_STAMP: stamp },
+  images: {
+    formats: ["image/avif", "image/webp"],
+    qualities: [75, 90],
+    // the image optimiser refuses a query unless it is listed: this stamp, or none
+    localPatterns: [
+      { pathname: "/**", search: "" },
+      { pathname: "/**", search: `?v=${stamp}` },
+    ],
+  },
   async headers() {
-    // Board art, photos and sounds never change under the same name within a release, so let browsers keep them for a day.
-    return ["board", "photos", "audio"].map((dir) => ({
+    // Only a stamped address may be kept. A bare one is checked with the server every time (the default for public/).
+    // Not while developing, where art can change under a stamp until the server restarts.
+    if (process.env.NODE_ENV !== "production") return [];
+    return STAMPED.map((dir) => ({
       source: `/${dir}/:file*`,
-      headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }],
+      has: [{ type: "query" as const, key: "v" }],
+      headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
     }));
   },
 };

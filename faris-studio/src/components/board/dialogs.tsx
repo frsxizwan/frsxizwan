@@ -9,6 +9,7 @@ import { playSound } from "@/lib/sound";
 import { Tag } from "../tag";
 import { RetroPc } from "./pc";
 import { PixelPortrait } from "./pixel-portrait";
+import { asset } from "@/lib/asset";
 
 const EXIT = 280;
 
@@ -69,7 +70,7 @@ function ProjectDialog({ item }: { item: Showcase }) {
   return (
     <div className="d-pair">
       <figure className="d-polaroid" data-panel>
-        <Image src={image.src} alt={image.alt} width={image.width} height={image.height} unoptimized loading="eager" />
+        <Image src={asset(image.src)} alt={image.alt} width={image.width} height={image.height} unoptimized loading="eager" />
         <figcaption className="d-hand">{item.caption}</figcaption>
       </figure>
       <div className="d-paper" data-panel>
@@ -98,8 +99,8 @@ function PlayerCard() {
       }}
     >
       <span className="d-card-inner">
-        <Image src="/photos/avatar.webp" alt="" width={640} height={960} unoptimized loading="eager" />
-        <Image src="/photos/avatar-real.webp" alt="" width={640} height={960} unoptimized loading="eager" className="d-card-back" />
+        <Image src={asset("/photos/avatar.webp")} alt="" width={640} height={960} unoptimized loading="eager" />
+        <Image src={asset("/photos/avatar-real.webp")} alt="" width={640} height={960} unoptimized loading="eager" className="d-card-back" />
       </span>
     </button>
   );
@@ -149,7 +150,7 @@ function AboutDialog({ go }: { go: (id: DialogId) => void }) {
 function Clip({ photo }: { photo: Photo }) {
   const reduced = useReducedMotionPreference();
   return (
-    <video src={photo.video} poster={photo.src} aria-label={photo.alt} width={800} height={1000} muted loop playsInline autoPlay={!reduced} controls={reduced} preload="metadata" />
+    <video src={asset(photo.video!)} poster={asset(photo.src)} aria-label={photo.alt} width={800} height={1000} muted loop playsInline autoPlay={!reduced} controls={reduced} preload="metadata" />
   );
 }
 
@@ -161,7 +162,7 @@ function Gallery({ title, photos }: { title: string; photos: Photo[] }) {
         {photos.map((p) => (
           <li key={p.src}>
             <figure className="d-polaroid" data-panel>
-              {p.video ? <Clip photo={p} /> : <Image src={p.src} alt={p.alt} width={800} height={1000} unoptimized />}
+              {p.video ? <Clip photo={p} /> : <Image src={asset(p.src)} alt={p.alt} width={800} height={1000} unoptimized />}
               <figcaption>{p.caption}</figcaption>
             </figure>
           </li>
@@ -212,7 +213,7 @@ function ContactDialog() {
   };
   return (
     <div className="d-contact">
-      <Image src="/board/handset.webp" alt="" width={w} height={h} unoptimized loading="eager" className="d-handset" />
+      <Image src={asset("/board/handset.webp")} alt="" width={w} height={h} unoptimized loading="eager" className="d-handset" />
       <div className="d-talk">
         <form className="d-bubble" onSubmit={send} data-panel>
           <h2 className="d-title"><span>Contact me</span></h2>

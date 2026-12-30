@@ -6,6 +6,7 @@ import { artSize } from "@/content/board";
 import { useReducedMotionPreference } from "@/lib/motion-preference";
 import { playSound } from "@/lib/sound";
 import { createFish } from "./fish";
+import { asset } from "@/lib/asset";
 
 /** `paused` rests the fish while a dialog covers it, so the blur behind the dialog is not redrawn every frame. */
 export function Bowl({ paused, onFed }: { paused: boolean; onFed: (times: number) => void }) {
@@ -44,9 +45,9 @@ export function Bowl({ paused, onFed }: { paused: boolean; onFed: (times: number
 
   return (
     <button type="button" className="b-bowl b-late" aria-label="Feed the fish" onClick={tap}>
-      <Image src="/board/bowl-back.webp" alt="" width={w} height={h} unoptimized loading="eager" />
+      <Image src={asset("/board/bowl-back.webp")} alt="" width={w} height={h} unoptimized loading="eager" />
       <canvas ref={canvas} width={w} height={h} aria-hidden="true" />
-      <Image src="/board/bowl-front.webp" alt="" width={w} height={h} unoptimized loading="eager" />
+      <Image src={asset("/board/bowl-front.webp")} alt="" width={w} height={h} unoptimized loading="eager" />
       {ripples.map((r) => (
         <span key={r.id} aria-hidden="true" className="b-ripple" style={{ left: `${r.x * 100}%`, top: `${r.y * 100}%` }} />
       ))}

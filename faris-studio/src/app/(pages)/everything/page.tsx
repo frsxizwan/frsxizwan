@@ -10,6 +10,7 @@ import { categories, projects } from "@/content/projects";
 import { site } from "@/content/site";
 import type { Project } from "@/content/types";
 import { statusLabel } from "@/lib/status";
+import { asset } from "@/lib/asset";
 
 export const metadata: Metadata = {
   title: "Everything",
@@ -33,7 +34,7 @@ function ProjectCard({ project }: { project: Project }) {
   const study = caseHref(project);
   const main = project.demo ?? study ?? project.repo;
   const cover = project.cover ? (
-    <Image src={project.cover.src} alt={project.cover.alt} width={project.cover.width} height={project.cover.height} sizes="(min-width: 768px) 34rem, 100vw" className={`aspect-[16/10] w-full ${project.cover.height / project.cover.width > 0.9 ? "bg-white object-contain" : "object-cover object-top"}`} />
+    <Image src={asset(project.cover.src)} alt={project.cover.alt} width={project.cover.width} height={project.cover.height} sizes="(min-width: 768px) 34rem, 100vw" className={`aspect-[16/10] w-full ${project.cover.height / project.cover.width > 0.9 ? "bg-white object-contain" : "object-cover object-top"}`} />
   ) : null;
   return (
     <li data-testid="project-card" id={project.slug} className="flex flex-col bg-surface p-3 shadow-[0.35rem_0.45rem_0_rgb(74_32_19/0.28)]">
@@ -133,7 +134,7 @@ export default function Everything() {
           {photos.map((p) => (
             <li key={p.href}>
               <Link href={p.href} className="block bg-surface p-3 shadow-[0.35rem_0.45rem_0_rgb(74_32_19/0.28)] transition-transform hover:-rotate-1 hover:scale-[1.03]">
-                <Image src={p.src} alt="" width={800} height={1000} sizes="(min-width: 640px) 20rem, 50vw" className="aspect-[4/5] w-full object-cover" />
+                <Image src={asset(p.src)} alt="" width={800} height={1000} sizes="(min-width: 640px) 20rem, 50vw" className="aspect-[4/5] w-full object-cover" />
                 <span className="eyebrow block pt-3 text-center">{p.label}</span>
               </Link>
             </li>

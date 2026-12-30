@@ -31,7 +31,7 @@ async function spyOnSound(page: Page) {
     const played: string[] = [];
     Object.assign(window, { played });
     HTMLMediaElement.prototype.play = function (this: HTMLMediaElement) {
-      if (this instanceof HTMLAudioElement) played.push(this.src.split("/").pop()!.replace(".mp3", ""));
+      if (this instanceof HTMLAudioElement) played.push(this.src.split("/").pop()!.split(".")[0]!);
       return Promise.resolve();
     };
   });
@@ -633,4 +633,36 @@ test.describe("accessibility and SEO", () => {
       expect(over).toBeLessThanOrEqual(0);
     });
   }
+});
+
+test("a changed picture gets a new address, so nobody is shown a saved old one", async ({ page, request }) => {
+  const asked = new Set<string>();
+  page.on("request", (r) => {
+    const url = new URL(r.url());
+    const path = url.pathname === "/_next/image" ? url.searchParams.get("url")! : url.pathname + url.search;
+    if (/^\/(board|photos|audio)\//.test(path)) asked.add(path);
+  });
+
+  await openBoard(page);
+  await item(page, "about").click();
+  for (const path of ["/#me", "/#work", "/#life", "/#contact", "/#nexus", "/#tahoo", "/#play", "/#pc/nexus"]) {
+    await page.goto("about:blank");
+    await page.goto(path, { waitUntil: "networkidle" });
+  }
+  // the pictures here go through the image optimiser, which must accept the stamp
+  await page.goto("/everything");
+  for (const img of await page.locator("main img").all()) {
+    await img.scrollIntoViewIfNeeded();
+    await expect.poll(() => img.evaluate((i: HTMLImageElement) => i.naturalWidth), { message: (await img.getAttribute("src")) ?? "" }).toBeGreaterThan(0);
+  }
+
+  const all = [...asked];
+  expect(all.length).toBeGreaterThan(30);
+  expect(all.some((p) => p.startsWith("/audio/")), "a sound was asked for").toBe(true);
+  expect(all.filter((p) => !/\?v=[0-9a-f]{10}$/.test(p)), "addresses without a stamp").toEqual([]);
+  expect(new Set(all.map((p) => p.split("?v=")[1])).size).toBe(1);
+
+  const stamped = all.find((p) => p.startsWith("/board/"))!;
+  expect((await request.get(stamped)).headers()["cache-control"]).toContain("immutable");
+  expect((await request.get(stamped.split("?")[0]!)).headers()["cache-control"]).toContain("max-age=0");
 });

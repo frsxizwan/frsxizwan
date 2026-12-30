@@ -9,6 +9,7 @@ import { Tag } from "@/components/tag";
 import { caseStudyProjects, categories, getProject } from "@/content/projects";
 import { site } from "@/content/site";
 import { statusLabel } from "@/lib/status";
+import { asset } from "@/lib/asset";
 
 type Params = { params: Promise<{ slug: string }> };
 
@@ -31,7 +32,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
       title: `${project.title} | ${site.name}`,
       description: project.summary,
       url: `/projects/${project.slug}`,
-      images: project.cover ? [{ url: project.cover.src, width: project.cover.width, height: project.cover.height, alt: project.cover.alt }] : undefined,
+      images: project.cover ? [{ url: asset(project.cover.src), width: project.cover.width, height: project.cover.height, alt: project.cover.alt }] : undefined,
     },
   };
 }
@@ -127,7 +128,7 @@ export default async function ProjectPage({ params }: Params) {
                   <figure data-testid="screenshot">
                     <div className="overflow-hidden border-8 border-surface bg-surface shadow-[0.35rem_0.45rem_0_rgb(74_32_19/0.3)]">
                       <Image
-                        src={shot.src}
+                        src={asset(shot.src)}
                         alt={shot.alt}
                         width={shot.width}
                         height={shot.height}

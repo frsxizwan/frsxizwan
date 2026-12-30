@@ -3,11 +3,12 @@
 import Image from "next/image";
 import { useRef, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
 import type { ArcadeGame } from "@/content/arcade";
+import { asset } from "@/lib/asset";
 
 /** The front of the box, or a plain one with the title on it when there is no picture yet. */
 export const Cover = ({ game }: { game: ArcadeGame }) =>
   game.cover ? (
-    <Image src={game.cover} alt="" width={480} height={640} unoptimized loading="eager" draggable={false} className="g-cover" />
+    <Image src={asset(game.cover)} alt="" width={480} height={640} unoptimized loading="eager" draggable={false} className="g-cover" />
   ) : (
     <span className="g-cover g-plain" style={{ "--c": game.color ?? "#1f5f5a" } as CSSProperties}>
       <span>{game.title}</span>
@@ -69,7 +70,7 @@ export function GameBox({ game }: { game: ArcadeGame }) {
           <Cover game={game} />
           <div className="g-side g-back">
             <strong>{game.title}</strong>
-            {game.photos?.[0] ? <Image src={game.photos[0].src} alt="" width={320} height={240} unoptimized loading="eager" draggable={false} /> : null}
+            {game.photos?.[0] ? <Image src={asset(game.photos[0].src)} alt="" width={320} height={240} unoptimized loading="eager" draggable={false} /> : null}
             <p>{game.synopsis}</p>
           </div>
           <div className="g-side g-left"><span>{game.title}</span></div>

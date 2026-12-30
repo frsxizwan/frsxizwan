@@ -15,6 +15,7 @@ import { Bubble, useBubble, type Spot } from "./bubble";
 import { BoardDialog } from "./dialogs";
 import { PlayRoom } from "./play-room";
 import { useRing } from "./use-ring";
+import { asset } from "@/lib/asset";
 
 type Stage = "wait" | "dim" | "lit";
 type Pin = Pick<BoardItem, "art" | "wide" | "tall">;
@@ -46,7 +47,7 @@ function Pinned({ item, onOpen, onQuip, onPlay }: PinnedProps) {
     "--mx": tall?.[0] ?? 0, "--my": tall?.[1] ?? 0, "--mw": tall?.[2] ?? 0,
     "--r": `${item.rotate ?? 0}deg`, zIndex: item.z ?? 1,
   } as CSSProperties;
-  const img = <Image src={`/board/${item.art}.webp`} alt="" width={w} height={h} unoptimized loading="eager" draggable={false} />;
+  const img = <Image src={asset(`/board/${item.art}.webp`)} alt="" width={w} height={h} unoptimized loading="eager" draggable={false} />;
 
   if (action.type === "none") return <span aria-hidden="true" className={cls} style={style}>{img}</span>;
   if (action.type === "room") return <a href="#play" aria-label={item.label} className={cls} style={style} data-item={item.art} onClick={onPlay}>{img}</a>;
@@ -150,18 +151,18 @@ export function Board() {
           <div className="b-wall" aria-hidden="true" />
           <div className="b-stage">
             <div className="b-desk" aria-hidden="true" />
-            <Image src="/board/board-wide.webp" alt="" width={bw} height={bh} unoptimized loading="eager" className="b-board b-board-wide" />
-            <Image src="/board/board-tall.webp" alt="" width={tw} height={th} unoptimized loading="eager" className="b-board b-board-tall" />
+            <Image src={asset("/board/board-wide.webp")} alt="" width={bw} height={bh} unoptimized loading="eager" className="b-board b-board-wide" />
+            <Image src={asset("/board/board-tall.webp")} alt="" width={tw} height={th} unoptimized loading="eager" className="b-board b-board-tall" />
             {boardItems.map((item, i) => (
               <Pinned key={`${item.art}-${i}`} item={item} onOpen={show} onQuip={say} onPlay={walk("play")} />
             ))}
             <button type="button" className="b-phone b-late" data-ringing={ringing} aria-label="Contact me" aria-haspopup="dialog" onClick={() => show("contact")}>
-              <Image src="/board/phone.webp" alt="" width={pw} height={ph} unoptimized loading="eager" />
-              <Image src="/board/contact.webp" alt="" width={cw} height={ch} unoptimized loading="eager" className="b-phone-note" />
+              <Image src={asset("/board/phone.webp")} alt="" width={pw} height={ph} unoptimized loading="eager" />
+              <Image src={asset("/board/contact.webp")} alt="" width={cw} height={ch} unoptimized loading="eager" className="b-phone-note" />
             </button>
             <Bowl paused={current !== null || (view === "play" && !between)} onFed={onFed} />
             <a href="#play" className="b-item b-late b-toplay" data-item="toplay" aria-label="To the play room" onClick={walk("play")} style={{ "--x": 1300, "--y": 236, "--w": 130, "--mx": 285, "--my": 654, "--mw": 98, zIndex: 9 } as CSSProperties}>
-              <Image src="/board/toplay.webp" alt="" width={sw} height={sh} unoptimized loading="eager" draggable={false} />
+              <Image src={asset("/board/toplay.webp")} alt="" width={sw} height={sh} unoptimized loading="eager" draggable={false} />
             </a>
           </div>
           <div className="b-leaf" aria-hidden="true"><div /></div>

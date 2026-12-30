@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { asset } from "@/lib/asset";
 
 /** Sound effects: small files, quarter volume, one on/off switch that is remembered. */
 export type SoundName = "ring" | "pickup" | "tap" | "paper" | "reveal" | "boot" | "hop";
@@ -21,7 +22,7 @@ const read = () => {
 const element = (name: SoundName) => {
   let el = cache.get(name);
   if (!el) {
-    el = new Audio(`/audio/${name}.mp3`);
+    el = new Audio(asset(`/audio/${name}.mp3`));
     el.volume = VOLUME;
     cache.set(name, el);
   }
