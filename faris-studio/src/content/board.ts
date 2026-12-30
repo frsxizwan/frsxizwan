@@ -53,7 +53,7 @@ export const boardItems: BoardItem[] = [
   { art: "games", label: "Games: go to the play room", wide: [988, 300, 139], tall: [172, 497, 92], z: 3, action: { type: "room" } },
   { art: "arrow", label: "", wide: [1040, 264, 42], tall: [240, 474, 24], rotate: -38, z: 3, late: true, action: { type: "none" } },
   { art: "arrow", label: "", wide: [1056, 366, 42], tall: [234, 548, 24], rotate: 40, z: 3, late: true, action: { type: "none" } },
-  { art: "nexus", label: "Game: Nexus Body Chronicles", wide: [1078, 134, 133], tall: [260, 424, 88], z: 4, late: true, action: open("nexus") },
+  { art: "nexus", label: "Game: Nexus Body Chronicles", wide: [1074, 140, 142], tall: [262, 428, 96], z: 4, late: true, action: open("nexus") },
   { art: "tahoo", label: "Game: Tahoo", wide: [1086, 374, 125], tall: [262, 538, 84], z: 4, late: true, action: open("tahoo") },
   { art: "casefiles", label: "Game: The Case Files", wide: [750, 104, 125], tall: [146, 132, 98], z: 5, action: open("case-files") },
 
@@ -102,7 +102,7 @@ export const showcases: Showcase[] = [
     id: "nexus",
     title: "Nexus Body Chronicles",
     kind: "My biggest game",
-    image: { src: "/board/show-nexus.webp", alt: "Heroes ride a mechanical owl over a bright world inside the human body", width: 760, height: 650 },
+    image: { src: "/board/show-nexus.webp", alt: "Heroes ride a mechanical owl over a bright world inside the human body", width: 1280, height: 720 },
     caption: "Nexus Body Chronicles",
     body: [
       ["An ", ["anime fighting adventure", "red"], " set inside the human body. Guardians of the heart, lungs and cells fight germs, and players pick up healthy habits on the way."],
@@ -117,7 +117,7 @@ export const showcases: Showcase[] = [
     id: "tahoo",
     title: "Tahoo",
     kind: "Classroom game",
-    image: { src: "/board/show-tahoo.webp", alt: "Olli the blue owl beside a yellow quiz pad with four answer buttons", width: 760, height: 729 },
+    image: { src: "/board/show-tahoo.webp", alt: "The Tahoo front page: the line Tahoo ke tak Tahoo, Olli the blue owl and a yellow quiz pad with four answer buttons", width: 1280, height: 800 },
     caption: "Tahoo Education App",
     body: [
       ["A ", ["live quiz game", "red"], " for Malaysian classrooms. The teacher opens a room, students join with a six-digit code, and Olli the owl keeps them company."],

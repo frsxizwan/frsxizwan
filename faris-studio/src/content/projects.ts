@@ -330,10 +330,10 @@ export const projects: Project[] = [
     demoLabel: "Play now",
     cover: {
       src: "/board/show-tahoo.webp",
-      alt: "Olli the blue owl beside a yellow quiz pad with four answer buttons",
+      alt: "The Tahoo front page: the line Tahoo ke tak Tahoo, Olli the blue owl and a yellow quiz pad with four answer buttons",
       caption: "Olli and the answer pad.",
-      width: 760,
-      height: 729,
+      width: 1280,
+      height: 800,
     },
   },
   {

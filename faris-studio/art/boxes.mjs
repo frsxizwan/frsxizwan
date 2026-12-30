@@ -125,12 +125,15 @@ export const boxes = [
     croc(-70, 486, 11) + croc(282, 520, 11) +
     pixels(kancil.frames[0], kancil.palette, 60, 250, 16) +
     logo(240, 122, 128, "#ffd873", "#1a1433", "KANCIL") + text(240, 168, 34, "#fff", "COUNT THE CROCS", 'letter-spacing="3" stroke="#1a1433" stroke-width="8" paint-order="stroke"'), "NES"),
+  // the whole poster, edge to edge, between the title and the labels: no hero is cut off
   box("nexus",
-    pic(0, 0, W, H, "src/nexus.webp", "xMidYMid slice") + `<rect width="${W}" height="270" fill="url(#down)"/><rect y="440" width="${W}" height="200" fill="url(#up)"/>` +
-    logo(240, 128, 142, "#ffffff", "#1c3fae", "NEXUS", 'transform="skewX(-6) translate(12 0)"') + text(240, 176, 41, "#ffd84a", "BODY CHRONICLES", 'letter-spacing="2.5" stroke="#0f1f5c" stroke-width="9" paint-order="stroke"'), "WEB"),
+    `<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1a5c"/><stop offset=".55" stop-color="#3a3fb0"/><stop offset="1" stop-color="#14103c"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#sky)"/>` +
+    `<rect y="237" width="${W}" height="282" fill="#ffd84a"/>` + pic(0, 243, W, 270, "src/nexus.webp", "xMidYMid meet") +
+    logo(240, 128, 142, "#ffffff", "#1c3fae", "NEXUS", 'transform="skewX(-6) translate(12 0)"') + text(240, 176, 41, "#ffd84a", "BODY CHRONICLES", 'letter-spacing="2.5" stroke="#0f1f5c" stroke-width="9" paint-order="stroke"') +
+    text(240, 556, 26, "#bfe9ff", "INSIDE THE HUMAN BODY", 'letter-spacing="2"'), "WEB"),
   box("tahoo",
     `<rect width="${W}" height="${H}" fill="#2457d6"/>` + Array.from({ length: 12 }, (_, i) => `<polygon points="240,360 ${240 + 900 * Math.cos(i * Math.PI / 6)},${360 + 900 * Math.sin(i * Math.PI / 6)} ${240 + 900 * Math.cos((i + 0.5) * Math.PI / 6)},${360 + 900 * Math.sin((i + 0.5) * Math.PI / 6)}" fill="#3a74f0"/>`).join("") +
-    `<rect x="34" y="196" width="412" height="364" fill="#f1f0f6" stroke="#ffd020" stroke-width="10"/>` + pic(39, 201, 402, 354, "src/tahoo.webp", "xMidYMid slice") +
+    `<rect x="34" y="196" width="412" height="364" fill="#f1f0f6" stroke="#ffd020" stroke-width="10"/>` + pic(39, 201, 402, 354, "src/tahoo.webp", "xMidYMid meet") +
     logo(240, 134, 140, "#ffd020", "#101a4a", "TAHOO", 'transform="rotate(-3 240 130)"') + text(240, 178, 29, "#fff", "THE LIVE CLASS QUIZ", 'letter-spacing="1.5" stroke="#101a4a" stroke-width="7" paint-order="stroke"'), "WEB"),
   box("case",
     pic(0, 0, W, H, "src/case-dorm.webp", "xMidYMid slice") + `<circle cx="250" cy="400" r="620" fill="url(#torch)"/><rect width="${W}" height="250" fill="url(#up)" transform="rotate(180 240 125)"/>` +

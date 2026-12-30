@@ -53,8 +53,9 @@ export const papers = [
   P("games", 124, 48, paper("1,2 122,0 124,45 0,48", "#fbf4e4") + [12, 20, 28, 36].map((y) => `<path d="M1 ${y} L123 ${y - 1}" stroke="#7fa3d8" stroke-width="1.3"/>`).join("") + `<path d="M14 1 L13 47" stroke="#df7d76" stroke-width="1.3"/>` + hand(66, 36, 36, "GAMES", "#24336b", 'letter-spacing="2"'), { rot: 5 }),
   P("arrow", 38, 30, `<polygon points="1,10 18,8 17,1 37,14 20,29 19,21 2,22" fill="#7c1d20"/><polygon points="3,11 19,10 19,4 33,14 21,16 3,16" fill="#9d2a2a"/>`, { shadow: [3, 4], wob: 1.5 }),
 
-  P("nexus", 110, 142, paper("1,1 109,0 110,140 0,142", "#fbf6ea") + `<rect x="7" y="7" width="96" height="107" fill="#1b2a55"/>` + pic(7, 7, 96, 107, "src/nexus.webp", "xMidYMid slice") + hand(55, 134, 19, "Nexus") + tape(8, 6, 26, 10, -42) + tape(103, 137, 24, 10, -42), { rot: 5, tex: 0.07, wob: 1.2 }),
-  P("tahoo", 104, 136, paper("0,1 103,0 104,135 1,136", "#fbf6ea") + `<rect x="7" y="7" width="90" height="101" fill="#eee"/>` + pic(7, 7, 90, 101, "src/tahoo.webp", "xMidYMid slice") + hand(52, 128, 19, "Tahoo") + tape(52, 3, 34, 11, -6), { rot: -4, tex: 0.07, wob: 1.2 }),
+  // the poster is 16:9, so its print is landscape: nobody gets cut off
+  P("nexus", 150, 122, paper("1,1 149,0 150,120 0,122", "#fbf6ea") + `<rect x="7" y="7" width="136" height="77" fill="#1b2a55"/>` + pic(7, 7, 136, 77, "src/nexus.webp", "xMidYMid meet") + hand(75, 111, 21, "Nexus") + tape(8, 6, 26, 10, -42) + tape(143, 117, 24, 10, -42), { rot: 5, tex: 0.07, wob: 1.2 }),
+  P("tahoo", 104, 122, paper("0,1 103,0 104,121 1,122", "#fbf6ea") + `<rect x="7" y="7" width="90" height="87" fill="#eee"/>` + pic(7, 7, 90, 87, "src/tahoo.webp", "xMidYMid meet") + hand(52, 114, 19, "Tahoo") + tape(52, 3, 34, 11, -6), { rot: -4, tex: 0.07, wob: 1.2 }),
 
   P("medin", 100, 132, paper("1,0 99,1 100,130 0,132", "#c5281d") + `<ellipse cx="50" cy="66" rx="43" ry="40" fill="#f2b52f"/><path d="M10 74 Q50 118 90 74 L90 104 L10 104Z" fill="#c5281d"/>` +
     `<image href="src/medin-bottle.webp" x="19" y="30" width="30" height="76"/><image href="src/medin-tube.webp" x="46" y="23" width="38" height="86"/>` +
