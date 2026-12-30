@@ -50,7 +50,9 @@ await shoot({ ...desktop, deviceScaleFactor: 1 }, "/projects/soc-sentinel", "06-
 await shoot(phone, "/", "07-board-phone");
 await shoot(phone, "/#life", "08-photos-phone");
 await shoot(desktop, "/#play", "09-play-room");
-await shoot(desktop, "/#pc", "10-retro-pc");
+await shoot(desktop, "/#pc", "10-game-shelf");
+await shoot(desktop, "/#pc/kancil", "12-game-card");
+await shoot(phone, "/#pc", "13-game-shelf-phone");
 await shoot(phone, "/#play", "11-play-room-phone");
 
 const preview = await shoot({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 2 }, "/");

@@ -7,7 +7,7 @@ export type View = "board" | "play";
 const INDEX: Record<View, number> = { board: 0, play: 1 };
 
 /** The view a hash belongs to. A dialog that is pinned on the board says nothing, so the view stays as it is. */
-export const viewOf = (hash: string): View | null => (hash === "" || hash === "#board" ? "board" : hash === "#play" || hash === "#pc" ? "play" : null);
+export const viewOf = (hash: string): View | null => (hash === "" || hash === "#board" ? "board" : hash === "#play" || /^#pc(\/|$)/.test(hash) ? "play" : null);
 export const hashOf = (view: View) => (view === "play" ? "#play" : "");
 
 const dialogOpen = () => document.querySelector("dialog[open]") !== null;

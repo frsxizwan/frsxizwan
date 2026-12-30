@@ -9,6 +9,8 @@ Live: <https://faris-studio-omega.vercel.app>
 
 ![The play room](docs/screenshots/09-play-room.webp)
 
+![The game shelf](docs/screenshots/10-game-shelf.webp)
+
 | Who's this? | A project | On a phone |
 | --- | --- | --- |
 | ![Pixel portrait dialog](docs/screenshots/02-me.webp) | ![Project dialog](docs/screenshots/03-project.webp) | ![Board on a phone](docs/screenshots/07-board-phone.webp) |
@@ -40,14 +42,15 @@ To the right of the board. Swipe, drag with the mouse, press the arrow keys, or 
 
 | Click | Result |
 | --- | --- |
-| The PC | The monitor close up, with a list of games to start |
+| The PC | A wooden shelf of game boxes on the monitor. Each one comes out to turn around in 3D, read about and play |
 | The kid | Waves and says something |
 | Couch, posters, calendar, fan, mug, shelf | A speech bubble |
 
 The kid leans, blinks and cheers along with the little game on the monitor: Sang Kancil, the mousedeer, crossing a river on
-the backs of crocodiles. It plays itself and is drawn live on a 160 x 120 canvas.
+the backs of crocodiles. It plays itself and is drawn live on a 160 x 120 canvas. The first box on the shelf is the same game
+as a real NES cartridge, to play yourself.
 
-Every dialog has its own address (`/#nexus`, `/#me`, `/#pc`), and so does the play room (`/#play`), so they can be shared, and the back button goes back.
+Every dialog has its own address (`/#nexus`, `/#me`, `/#pc`, `/#pc/tahoo`), and so does the play room (`/#play`), so they can be shared, and the back button goes back.
 Sound and motion each have a switch on the desk.
 
 ## Quick start
@@ -76,25 +79,47 @@ All text lives in `src/content`.
 | File | What |
 | --- | --- |
 | `board.ts` | What is pinned where, and the text of every dialog |
-| `arcade.ts` | The games on the retro PC |
+| `arcade.ts` | The games on the shelf in the retro PC |
 | `playroom.ts` | What the kid and the things in the play room say |
 | `projects.ts` | Every project on `/everything`, and the case studies |
 | `profile.ts` | Jobs, study, certificates, skills |
 | `site.ts` | Name, roles, links, resume path |
 | `types.ts` | The shape each entry must follow |
 
-**Add a game to the PC:** add one entry to `arcade` in `arcade.ts`.
+**Add a game to the shelf:** add one entry to `arcade` in `arcade.ts`. Only `id`, `title` and `synopsis` are required; without
+a `cover` the shelf makes a plain box with the title on it.
 
 ```ts
-{ id: "my-game", title: "My Game", blurb: "One short line.", href: "/games/my-game.html" },
+{
+  id: "my-game",
+  title: "My Game",
+  synopsis: "Two or three sentences about it.",
+  cover: "/games/pictures/my-game.webp",      // front of the box, upright 3:4, anywhere in public/
+  color: "#2457d6",                           // sides of the box
+  photos: [{ src: "/games/pictures/my-game-disc.webp", alt: "The disc and the manual" }],
+  developer: "…", publisher: "…", released: "1994", genre: "Platformer", platforms: "Super Nintendo",
+  system: "snes",
+},
 ```
 
-- A game in one HTML file, or a web build in a folder: copy it to `public/games/` and point `href` at the file
-  (`/games/my-game.html`, or `/games/my-game/index.html`). It runs inside the monitor, with Eject and Full size buttons.
-- A game on another site: use its full `https://` address. It opens in a new tab.
-- `picture` is optional (any 4:3 image in `public/`). Without one the PC shows a floppy disk.
+What the Play button does:
 
-`npm test` fails if the file is not there, and the browser tests start every game in the list.
+| The entry has | Play |
+| --- | --- |
+| `system` and `rom: "file.nes"` | Runs the file from `public/games/roms/` inside the monitor. Only for games that may be shared: homebrew, or made by you |
+| `system` and no `rom` | Asks for the player's own copy and runs it inside the monitor. The file stays on their device |
+| `href: "/games/my-game.html"` | Runs that web page from `public/games/` inside the monitor |
+| `href: "https://…"` | Opens in a new tab |
+| none of these | No button, the box is only there to look at |
+
+Systems: `nes`, `snes`, `gb`, `gba`, `segaMD`, `segaMS`, `segaGG`, `n64`, `psx`. They run on [EmulatorJS](https://emulatorjs.org)
+(GPL-3.0). `scripts/emulator.mjs` downloads it before each build, checks it against fixed checksums, and leaves it in
+`public/games/emulatorjs`, which is not in the repository.
+
+`npm test` fails if a file is missing, and the browser tests open every box and start every game that runs on the monitor.
+
+**The NES game** in the list, Kancil, is written for this site. Its source is in `games/kancil`; `games/kancil/build.sh` makes
+the cartridge file again and needs `cc65`.
 
 **Move something on the board:** change its `wide` or `tall` position in `board.ts`. The wide board is 1440 x 810 units, the
 phone board 390 x 844. `npm test` fails if an item hangs off the board, and the browser tests fail if a neighbour covers it.
@@ -120,6 +145,7 @@ python3 art/sfx.py               # phone ring, pick-up, tap, paper, reveal, PC s
 - `art/room.js`, `light.js`, `phone.js`, `bowl.mjs` paint the wall, board, desk, sunlight, phone and bowl.
 - `art/playroom.js` models the play room and the kid in three.js, for wide and tall screens, and flattens them into paint. It
   also writes where everything is, including the corners of the monitor, to `src/content/play-art.json`.
+- `art/boxes.mjs` draws the shelf and the fronts of the game boxes.
 - `art/papers.mjs` lays out every pinned paper. `render.mjs` also writes the sizes to `src/content/board-art.json`.
 - The Python scripts need `numpy`, `scipy`, `opencv-python-headless`, `Pillow` and `ffmpeg`.
 - Photos have their metadata removed. Four bystanders in the pool clip were replaced with empty wall.
@@ -136,9 +162,10 @@ src/
     (pages)/everything        everything on one page
     (pages)/projects/[slug]   case studies
     board.css  globals.css    the room and dialogs; theme and shared styles
-  components/board/           board, play room, retro PC, dialogs, pixel portrait, fish, phone ring
+  components/board/           board, play room, retro PC, game shelf, dialogs, pixel portrait, fish, phone ring
   content/                    all text and configuration
   lib/                        sound, motion preference, dialog addresses, moving between rooms
+games/ source of the NES game
 art/   sources and scripts for the artwork     e2e/  tests/   scripts/  screenshots, speed check
 ```
 

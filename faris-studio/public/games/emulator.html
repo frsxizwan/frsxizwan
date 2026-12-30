@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Game</title>
+<!--
+  Runs a console game with EmulatorJS (https://emulatorjs.org, GPL-3.0). Opened by the games on the shelf, see src/content/arcade.ts:
+    /games/emulator.html?system=nes&name=Kancil&rom=kancil.nes   a file in public/games/roms/
+    /games/emulator.html?system=snes&name=My+Game                 the player picks a file from their own device
+-->
+<style>
+  html, body, #game { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #0b1c2c }
+  #own { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 1.1rem; padding: 1.5rem; font: 1.05rem/1.45 ui-monospace, Menlo, Consolas, monospace; color: #bff7dc; text-align: center }
+  #own[hidden] { display: none }
+  #own h1 { margin: 0; font-size: 1.5rem; color: #ffd873 }
+  #own p { margin: 0; max-width: 34rem }
+  #own label { padding: .8rem 1.4rem; font-weight: 700; color: #0b1c2c; background: #bff7dc; cursor: pointer }
+  #own label:focus-within { outline: 3px solid #ffd873; outline-offset: 3px }
+  #own input { position: absolute; width: 1px; height: 1px; opacity: 0 }
+</style>
+<div id="game"></div>
+<main id="own" hidden>
+  <h1></h1>
+  <p>Choose the game file you own. It is opened on this device only and is not sent anywhere.</p>
+  <label>Choose file<input type="file"></label>
+</main>
+<script>
+  const ask = new URLSearchParams(location.search);
+  const name = ask.get("name") || "Game", rom = (ask.get("rom") || "").split("/").pop();
+  document.title = name;
+
+  const start = (game) => {
+    window.EJS_player = "#game";
+    const system = ask.get("system") || "nes";
+    // the Mega Drive emulator also plays Master System games, which saves a download
+    window.EJS_core = system === "segaMS" ? "genesis_plus_gx" : system;
+    window.EJS_gameName = name;
+    window.EJS_gameUrl = game;
+    window.EJS_pathtodata = "/games/emulatorjs/";
+    window.EJS_startOnLoaded = true;
+    window.EJS_color = "#c9352b";
+    window.EJS_backgroundColor = "#0b1c2c";
+    window.EJS_language = "en-US";
+    window.EJS_disableAutoLang = false;
+    // leaving is what Eject is for; the rest only matters to people building emulators
+    window.EJS_Buttons = { exitEmulation: false, cacheManager: false, contextMenu: false, cheat: false, saveSavFiles: false, loadSavFiles: false };
+    // the menu opens over the touch buttons at first; it stays one tap away
+    window.EJS_onGameStart = () => window.EJS_emulator.menu.close();
+    const loader = document.createElement("script");
+    loader.src = window.EJS_pathtodata + "loader.js";
+    document.body.append(loader);
+  };
+
+  if (rom) start("/games/roms/" + encodeURIComponent(rom));
+  else {
+    const own = document.getElementById("own"), input = own.querySelector("input");
+    own.querySelector("h1").textContent = name;
+    own.hidden = false;
+    input.addEventListener("change", () => {
+      if (!input.files[0]) return;
+      own.hidden = true;
+      start(input.files[0]);
+    });
+    window.addEventListener("focus", () => input.focus());
+  }
+</script>
+</html>

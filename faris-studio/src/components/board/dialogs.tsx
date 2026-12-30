@@ -241,6 +241,6 @@ export function BoardDialog({ id, onClose, go }: { id: DialogId; onClose: () => 
   if (id === "work") return <Sheet id={id} label="At work" onClose={onClose}><Gallery title="At work" photos={workPhotos} /></Sheet>;
   if (id === "life") return <Sheet id={id} label="Off the clock" onClose={onClose}><Gallery title="Off the clock" photos={lifePhotos} /></Sheet>;
   if (id === "links") return <Sheet id={id} label="Find me on" onClose={onClose}><LinksDialog /></Sheet>;
-  if (id === "pc") return <Sheet id={id} label="Retro PC" onClose={onClose}><RetroPc /></Sheet>;
+  if (id === "pc") return <Sheet id={id} label="Retro PC: my game shelf" onClose={onClose}><RetroPc /></Sheet>;
   return <Sheet id="contact" label="Contact me" onClose={onClose}><ContactDialog /></Sheet>;
 }

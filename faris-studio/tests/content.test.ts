@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { skillGroups, skillLevels } from "@/content/profile";
-import { arcade, drives, runsInside } from "@/content/arcade";
+import { arcade, startOf } from "@/content/arcade";
 import { artSize, boardItems, dialogIds, lifePhotos, showcases, workPhotos } from "@/content/board";
 import { kidFrames, playArt, playSpots } from "@/content/playroom";
 import { caseStudyProjects, categories, projects } from "@/content/projects";
@@ -138,16 +138,38 @@ describe("play room", () => {
     }
   });
 
-  it("lists games that can really be started", () => {
+  it("has a complete box for every game on the shelf", () => {
     expect(arcade.length).toBeGreaterThan(0);
     expect(new Set(arcade.map((g) => g.id)).size).toBe(arcade.length);
-    expect(drives).toBeGreaterThan(0);
     for (const g of arcade) {
-      if (runsInside(g)) expect(publicFile(g.href.split(/[?#]/)[0]!), `${g.href}: point at the file itself, inside public/games/`).toBe(true);
-      else expect(g.href, g.id).toMatch(/^https:\/\//);
-      if (g.picture) expect(publicFile(g.picture), g.picture).toBe(true);
-      expect(g.blurb.length, g.id).toBeGreaterThan(5);
+      expect(g.id, "used in the address").toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
+      expect(g.synopsis.length, g.id).toBeGreaterThan(20);
+      if (g.cover) expect(publicFile(g.cover), g.cover).toBe(true);
+      for (const p of g.photos ?? []) {
+        expect(publicFile(p.src), p.src).toBe(true);
+        expect(p.alt.length, p.src).toBeGreaterThan(10);
+      }
     }
+  });
+
+  it("can start every game that has a Play button", () => {
+    for (const g of arcade) {
+      if (g.rom) {
+        expect(g.system, `${g.id}: a rom needs a system`).toBeTruthy();
+        expect(publicFile(`/games/roms/${g.rom}`), `${g.id}: put ${g.rom} in public/games/roms/`).toBe(true);
+      }
+      const start = startOf(g);
+      if (start?.on === "monitor") expect(publicFile(start.src.split(/[?#]/)[0]!), `${start.src}: point at the file itself, inside public/games/`).toBe(true);
+      else if (start) expect(start.src, g.id).toMatch(/^https:\/\//);
+    }
+  });
+
+  it("knows the four ways to start a game", () => {
+    expect(startOf({ title: "A & B", system: "nes", rom: "a.nes" })).toEqual({ on: "monitor", src: "/games/emulator.html?system=nes&name=A+%26+B&rom=a.nes", own: false });
+    expect(startOf({ title: "Mine", system: "snes" })).toEqual({ on: "monitor", src: "/games/emulator.html?system=snes&name=Mine", own: true });
+    expect(startOf({ title: "Web", href: "/games/web.html" })).toEqual({ on: "monitor", src: "/games/web.html", own: false });
+    expect(startOf({ title: "Far", href: "https://example.com" })).toEqual({ on: "tab", src: "https://example.com" });
+    expect(startOf({ title: "Look" })).toBeNull();
   });
 });
 

@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { arcade, drives, runsInside } from "../src/content/arcade";
+import { arcade, startOf } from "../src/content/arcade";
 import { boardItems, dialogIds, showcases } from "../src/content/board";
 import { kidLines, playSpots } from "../src/content/playroom";
 import { caseStudyProjects, projects } from "../src/content/projects";
@@ -329,31 +329,101 @@ test.describe("play room", () => {
     expect(await picture()).toBe(rest);
   });
 
-  test("the PC lists every game, and each one starts", async ({ page }) => {
+  test("every game has a box on the shelf, a card, and a way to play", async ({ page }) => {
     await openBoard(page, "/#pc");
     const box = dialog(page, "pc");
-    await expect(box.getByRole("heading", { name: "Pick a game" })).toBeVisible();
-    await expect(box.getByRole("listitem")).toHaveCount(Math.max(drives, arcade.length));
+    await expect(box.getByRole("heading", { name: "My game shelf" })).toBeAttached();
     for (const game of arcade) {
-      if (runsInside(game)) {
-        await box.getByRole("button", { name: game.title }).click();
-        await expect(box.locator("iframe")).toHaveAttribute("src", game.href);
+      const onShelf = box.getByRole("button", { name: game.title, exact: true });
+      await onShelf.click();
+      await expect(page).toHaveURL(new RegExp(`#pc/${game.id}$`));
+      const card = box.getByRole("article", { name: game.title });
+      await expect(card.getByRole("heading", { name: game.title })).toBeVisible();
+      await expect(card).toContainText(game.synopsis);
+      for (const p of game.photos ?? []) await expect(card.getByAltText(p.alt)).toBeAttached();
+      const start = startOf(game);
+      if (start?.on === "monitor") {
+        await card.getByRole("button", { name: /^Play/ }).click();
+        await expect(box.locator("iframe")).toHaveAttribute("src", start.src);
         await box.getByRole("button", { name: "Eject" }).click();
         await expect(box.locator("iframe")).toHaveCount(0);
-        await expect(box.getByRole("button", { name: game.title })).toBeFocused();
-      } else {
-        const link = box.getByRole("link", { name: game.title });
-        await expect(link).toHaveAttribute("href", game.href);
+        await expect(card.getByRole("button", { name: /^Play/ })).toBeFocused();
+      } else if (start) {
+        const link = card.getByRole("link", { name: /^Play/ });
+        await expect(link).toHaveAttribute("href", start.src);
         await expect(link).toHaveAttribute("target", "_blank");
-        await link.focus();
-        await expect(box.locator(".pc-seen")).toContainText(game.blurb);
       }
+      await card.getByRole("button", { name: "Back to the shelf" }).click();
+      await expect(onShelf).toBeFocused();
+      await expect(page).toHaveURL(/#pc$/);
     }
     // opened from a shared link: closing it leaves people in the play room, not on the board
     await page.keyboard.press("Escape");
     await expect(box).toHaveCount(0);
     await expect(page).toHaveURL(/#play$/);
     await inView(page, "play");
+  });
+
+  test("a link to one game opens its card, and there is always a way back out", async ({ page }) => {
+    const [first, second] = arcade;
+    await openBoard(page, `/#pc/${first!.id}`);
+    const box = dialog(page, "pc"), card = box.getByRole("article");
+    await expect(card).toHaveAccessibleName(first!.title);
+    await card.getByRole("button", { name: "Back to the shelf" }).click();
+    await box.getByRole("button", { name: second!.title, exact: true }).click();
+    await page.goBack();
+    await expect(card).toHaveCount(0);
+    await box.getByRole("button", { name: second!.title, exact: true }).click();
+    await box.getByRole("button", { name: "Close" }).click();
+    await expect(box).toHaveCount(0);
+    await expect(page).toHaveURL(/#play$/);
+    // from the room: closing a card goes all the way back to the room in one go
+    await spot(page, "pc").click();
+    await box.getByRole("button", { name: first!.title, exact: true }).click();
+    await expect(card).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(box).toHaveCount(0);
+    await expect(page).toHaveURL(/#play$/);
+  });
+
+  test("the box turns around by dragging and with the arrow keys, and Reset puts it back", async ({ page }) => {
+    await openBoard(page, `/#pc/${arcade[0]!.id}`);
+    const stage = dialog(page, "pc").getByRole("group", { name: /^The box of/ });
+    const angle = () => stage.evaluate((el: HTMLElement) => el.style.getPropertyValue("--ry"));
+    const at = (await stage.boundingBox())!;
+    await page.mouse.move(at.x + at.width / 2, at.y + at.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(at.x + at.width / 2 + 100, at.y + at.height / 2, { steps: 4 });
+    await page.mouse.up();
+    await expect.poll(angle).toBe("28deg");
+    await stage.press("ArrowRight");
+    await expect.poll(angle).toBe("58deg");
+    await page.getByRole("button", { name: "Reset the box" }).click();
+    await expect.poll(angle).toBe("-32deg");
+  });
+
+  test("a console game really runs on the monitor", async ({ page }) => {
+    test.slow();
+    const game = arcade.find((g) => g.rom)!;
+    await openBoard(page, `/#pc/${game.id}`);
+    const failed: string[] = [];
+    page.on("response", (r) => { if (r.status() >= 400) failed.push(r.url()); });
+    // everything comes from this site; only on localhost does EmulatorJS also ask whether there is a newer version of itself
+    page.on("request", (r) => { if (/^https?:/.test(r.url()) && new URL(r.url()).origin !== new URL(page.url()).origin && !r.url().endsWith("/version.json")) failed.push(r.url()); });
+    await dialog(page, "pc").getByRole("button", { name: "Play", exact: true }).click();
+    const frame = page.frameLocator('dialog[data-dialog="pc"] iframe');
+    const started = () => page.frames().at(-1)!.evaluate(() => (window as unknown as { EJS_emulator?: { started?: boolean } }).EJS_emulator?.started === true).catch(() => false);
+    await expect.poll(started, { timeout: 45_000 }).toBe(true);
+    await expect(frame.locator("canvas").first()).toBeVisible();
+    expect(failed).toEqual([]);
+  });
+
+  test("a game that may not be shared asks for the player's own file", async ({ page }) => {
+    await page.goto("/games/emulator.html?system=nes&name=My+Game");
+    await expect(page.getByRole("heading", { name: "My Game" })).toBeVisible();
+    await page.getByLabel("Choose file").setInputFiles(`public/games/roms/${arcade.find((g) => g.rom)!.rom}`);
+    await expect(page.locator("#own")).toBeHidden();
+    await expect(page.locator("#game canvas").first()).toBeVisible({ timeout: 45_000 });
   });
 
   test("turning the phone or resizing the window keeps the same view", async ({ page }) => {
@@ -497,7 +567,7 @@ test.describe("accessibility and SEO", () => {
     await expect(dialog(page, "about")).toBeVisible();
   });
 
-  for (const path of ["/", "/#play", ...dialogIds.map((id) => `/#${id}`), "/everything", `/projects/${caseStudyProjects[0]!.slug}`, "/nope"]) {
+  for (const path of ["/", "/#play", ...dialogIds.map((id) => `/#${id}`), `/#pc/${arcade[0]!.id}`, "/everything", `/projects/${caseStudyProjects[0]!.slug}`, "/nope"]) {
     test(`no WCAG A/AA violations on ${path}`, async ({ browser }) => {
       // Reduced motion shows the final state at once, so contrast is measured on what people read.
       const context = await browser.newContext({ reducedMotion: "reduce" });
@@ -528,7 +598,7 @@ test.describe("accessibility and SEO", () => {
     expect((await request.get("/robots.txt")).ok()).toBe(true);
   });
 
-  for (const path of ["/", "/#play", "/#pc", "/#me", "/#life", "/#contact", "/everything", `/projects/${caseStudyProjects[0]!.slug}`]) {
+  for (const path of ["/", "/#play", "/#pc", `/#pc/${arcade[0]!.id}`, "/#me", "/#life", "/#contact", "/everything", `/projects/${caseStudyProjects[0]!.slug}`]) {
     test(`no sideways scrolling on ${path}`, async ({ page }) => {
       await page.goto(path);
       const over = await page.evaluate(() => {

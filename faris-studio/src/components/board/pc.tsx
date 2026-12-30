@@ -1,86 +1,94 @@
 "use client";
 
-import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import { arcade, drives, runsInside, type ArcadeGame } from "@/content/arcade";
+import { arcade, type ArcadeGame } from "@/content/arcade";
 import { playSound } from "@/lib/sound";
+import { useDialogPage } from "@/lib/use-hash-dialog";
+import { Cover } from "./game-box";
+import { GameCard } from "./game-card";
 
-const Floppy = () => (
-  <svg viewBox="0 0 16 12" shapeRendering="crispEdges" aria-hidden="true">
-    <path fill="#0b1c2c" d="M0 0h16v12H0z" />
-    <path fill="#3fb0a4" d="M3 1h9v1h1v9H3z" />
-    <path fill="#dff7ea" d="M5 1h5v3H5zM5 6h6v4H5z" />
-    <path fill="#0b1c2c" d="M8 1h1v2H8zM6 7h4v1H6zM6 9h3v0H6z" />
-  </svg>
-);
+function Shelf({ last, onPick }: { last: string; onPick: (game: ArcadeGame) => void }) {
+  return (
+    <div className="g-shelf">
+      <h2 className="sr-only">My game shelf</h2>
+      <ul>
+        {arcade.map((g) => (
+          <li key={g.id}>
+            <button type="button" aria-label={g.title} autoFocus={g.id === last} onClick={() => onPick(g)}>
+              <Cover game={g} />
+              <span className="g-tag">{g.short ?? g.title}</span>
+            </button>
+          </li>
+        ))}
+        <li className="g-soon"><span>More games soon</span></li>
+      </ul>
+    </div>
+  );
+}
 
-/** The monitor, close up. Lists every game in src/content/arcade.ts; games in public/games/ run right here on the glass. */
+/** The monitor, close up: a shelf with every game in src/content/arcade.ts. Take a box out, turn it around, play it right here. */
 export function RetroPc() {
-  const [seen, setSeen] = useState<ArcadeGame | undefined>(arcade[0]);
-  const [running, setRunning] = useState<ArcadeGame | null>(null);
-  /** The game that was just ejected gets the focus back. */
-  const [last, setLast] = useState<string | null>(null);
+  const { page, turn, back } = useDialogPage();
+  const game = arcade.find((g) => g.id === page);
+  /** What is on the glass, and which game it belongs to: going back in the browser also switches it off. */
+  const [running, setRunning] = useState<{ id: string; src: string } | null>(null);
+  const [ejected, setEjected] = useState(false);
+  const [last, setLast] = useState("");
   const frame = useRef<HTMLIFrameElement>(null);
-  const empty = Math.max(0, drives - arcade.length);
+  const on = running && running.id === game?.id ? running : null;
 
   useEffect(() => {
-    frame.current?.focus();
-  }, [running]);
+    if (on) frame.current?.focus();
+  }, [on]);
 
-  const start = (game: ArcadeGame) => {
-    playSound("boot");
-    setLast(game.id);
-    setRunning(game);
+  const pick = (g: ArcadeGame) => {
+    playSound("paper");
+    setLast(g.id);
+    setRunning(null);
+    setEjected(false);
+    turn(g.id);
   };
 
   return (
     <div className="pc" data-panel>
       <div className="pc-case">
-        <div className="pc-glass" data-running={running !== null}>
-          {running ? (
-            <iframe ref={frame} src={running.href} title={running.title} allow="autoplay; fullscreen; gamepad" />
+        <div className="pc-glass" data-running={on !== null}>
+          {on && game ? (
+            <iframe ref={frame} src={on.src} title={game.title} allow="autoplay; fullscreen; gamepad" />
+          ) : game ? (
+            <GameCard
+              key={game.id}
+              game={game}
+              focusPlay={ejected}
+              onBack={() => {
+                playSound("tap");
+                setLast(game.id);
+                back();
+              }}
+              onPlay={(src) => {
+                playSound("boot");
+                setRunning({ id: game.id, src });
+              }}
+            />
           ) : (
-            <div className="pc-menu">
-              <h2>Pick a game</h2>
-              <div className="pc-seen" aria-hidden="true">
-                {seen?.picture ? <Image key={seen.id} src={seen.picture} alt="" width={128} height={96} unoptimized loading="eager" /> : <Floppy />}
-                <p>{seen?.blurb}</p>
-              </div>
-              <ol>
-                {arcade.map((g) => {
-                  const watch = { onPointerEnter: () => setSeen(g), onFocus: () => setSeen(g) };
-                  const row = (
-                    <>
-                      <strong>{g.title}</strong>
-                      <span className="sr-only">. {g.blurb}</span>
-                    </>
-                  );
-                  return (
-                    <li key={g.id}>
-                      {runsInside(g) ? (
-                        <button type="button" autoFocus={g.id === last} {...watch} onClick={() => start(g)}>{row}</button>
-                      ) : (
-                        <a href={g.href} target="_blank" rel="noopener noreferrer" {...watch}>
-                          {row}
-                          <span className="sr-only"> (opens in a new tab)</span>
-                        </a>
-                      )}
-                    </li>
-                  );
-                })}
-                {Array.from({ length: empty }, (_, i) => <li key={`empty-${i}`} className="pc-empty">Insert disk</li>)}
-              </ol>
-              <p className="pc-tip">More games coming soon<span className="pc-caret" aria-hidden="true" /></p>
-            </div>
+            <Shelf last={last} onPick={pick} />
           )}
           <div className="pc-lines" aria-hidden="true" />
         </div>
         <div className="pc-chin">
           <span className="pc-badge">Faris 486</span>
-          {running ? (
+          {on ? (
             <>
-              <a href={running.href} target="_blank" rel="noopener noreferrer">Full size<span className="sr-only"> (opens in a new tab)</span></a>
-              <button type="button" onClick={() => setRunning(null)}>Eject</button>
+              <a href={on.src} target="_blank" rel="noopener noreferrer">Full size<span className="sr-only"> (opens in a new tab)</span></a>
+              <button
+                type="button"
+                onClick={() => {
+                  setEjected(true);
+                  setRunning(null);
+                }}
+              >
+                Eject
+              </button>
             </>
           ) : null}
           <span className="pc-led" aria-hidden="true" />
