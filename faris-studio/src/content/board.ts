@@ -103,7 +103,7 @@ export const showcases: Showcase[] = [
     title: "Nexus Body Chronicles",
     kind: "My biggest game",
     image: { src: "/board/show-nexus.webp", alt: "Heroes ride a mechanical owl over a bright world inside the human body", width: 760, height: 650 },
-    caption: "2026, playable alpha",
+    caption: "Nexus Body Chronicles",
     body: [
       ["An ", ["anime fighting adventure", "red"], " set inside the human body. Guardians of the heart, lungs and cells fight germs, and players pick up healthy habits on the way."],
       ["Made for ages 9 to 14, in English and Malay. ", ["I design, code and test it on my own.", "teal"]],
@@ -118,7 +118,7 @@ export const showcases: Showcase[] = [
     title: "Tahoo",
     kind: "Classroom game",
     image: { src: "/board/show-tahoo.webp", alt: "Olli the blue owl beside a yellow quiz pad with four answer buttons", width: 760, height: 729 },
-    caption: "2026, in Malay",
+    caption: "Tahoo Education App",
     body: [
       ["A ", ["live quiz game", "red"], " for Malaysian classrooms. The teacher opens a room, students join with a six-digit code, and Olli the owl keeps them company."],
       [["2,428 questions", "gold"], " in 90 sets, for a class of up to 40 or just one student practising alone."],
