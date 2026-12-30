@@ -2,38 +2,42 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type MouseEvent } from "react";
 import { artSize, boardItems, type BoardItem, type DialogId } from "@/content/board";
 import { site } from "@/content/site";
 import { useReducedMotionPreference } from "@/lib/motion-preference";
 import { playSound, setSoundOn, useSoundOn } from "@/lib/sound";
 import { useHashDialog } from "@/lib/use-hash-dialog";
+import { hashOf, useRooms, viewOf } from "@/lib/use-rooms";
 import { MotionToggle } from "../motion-toggle";
 import { Bowl } from "./bowl";
+import { Bubble, useBubble, type Spot } from "./bubble";
 import { BoardDialog } from "./dialogs";
+import { PlayRoom } from "./play-room";
 import { useRing } from "./use-ring";
 
 type Stage = "wait" | "dim" | "lit";
-interface Bubble {
-  key: number;
-  text: string;
-  style: CSSProperties;
-  flip: { wide: boolean; tall: boolean };
-}
+type Pin = Pick<BoardItem, "art" | "wide" | "tall">;
 
 /** Speech bubble position: beside the item, turned inwards near the right edge. */
-function bubbleFor(item: Pick<BoardItem, "art" | "wide" | "tall">, text: string, key: number): Bubble {
-  const [iw, ih] = artSize(item.art);
+function beside({ art, wide, tall }: Pin): [Spot, Spot] {
+  const [iw, ih] = artSize(art);
   const at = (p: BoardItem["wide"], limit: number) => {
     if (!p) return { x: 0, y: 0, flip: false };
     const [x, y, w] = p, flip = x + w > limit;
     return { x: x + w * (flip ? 0.3 : 0.7), y: y + ((w * ih) / iw) * 0.45, flip };
   };
-  const wide = at(item.wide, 1000), tall = at(item.tall, 200);
-  return { key, text, flip: { wide: wide.flip, tall: tall.flip }, style: { "--x": wide.x, "--y": wide.y, "--mx": tall.x, "--my": tall.y } as CSSProperties };
+  return [at(wide, 1000), at(tall, 200)];
 }
 
-function Pinned({ item, onOpen, onQuip }: { item: BoardItem; onOpen: (id: DialogId) => void; onQuip: (item: BoardItem, text: string) => void }) {
+interface PinnedProps {
+  item: BoardItem;
+  onOpen: (id: DialogId) => void;
+  onQuip: (item: BoardItem, text: string) => void;
+  onPlay: (e: MouseEvent<HTMLAnchorElement>) => void;
+}
+
+function Pinned({ item, onOpen, onQuip, onPlay }: PinnedProps) {
   const [w, h] = artSize(item.art);
   const { action, wide, tall } = item;
   const cls = `b-item${item.late ? " b-late" : ""}${tall ? "" : " b-wide-only"}`;
@@ -45,6 +49,7 @@ function Pinned({ item, onOpen, onQuip }: { item: BoardItem; onOpen: (id: Dialog
   const img = <Image src={`/board/${item.art}.webp`} alt="" width={w} height={h} unoptimized loading="eager" draggable={false} />;
 
   if (action.type === "none") return <span aria-hidden="true" className={cls} style={style}>{img}</span>;
+  if (action.type === "room") return <a href="#play" aria-label={item.label} className={cls} style={style} data-item={item.art} onClick={onPlay}>{img}</a>;
   if (action.type === "link")
     return action.external ? (
       <a href={action.href} target="_blank" rel="noopener noreferrer" aria-label={`${item.label}, opens in a new tab`} className={cls} style={style} data-item={item.art}>{img}</a>
@@ -71,17 +76,19 @@ export function Board() {
   const soundOn = useSoundOn();
   const room = useRef<HTMLDivElement>(null);
   const [stage, setStage] = useState<Stage>("wait");
-  const [bubble, setBubble] = useState<Bubble | null>(null);
-  const bubbleTimer = useRef(0);
+  const { said, say: speak, hush } = useBubble();
   const { current, open, close } = useHashDialog();
-  const { ringing, stop } = useRing({ busy: current !== null, enabled: stage === "lit" && !reduced });
+  const { pan, view, between, go, panProps } = useRooms(reduced);
+  const { ringing, stop } = useRing({ busy: current !== null || view === "play", enabled: stage === "lit" && !reduced });
 
   // 1. blank  2. the room in shade  3. the sun comes in
   useEffect(() => {
     let dead = false;
     const timers: number[] = [];
     const wait = (ms: number) => new Promise<void>((ok) => timers.push(window.setTimeout(ok, ms)));
-    const images = [...(room.current?.querySelectorAll("img") ?? [])].map((i) => i.decode().catch(() => undefined));
+    // only the view people land on has to be ready; the other one loads behind it
+    const first = viewOf(window.location.hash) ?? "board";
+    const images = [...(room.current?.querySelectorAll<HTMLImageElement>(`#${first} img`) ?? [])].map((i) => i.decode().catch(() => undefined));
     const settled = Promise.race([Promise.all([...images, reduced ? undefined : wait(450)]), wait(5_000)]);
     void settled.then(async () => {
       if (dead) return;
@@ -97,21 +104,28 @@ export function Board() {
     };
   }, [reduced]);
 
-  const say = useCallback((item: Pick<BoardItem, "art" | "wide" | "tall">, text: string) => {
-    window.clearTimeout(bubbleTimer.current);
-    setBubble((b) => bubbleFor(item, text, (b?.key ?? 0) + 1));
-    bubbleTimer.current = window.setTimeout(() => setBubble(null), 2_200);
-  }, []);
-  useEffect(() => () => window.clearTimeout(bubbleTimer.current), []);
+  const say = useCallback((item: Pin, text: string) => speak(text, ...beside(item)), [speak]);
 
   const show = useCallback(
     (id: DialogId) => {
       stop();
-      playSound(id === "contact" ? "pickup" : "paper");
-      setBubble(null);
+      playSound(id === "contact" ? "pickup" : id === "pc" ? "boot" : "paper");
+      hush();
       open(id);
     },
-    [open, stop],
+    [hush, open, stop],
+  );
+
+  /** Signs and the GAMES note are plain links, so they also work before the script has loaded. */
+  const walk = useCallback(
+    (to: "board" | "play") => (e: MouseEvent<HTMLAnchorElement>) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      stop();
+      playSound("tap");
+      go(to, { step: true });
+    },
+    [go, stop],
   );
 
   const onFed = useCallback(
@@ -123,37 +137,40 @@ export function Board() {
   );
 
   const [pw, ph] = artSize("phone"), [cw, ch] = artSize("contact");
-  const [bw, bh] = artSize("board-wide"), [tw, th] = artSize("board-tall");
+  const [bw, bh] = artSize("board-wide"), [tw, th] = artSize("board-tall"), [sw, sh] = artSize("toplay");
 
   return (
-    <div ref={room} className="b-room" data-stage={stage}>
-      <div className="b-wall" aria-hidden="true" />
-      <main id="main" tabIndex={-1} className="b-stage">
+    <div ref={room} className="b-room" data-stage={stage} data-view={view} data-between={between}>
+      <main id="main" ref={pan} tabIndex={-1} className="b-pan" {...panProps}>
         <h1 className="sr-only">
           {site.name}: {site.roles.join(", ")}
         </h1>
-        <div className="b-desk" aria-hidden="true" />
-        <Image src="/board/board-wide.webp" alt="" width={bw} height={bh} unoptimized loading="eager" className="b-board b-board-wide" />
-        <Image src="/board/board-tall.webp" alt="" width={tw} height={th} unoptimized loading="eager" className="b-board b-board-tall" />
-        {boardItems.map((item, i) => (
-          <Pinned key={`${item.art}-${i}`} item={item} onOpen={show} onQuip={say} />
-        ))}
-        <button type="button" className="b-phone b-late" data-ringing={ringing} aria-label="Contact me" aria-haspopup="dialog" onClick={() => show("contact")}>
-          <Image src="/board/phone.webp" alt="" width={pw} height={ph} unoptimized loading="eager" />
-          <Image src="/board/contact.webp" alt="" width={cw} height={ch} unoptimized loading="eager" className="b-phone-note" />
-        </button>
-        <Bowl paused={current !== null} onFed={onFed} />
+        <section id="board" tabIndex={-1} aria-label="Pinboard" className="b-view" data-moving={view === "board" || between}>
+          <div className="b-wall" aria-hidden="true" />
+          <div className="b-stage">
+            <div className="b-desk" aria-hidden="true" />
+            <Image src="/board/board-wide.webp" alt="" width={bw} height={bh} unoptimized loading="eager" className="b-board b-board-wide" />
+            <Image src="/board/board-tall.webp" alt="" width={tw} height={th} unoptimized loading="eager" className="b-board b-board-tall" />
+            {boardItems.map((item, i) => (
+              <Pinned key={`${item.art}-${i}`} item={item} onOpen={show} onQuip={say} onPlay={walk("play")} />
+            ))}
+            <button type="button" className="b-phone b-late" data-ringing={ringing} aria-label="Contact me" aria-haspopup="dialog" onClick={() => show("contact")}>
+              <Image src="/board/phone.webp" alt="" width={pw} height={ph} unoptimized loading="eager" />
+              <Image src="/board/contact.webp" alt="" width={cw} height={ch} unoptimized loading="eager" className="b-phone-note" />
+            </button>
+            <Bowl paused={current !== null || (view === "play" && !between)} onFed={onFed} />
+            <a href="#play" className="b-item b-late b-toplay" data-item="toplay" aria-label="To the play room" onClick={walk("play")} style={{ "--x": 1300, "--y": 236, "--w": 130, "--mx": 285, "--my": 654, "--mw": 98, zIndex: 9 } as CSSProperties}>
+              <Image src="/board/toplay.webp" alt="" width={sw} height={sh} unoptimized loading="eager" draggable={false} />
+            </a>
+          </div>
+          <div className="b-leaf" aria-hidden="true"><div /></div>
+          <div className="b-dim" aria-hidden="true" />
+          <div className="b-light" aria-hidden="true" />
+          <Bubble said={said} />
+        </section>
+        <PlayRoom awake={stage === "lit" && current === null && (view === "play" || between)} onPc={() => show("pc")} onBoard={walk("board")} />
       </main>
-      <div className="b-leaf" aria-hidden="true"><div /></div>
-      <div className="b-dim" aria-hidden="true" />
-      <div className="b-light" aria-hidden="true" />
       <div className="b-over">
-        {bubble ? (
-          <span key={bubble.key} aria-hidden="true" className="b-bubble" data-flip={bubble.flip.wide} data-flip-tall={bubble.flip.tall} style={bubble.style}>
-            <span>{bubble.text}</span>
-          </span>
-        ) : null}
-        <span className="sr-only" role="status">{bubble?.text ?? ""}</span>
         <footer className="b-foot">
           <p>© {new Date().getFullYear()} All Rights Reserved</p>
           <div>
@@ -163,7 +180,7 @@ export function Board() {
         </footer>
       </div>
       <div className="b-cover" aria-hidden="true"><p>© {new Date().getFullYear()} All Rights Reserved</p></div>
-      {current ? <BoardDialog key={current} id={current} onClose={close} go={show} /> : null}
+      {current ? <BoardDialog key={current} id={current} onClose={() => close(hashOf(view))} go={show} /> : null}
     </div>
   );
 }

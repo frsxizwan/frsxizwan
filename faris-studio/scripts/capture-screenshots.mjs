@@ -49,6 +49,9 @@ await shoot({ ...desktop, deviceScaleFactor: 1 }, "/everything", "05-everything"
 await shoot({ ...desktop, deviceScaleFactor: 1 }, "/projects/soc-sentinel", "06-case-study", { fullPage: true });
 await shoot(phone, "/", "07-board-phone");
 await shoot(phone, "/#life", "08-photos-phone");
+await shoot(desktop, "/#play", "09-play-room");
+await shoot(desktop, "/#pc", "10-retro-pc");
+await shoot(phone, "/#play", "11-play-room-phone");
 
 const preview = await shoot({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 2 }, "/");
 await sharp(preview).resize(1200, 630).jpeg({ quality: 86, mozjpeg: true }).toFile(new URL("../src/app/opengraph-image.jpg", import.meta.url).pathname);

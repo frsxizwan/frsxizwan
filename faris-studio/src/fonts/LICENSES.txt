@@ -6,4 +6,6 @@ Copyright (c) 2010, Kimberly Geswein (kimberlygeswein.com)
 Copyright 2021 The Pixelify Sans Project Authors (https://github.com/eifetx/Pixelify-Sans)
 == bricolage-grotesque
 Copyright 2022 The Bricolage Grotesque Project Authors (https://github.com/ateliertriay/bricolage)
-All four fonts: SIL Open Font License 1.1, https://openfontlicense.org
+== vt323
+Copyright 2011, The VT323 Project Authors (peter.hull@oikoi.com)
+All five fonts: SIL Open Font License 1.1, https://openfontlicense.org

@@ -20,7 +20,7 @@ const only = new Set(process.argv.slice(2));
 const { pieces } = await import(pathToFileURL(join(here, "pieces.mjs")));
 const jobs = pieces.filter((p) => !only.size || only.has(p.name));
 
-const TYPES = { ".html": "text/html", ".js": "text/javascript", ".webp": "image/webp", ".png": "image/png", ".svg": "image/svg+xml", ".woff2": "font/woff2" };
+const TYPES = { ".html": "text/html", ".js": "text/javascript", ".webp": "image/webp", ".png": "image/png", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".json": "application/json" };
 const root = join(here, "..");
 const server = createServer((req, res) => {
   const file = join(root, normalize(new URL(req.url, "http://x").pathname));
@@ -37,6 +37,12 @@ const work = async (job) => {
   page.on("pageerror", (e) => console.error(job.name, e.message));
   await page.goto(`${base}stage.html`);
   if (job.module) await page.evaluate((m) => import(m), `./${job.module}`);
+  if (job.json) {
+    const data = await page.evaluate(`${job.json}`);
+    writeFileSync(join(here, `../src/content/${job.name}.json`), `${JSON.stringify(data)}\n`);
+    await page.close();
+    return console.log(job.name.padEnd(18), "positions");
+  }
   let png;
   if (job.draw) {
     const url = await page.evaluate(async (code) => (await new Function(`return (async () => { ${code} })()`)()).toDataURL("image/png"), job.draw);

@@ -18,6 +18,7 @@
   --font-display: var(--font-passion), "Arial Black", system-ui, sans-serif;
   --font-hand: var(--font-grace), "Comic Sans MS", cursive;
   --font-pixel: var(--font-pixelify), ui-monospace, monospace;
+  --font-terminal: var(--font-vt323), ui-monospace, monospace;
   --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 }
 
