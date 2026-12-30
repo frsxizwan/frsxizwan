@@ -214,9 +214,9 @@ export const me = {
 export const aboutCard = {
   title: "What I do",
   body: [
-    ["By day I work on ", ["Sihat AI", "red"], " at COEXRT.AI: a health kiosk with AI check-ups, live consultations and VR."],
-    ["By night I build ", ["games, websites and security tools", "teal"], "."],
-    ["I studied ", ["cybersecurity", "gold"], ", and I like knowing how things break before someone else finds out."],
+    ["I love making things people can ", ["play with", "red"], ": games, websites and AI apps, from the first sketch to the last bug."],
+    ["I studied ", ["cybersecurity", "teal"], ", so I also like knowing how things break before someone else finds out."],
+    ["My hope? That some kid opens one of my games and wonders ", ["how it was made", "gold"], ", just like I did."],
   ] as Run[][],
 };
 
@@ -230,7 +230,7 @@ export interface Photo {
 }
 
 export const workPhotos: Photo[] = [
-  { src: "/photos/sihat-ai.webp", alt: "Faris standing with arms folded inside a Sihat AI Smart Wellness Hub kiosk", caption: "The Sihat AI kiosk. My day job at COEXRT.AI." },
+  { src: "/photos/sihat-ai.webp", alt: "Faris standing with arms folded inside a Sihat AI Smart Wellness Hub kiosk", caption: "The Sihat AI kiosk I worked on at COEXRT.AI." },
   { src: "/photos/kesuma.webp", alt: "Faris smiling with a thumbs up at the Ministry of Human Resources booth", caption: "Showing Sihat AI at the Ministry of Human Resources (KESUMA) booth." },
   { src: "/board/intel.webp", alt: "Faris in front of the Intel sign in Bayan Lepas", caption: "Intel, through Sophic Automation. I supported Intel engineers across Asia and clients around the world." },
 ];
@@ -241,6 +241,7 @@ export const artPhotos: Photo[] = [
   { src: "/photos/mural-paris.webp", size: [960, 1500], alt: "Black line drawing of the Eiffel Tower standing on a ribbon that says France", caption: "The Eiffel Tower. Another mural from MRSM." },
   { src: "/photos/sketch-itachi.webp", size: [1200, 1500], alt: "Pen drawing of Itachi in a high-collared cloak with red clouds, a crow landing beside his head", caption: "Itachi from Naruto. Fan art, black and red pen." },
   { src: "/photos/sketch-nezuko.webp", size: [1200, 1500], alt: "Small, round drawing of Nezuko with a bamboo mouthpiece, frowning with both fists in the air", caption: "A tiny angry Nezuko from Demon Slayer. Fan art." },
+  { src: "/photos/stickers.webp", size: [1200, 1800], alt: "Sheet of 15 stickers with small, round heads of Demon Slayer characters, all of them teary-eyed", caption: "The Demon Slayer crew, having a bad day. Fan art stickers." },
   { src: "/photos/raptor.webp", size: [1500, 963], alt: "Green striped velociraptor with its mouth open, drawn in marker on a cardboard box next to the words Raptor Lake", caption: "A raptor on a cardboard box. Two minutes, just for fun." },
   { src: "/photos/profile.webp", alt: "Cartoon portrait of Faris smiling, in a dark jacket and a chain, in front of a red circle", caption: "My profile picture." },
 ];

@@ -139,7 +139,7 @@ function AboutDialog({ go }: { go: (id: DialogId) => void }) {
         {site.roles.map((r) => <li key={r}>{r}</li>)}
       </ul>
       <div className="d-actions">
-        <button type="button" className="d-tag" onClick={() => go("work")}><span>See me at work</span></button>
+        <button type="button" className="d-tag" onClick={() => go("start")}><span>How I started</span></button>
         {site.resumePdf ? <Tag href={site.resumePdf} quiet>Resume</Tag> : null}
         <Tag href="/everything" quiet>Everything</Tag>
       </div>

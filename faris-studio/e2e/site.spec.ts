@@ -191,6 +191,17 @@ test.describe("board: clicking things", () => {
     }
   });
 
+  test("what I do says what I love and hope for, and leads to the story", async ({ page }) => {
+    await openBoard(page);
+    await item(page, "about").click();
+    const card = dialog(page, "about");
+    await expect(card).toContainText("My hope?");
+    await expect(card).not.toContainText(/coexrt|sihat/i);
+    await card.getByRole("button", { name: "How I started" }).click();
+    await expect(dialog(page, "start")).toBeVisible();
+    await expect(dialog(page, "about")).toHaveCount(0);
+  });
+
   test("small me tells how it started, and leads to the art and the games", async ({ page }) => {
     await openBoard(page);
     await item(page, "small").click();
