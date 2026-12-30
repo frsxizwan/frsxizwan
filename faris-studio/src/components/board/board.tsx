@@ -174,14 +174,14 @@ export function Board() {
       </main>
       <div className="b-over">
         <footer className="b-foot">
-          <p>© {new Date().getFullYear()} All Rights Reserved</p>
+          <p>© {site.copyrightYear} All Rights Reserved</p>
           <div>
             <button type="button" className="switch" aria-pressed={soundOn} onClick={() => setSoundOn(!soundOn)}>Sound</button>
             <MotionToggle />
           </div>
         </footer>
       </div>
-      <div className="b-cover" aria-hidden="true"><p>© {new Date().getFullYear()} All Rights Reserved</p></div>
+      <div className="b-cover" aria-hidden="true"><p>© {site.copyrightYear} All Rights Reserved</p></div>
       {current ? <BoardDialog key={current} id={current} onClose={() => close(hashOf(view))} go={show} /> : null}
     </div>
   );

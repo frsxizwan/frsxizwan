@@ -206,6 +206,19 @@ test.describe("board: clicking things", () => {
     await expect(dialog(page, "about")).toHaveCount(0);
   });
 
+  test("the copyright year stays the same after New Year, without errors", async ({ page }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    await page.clock.setSystemTime(new Date("2031-01-02T04:00:00Z"));
+    for (const path of ["/", "/everything"]) {
+      await page.goto(path);
+      await expect(page.getByText(`© ${site.copyrightYear}`).last()).toBeAttached();
+      await expect(page.getByText(/© 20(?!20)\d\d.*All Rights/)).toHaveCount(0);
+      await page.waitForLoadState("networkidle");
+    }
+    expect(errors).toEqual([]);
+  });
+
   test("no page mentions AI outside the work history", async ({ page }) => {
     for (const path of ["/", "/everything", ...caseStudyProjects.map((p) => `/projects/${p.slug}`)]) {
       await page.goto(path);

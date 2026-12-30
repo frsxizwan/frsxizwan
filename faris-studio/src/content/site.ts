@@ -10,6 +10,9 @@ export const site = {
     "Faris Izwan makes games, websites and security tools in Malaysia. Click around the pinboard to play, look and say hi.",
   location: "Penang, Malaysia",
 
+  /** The year in the copyright line. Fixed on purpose: it does not follow the calendar. */
+  copyrightYear: 2020,
+
   /** Canonical URL. Set NEXT_PUBLIC_SITE_URL to override it, for example after buying a domain. */
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://faris-studio-omega.vercel.app",
 

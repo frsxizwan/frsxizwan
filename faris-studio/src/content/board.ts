@@ -243,6 +243,7 @@ export const artPhotos: Photo[] = [
   { src: "/photos/sketch-itachi.webp", size: [1200, 1500], alt: "Pen drawing of Itachi in a high-collared cloak with red clouds, a crow landing beside his head", caption: "Itachi from Naruto. Fan art, black and red pen." },
   { src: "/photos/sketch-nezuko.webp", size: [1200, 1500], alt: "Small, round drawing of Nezuko with a bamboo mouthpiece, frowning with both fists in the air", caption: "A tiny angry Nezuko from Demon Slayer. Fan art." },
   { src: "/photos/stickers.webp", size: [1200, 1800], alt: "Sheet of 15 stickers with small, round heads of Demon Slayer characters, all of them teary-eyed", caption: "The Demon Slayer crew, having a bad day. Fan art stickers." },
+  { src: "/photos/beat-blake.webp", size: [1600, 900], alt: "Character sheet in pencil style: a grinning hero with spiky hair, a heart on his armour and a cape, seen from the front, turned, from the side and full length", caption: "Beat Blake, the heart hero of my game Nexus Body Chronicles. I started on the idea in 2021." },
   { src: "/photos/raptor.webp", size: [1500, 963], alt: "Green striped velociraptor with its mouth open, drawn in marker on a cardboard box next to the words Raptor Lake", caption: "A raptor on a cardboard box. Two minutes, just for fun." },
   { src: "/photos/profile.webp", alt: "Cartoon portrait of Faris smiling, in a dark jacket and a chain, in front of a red circle", caption: "My profile picture." },
 ];
