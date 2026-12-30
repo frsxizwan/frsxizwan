@@ -676,7 +676,7 @@ test("a changed picture gets a new address, so nobody is shown a saved old one",
   });
 
   await openBoard(page);
-  await item(page, "about").click();
+  await Promise.all([page.waitForRequest(/\/audio\//), item(page, "about").click()]);
   for (const path of ["/#me", "/#work", "/#life", "/#art", "/#start", "/#contact", "/#nexus", "/#tahoo", "/#play", "/#pc/nexus"]) {
     await page.goto("about:blank");
     await page.goto(path, { waitUntil: "networkidle" });

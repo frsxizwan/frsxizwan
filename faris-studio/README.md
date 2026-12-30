@@ -153,6 +153,7 @@ To rebuild:
 node art/render.mjs              # all artwork, or name pieces: node art/render.mjs nexus tahoo
 python3 art/photos.py <folder>   # crops of Faris's photos (originals are not in the repository)
 python3 art/drawings.py <folder> # clean prints of Faris's murals and the raptor, from phone photos
+python3 art/sign.py <signature>    # last: a tiny, bent mark on each picture (never the real signature)
 python3 art/sfx.py               # phone ring, pick-up, tap, paper, reveal, PC start-up and hop sounds
 ```
 
