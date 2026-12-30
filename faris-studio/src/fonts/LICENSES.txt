@@ -1,0 +1,9 @@
+== passion-one
+Copyright (c) 2011 Fontstage (info@fontstage.com), with Reserved Font Names, 'Passion'
+== covered-by-your-grace
+Copyright (c) 2010, Kimberly Geswein (kimberlygeswein.com)
+== pixelify-sans
+Copyright 2021 The Pixelify Sans Project Authors (https://github.com/eifetx/Pixelify-Sans)
+== bricolage-grotesque
+Copyright 2022 The Bricolage Grotesque Project Authors (https://github.com/ateliertriay/bricolage)
+All four fonts: SIL Open Font License 1.1, https://openfontlicense.org

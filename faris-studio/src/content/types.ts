@@ -1,8 +1,7 @@
-export type CategoryId = "cybersecurity" | "ai-software" | "creative";
+export type CategoryId = "games" | "websites" | "security" | "ai";
 
 export interface Category {
   id: CategoryId;
-  index: string;
   title: string;
   summary: string;
 }
@@ -40,12 +39,11 @@ export interface Project {
   repo?: string;
   /** Set when the source is not public. The detail page says so instead of linking. */
   privateSource?: boolean;
+  /** Where people can use it. */
   demo?: string;
+  /** Button text for `demo`, e.g. "Play now". */
+  demoLabel?: string;
   cover?: Screenshot;
-  /** Show in the "Case studies" strip on the home page. */
-  featured?: boolean;
-  /** Placeholder cards render as clearly-labelled empty slots and get no detail page. */
-  placeholder?: boolean;
   /** Omit to render a card without a detail page (e.g. work in progress). */
   caseStudy?: {
     problem: string;

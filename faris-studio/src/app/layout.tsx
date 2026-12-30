@@ -1,24 +1,21 @@
 import type { Metadata, Viewport } from "next";
-import { GeistMono } from "geist/font/mono";
-import { GeistSans } from "geist/font/sans";
 import type { ReactNode } from "react";
-import { Footer } from "@/components/footer";
-import { Header } from "@/components/header";
-import { MotionProvider } from "@/components/motion-provider";
 import { site } from "@/content/site";
 import { motionBootScript } from "@/lib/motion-preference";
+import { fontVariables } from "./fonts";
 import "./globals.css";
+import "./board.css";
 
-const title = `${site.name} — ${site.roles.join(" · ")}`;
+const title = `${site.name}: games, AI and security`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
-  title: { default: title, template: `%s — ${site.studio}` },
+  title: { default: title, template: `%s | ${site.name}` },
   description: site.description,
   applicationName: site.studio,
   authors: [{ name: site.name, url: site.links.github }],
   creator: site.name,
-  keywords: ["Faris Izwan", "cybersecurity", "SOC", "threat detection", "AI product development", "creative technology", "portfolio"],
+  keywords: ["Faris Izwan", "cybersecurity", "SOC", "threat detection", "AI products", "game developer", "Malaysia", "portfolio"],
   alternates: { canonical: "/" },
   openGraph: {
     type: "website",
@@ -33,8 +30,9 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#070b14",
-  colorScheme: "dark",
+  themeColor: "#24403f",
+  colorScheme: "light",
+  viewportFit: "cover",
 };
 
 const personJsonLd = {
@@ -50,7 +48,7 @@ const personJsonLd = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`${GeistSans.variable} ${GeistMono.variable}`} suppressHydrationWarning>
+    <html lang="en" className={fontVariables} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: motionBootScript }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }} />
@@ -58,17 +56,11 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body>
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-fg focus:px-5 focus:py-3 focus:text-sm focus:font-medium focus:text-ink"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:bg-fg focus:px-5 focus:py-3 focus:font-semibold focus:text-ink"
         >
           Skip to content
         </a>
-        <MotionProvider>
-          <Header />
-          <main id="main" tabIndex={-1} className="outline-none">
-            {children}
-          </main>
-          <Footer />
-        </MotionProvider>
+        {children}
       </body>
     </html>
   );

@@ -1,0 +1,15 @@
+import Link from "next/link";
+import type { ReactNode } from "react";
+
+/** The skewed paper label used for every call to action. */
+export function Tag({ href, children, quiet }: { href: string; children: ReactNode; quiet?: boolean }) {
+  const cls = `d-tag${quiet ? " d-tag-quiet" : ""}`;
+  if (href.startsWith("/") && !href.endsWith(".pdf")) return <Link href={href} className={cls}><span>{children}</span></Link>;
+  if (href.startsWith("mailto:")) return <a href={href} className={cls}><span>{children}</span></a>;
+  return (
+    <a href={href} target="_blank" rel="noopener noreferrer" className={cls}>
+      <span>{children}</span>
+      <span className="sr-only"> (opens in a new tab)</span>
+    </a>
+  );
+}
