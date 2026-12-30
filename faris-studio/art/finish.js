@@ -1,4 +1,4 @@
-/** Turns a clean HTML/SVG render into a painted object: brush texture, rotation, one hard cast shadow. */
+/** Turns a clean HTML/SVG render into a painted object: brush texture, rotation, one hard cast shadow (none when it is `flat`: paint on a wall). */
 window.FINISH = async (src, o) => {
   const img = new Image();
   img.src = src;
@@ -22,7 +22,7 @@ window.FINISH = async (src, o) => {
   const sil = P.canvas(W, H), q = sil.getContext("2d");
   q.save(); place(q); q.restore();
   q.globalCompositeOperation = "source-in"; q.fillStyle = "#4a2013"; q.fillRect(0, 0, W, H);
-  z.save(); z.globalAlpha = 0.5; z.filter = `blur(${1.1 * k}px)`; z.drawImage(sil, dx, dy); z.restore();
+  if (!o.flat) { z.save(); z.globalAlpha = 0.5; z.filter = `blur(${1.1 * k}px)`; z.drawImage(sil, dx, dy); z.restore(); }
   z.save(); place(z); z.restore();
   return out;
 };

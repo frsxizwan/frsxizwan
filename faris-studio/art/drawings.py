@@ -1,7 +1,7 @@
 """Turns phone photos of Faris's murals and sketches into clean prints. Usage: python3 art/drawings.py <folder with the originals>
 
-Nothing is redrawn: each mural is straightened, the uneven light and the rough wall are taken out, and the painted lines are
-smoothed at a larger size. The raptor stays on its cardboard box; the desk around it and the box's part number go. The pen
+Nothing is redrawn: each mural is straightened and stays on the wall it was painted on, with even light, deeper paint and the
+roughness of that wall brought forward. The KOMTAR one is also painted on the wall of the room, in the room's light. The raptor stays on its cardboard box; the desk around it and the box's part number go. The pen
 drawings get even light and darker ink, on paper grown from the grain of their own sheet. The originals are not in the repository."""
 import sys
 from pathlib import Path
@@ -49,18 +49,105 @@ def specks(a, least):
     return np.where((near | faint) & ~keep, 0, a)
 
 
-def mural(key, name, corners, ratio, height, edge, dark, light, smooth, least):
-    a = specks(ink(flatten(read(key), corners, ratio, height), edge, dark, light, smooth), least)
-    ys, xs = np.where(a > 0.5)
-    a = a[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
-    k = min((W - 2 * 95) / a.shape[1], (H - 2 * 95) / a.shape[0])
-    a = cv2.resize(a, None, fx=k, fy=k, interpolation=cv2.INTER_AREA if k < 1 else cv2.INTER_CUBIC).clip(0, 1)
+def lines(photo, corners, ratio, height, edge, dark, light, smooth, least):
+    """The painted lines of a mural on their own, straightened; 1 is paint."""
+    return specks(ink(flatten(photo, corners, ratio, height), edge, dark, light, smooth), least)
+
+
+def wall_grain(photo):
+    """The rough, rolled surface of the school wall, from a bare and evenly lit stretch of it; mean 0, spread 1."""
+    bare = cv2.resize(cv2.cvtColor(photo, cv2.COLOR_BGR2GRAY)[600:860, 745:955], None, fx=1.6, fy=1.6, interpolation=cv2.INTER_CUBIC).astype(np.float32)
+    grain = bare / cv2.GaussianBlur(bare, (0, 0), 7) - 1
+    grain = cv2.GaussianBlur(grain, (0, 0), 0.8)
+    return quilt((grain / grain.std()).clip(-3, 3), H, W, block=120, lap=36, seed=8)
+
+
+def on_wall(photo, corners, W, panel, a, grain, name):
+    """The mural where it was painted: the photo itself, straightened, so the wall runs on around the white panel.
+
+    `W` is the width of the print, and `panel` is where the white panel lands in the print (left, top, right, bottom)."""
+    x0, y0, x1, y1 = panel
+    # the camera's own noise is worst on the dark wall, so that part is cleaned harder than the drawing
+    fine, heavy = cv2.fastNlMeansDenoisingColored(photo, None, 4, 12, 5, 21), cv2.fastNlMeansDenoisingColored(photo, None, 13, 22, 7, 27)
+    dark = cv2.GaussianBlur((cv2.GaussianBlur(photo, (0, 0), 4).mean(-1) < 118).astype(np.float32), (0, 0), 2)[..., None]
+    photo = (heavy * dark + fine * (1 - dark)).round().astype(np.uint8)
+    m = cv2.getPerspectiveTransform(np.float32(corners), np.float32([[x0, y0], [x1, y0], [x1, y1], [x0, y1]]))
+    wall = cv2.warpPerspective(photo, m, (W, H), flags=cv2.INTER_LANCZOS4).astype(np.float32) / 255
+
+    # daylight fell across the panel: even out two thirds of it, and make the white paint white
+    inside = wall[y0 + 12:y1 - 12, x0 + 12:x1 - 12]
+    small = cv2.resize(inside, (60, 90), interpolation=cv2.INTER_AREA)
+    bright = small.mean(-1) > np.percentile(small.mean(-1), 40)
+    yy, xx = np.mgrid[-1:1:90j, -1:1:60j]
+    terms = lambda x, y: np.stack([np.ones_like(x), x, y, x * y, x * x, y * y], -1)
+    fy, fx = np.mgrid[0:H, 0:W].astype(np.float32)
+    F = terms(((fx - x0) / (x1 - x0) * 2 - 1).clip(-1, 1), ((fy - y0) / (y1 - y0) * 2 - 1).clip(-1, 1))
+    day = np.stack([F @ np.linalg.lstsq(terms(xx, yy)[bright], small[..., c][bright], rcond=None)[0] for c in range(3)], -1)
+    mean = day[y0:y1, x0:x1].mean((0, 1))
+    wall = wall / (day / mean) ** 0.66 / mean * np.array([214, 226, 232.0]) / 255
+
+    # paint on a rough wall: deepen the painted lines, then bring the relief of the wall forward over everything, paint included
     page = np.zeros((H, W), np.float32)
-    y, x = (H - a.shape[0]) // 2, (W - a.shape[1]) // 2
-    page[y:y + a.shape[0], x:x + a.shape[1]] = a
-    rgb = PAPER + (INK - PAPER) * page[..., None]
-    Image.fromarray(rgb.round().astype(np.uint8)).save(out / f"{name}.webp", quality=88, method=6)
-    return page
+    page[y0:y1, x0:x1] = cv2.resize(a, (x1 - x0, y1 - y0), interpolation=cv2.INTER_AREA).clip(0, 1)
+    page *= 1 - 0.22 * np.clip(grain - 0.4, 0, 1.5)                    # the brush skips over the highest bumps
+    grey = wall.mean(-1)
+    relief = grey / cv2.GaussianBlur(grey, (0, 0), 5) - 1
+    relief = np.where(cv2.dilate(page, np.ones((5, 5))) > 0.15, relief * 0.35, relief).clip(-0.12, 0.12)
+    deep = np.array([62, 40, 44.0]) / 255
+    wall = wall * (1 - 0.62 * page[..., None]) + deep * 0.62 * page[..., None]
+    wall = wall * (1 + 1.2 * relief[..., None])
+    wall = wall + 0.55 * (wall - cv2.GaussianBlur(wall, (0, 0), 1.4))
+    # enlarging the photo blurred the finest bumps, so they are put back from the same wall: strongest on the bare brown, softer on paint
+    bumps = np.where(wall.mean(-1) > 0.55, 0.034, 0.095)
+    wall = wall * (1 + (cv2.GaussianBlur(bumps, (0, 0), 1) * grain)[..., None])
+    wall = np.clip(wall, 0, 1) ** 0.92
+    Image.fromarray((wall[..., ::-1] * 255).round().astype(np.uint8)).save(out / f"{name}.webp", quality=84, method=6)
+
+
+def on_room(a, grain):
+    """The mural painted on the wall of the room: no card and no shadow, only paint. The white went on with a roller, in passes that
+    end at different heights and run dry, with a few drips, and the dark wall shows through where it is thin."""
+    w, h, pad = 768, 1146, 66
+    H2, W2 = h + 2 * pad, w + 2 * pad
+    rng = np.random.default_rng(21)
+    def noise(sx, sy):
+        n = cv2.GaussianBlur(rng.normal(size=(H2, W2)).astype(np.float32), (0, 0), sigmaX=sx, sigmaY=sy)
+        return n / n.std()
+    yy, xx = np.mgrid[0:H2, 0:W2].astype(np.float32)
+    grain = cv2.resize(grain, None, fx=1.3, fy=1.3, interpolation=cv2.INTER_CUBIC)[:H2, :W2]
+    hairs, bands = 0.62 * noise(1.5, 60) + 0.78 * noise(6, 80), noise(16, 220)                                  # the nap of the roller, and its passes
+
+    # every pass is 128 wide and starts and stops where the arm did
+    passes = 6
+    top, foot = np.zeros(W2, np.float32), np.zeros(W2, np.float32)
+    for n in range(passes):
+        x0 = pad + n * w // passes
+        x1 = pad + (n + 1) * w // passes if n < passes - 1 else W2
+        top[(0 if n == 0 else x0):x1], foot[(0 if n == 0 else x0):x1] = rng.uniform(-20, 5), rng.uniform(-6, 20)
+    top, foot = (cv2.GaussianBlur(e[None], (0, 0), 1.6)[0] for e in (top, foot))
+    ends = np.minimum(yy - (pad + top), (H2 - pad + foot) - yy)                      # pixels in from where the pass stopped
+    sides = np.minimum(xx - pad, W2 - pad - xx) + 0.8 * noise(5, 14)                 # taped, so nearly straight
+    dry = np.clip(1 - ends / 44, 0, 1) ** 1.7
+    cover = np.clip((0.95 + 0.55 * hairs + 0.25 * grain - 2.1 * dry) * 2.2 + 1.1, 0, 1) * np.clip(ends / 3, 0, 1) * np.clip(sides / 2.2, 0, 1)
+    thin = np.clip(-0.75 - 0.6 * bands - 0.35 * hairs - 0.3 * grain, 0, 1.6)            # where the coat is thin
+    cover *= 0.93 - 0.30 * thin
+
+    # paint that ran: a thin line with a rounded drop at the end
+    for x, long, wide in ((pad + 96, 44, 4.2), (pad + 331, 26, 3.4), (pad + 352, 58, 4.6), (pad + 640, 36, 3.8)):
+        y0 = H2 - pad + foot[x] - 8
+        run = np.clip(wide * (0.62 + 0.5 * np.clip((yy - y0) / long, 0, 1)) - np.hypot(xx - x - 0.8 * np.sin(yy / 17), np.clip(yy - y0 - long, 0, None)) + 0.5, 0, 1)
+        cover = np.maximum(cover, run * (yy > y0) * 0.93)
+
+    page = np.zeros((H2, W2), np.float32)
+    page[pad:-pad, pad:-pad] = cv2.resize(cv2.GaussianBlur(a, (0, 0), 1.6), (w, h), interpolation=cv2.INTER_AREA).clip(0, 1)
+    page = np.clip(page * 1.25, 0, 1) * (1 - 0.22 * np.clip(grain - 0.3, 0, 1.5))
+    cover = np.maximum(cover, page * 0.95)                                               # the lines were painted last
+    lamp = 1.03 - 0.13 * xx / W2 - 0.13 * yy / H2                                      # the room is lit from the upper left
+    white = np.array([199, 203, 190.0]) * (lamp * (1 + 0.02 * grain + 0.022 * bands + 0.012 * hairs))[..., None]
+    line = np.array([28, 32, 41.0]) * (1 + 0.08 * grain[..., None])
+    rgb = white + (line - white) * page[..., None]
+    paint = np.dstack([rgb.clip(0, 255), cover.clip(0, 1) * 255]).round().astype(np.uint8)
+    Image.fromarray(paint).save(root / "art/src/mural.webp", quality=90, method=6)
 
 
 # the outline to cut the raptor out along, in photo pixels
@@ -196,8 +283,14 @@ def sketch(key, name, scrap, white, colour, least, smooth, crisp):
 
 
 if __name__ == "__main__":
-    mural("cb53f270", "mural-komtar", [[206.7, 91.5], [771, 92], [717.5, 873], [244.5, 865]], 0.669, 3000, 9, 0.5, 0.93, 2.3, 260)
-    mural("4dfee02c", "mural-paris", [[707, 184], [1029.5, 165.5], [1045, 861], [707.5, 849]], 0.475, 3200, 9, 0.55, 0.965, 2.3, 260)
+    komtar, corners = read("cb53f270"), [[206.7, 91.5], [771, 92], [717.5, 873], [244.5, 865]]
+    grain = wall_grain(komtar)
+    a = lines(komtar, corners, 0.669, 3000, 9, 0.5, 0.93, 2.3, 260)
+    on_wall(komtar, corners, 1200, (168, 110, 1032, 1400), a, grain, "mural-komtar")
+    on_room(a, grain)
+    paris, corners = read("4dfee02c"), [[707, 184], [1029.5, 165.5], [1045, 861], [707.5, 849]]
+    a = lines(paris, corners, 0.475, 3200, 9, 0.55, 0.965, 2.3, 260)
+    on_wall(paris, corners, 960, (159, 66, 801, 1418), a, grain[:, :960], "mural-paris")
     raptor("9b4cb792")
     sketch("4b0cfa03", "sketch-itachi", (0, 0, 520, 330), 0.89, 1.12, 24, 6, 0.7)
     sketch("711a065b", "sketch-nezuko", (330, 0, 1080, 235), 0.93, 0.35, 170, 4, 0.45)

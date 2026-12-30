@@ -66,7 +66,7 @@ export const boardItems: BoardItem[] = [
   { art: "strip", label: "Photo strip: off the clock", wide: [252, 520, 152], tall: null, z: 4, late: true, action: open("life") },
   { art: "small", label: "Small me: how I started", wide: [706, 541, 98], tall: [163, 538, 72], z: 5, late: true, action: open("start") },
 
-  { art: "mural", label: "Mural of KOMTAR, Penang: my art", wide: [21, 150, 146], tall: null, z: 1, off: "wall", action: open("art") },
+  { art: "mural", label: "Mural of KOMTAR, Penang: my art", wide: [12, 118, 163], tall: null, z: 1, off: "wall", action: open("art") },
   { art: "raptor", label: "Cardboard raptor: my art", wide: [352, 622, 152], tall: [136, 688, 104], z: 7, late: true, off: "desk", action: open("art") },
 
   { art: "resume", label: "Resume (PDF)", wide: [292, 318, 119], tall: null, z: 2, action: { type: "link", href: site.resumePdf ?? "/everything", external: true } },
@@ -238,7 +238,7 @@ export const workPhotos: Photo[] = [
 /** Murals and sketches. The clean prints are made by art/drawings.py. */
 export const artPhotos: Photo[] = [
   { src: "/photos/mural-komtar.webp", size: [1200, 1500], alt: "Black line drawing of the KOMTAR tower rising behind old Penang shophouses, with PENANG lettered up the side", caption: "KOMTAR, Penang. A mural from my high school years at MRSM." },
-  { src: "/photos/mural-paris.webp", size: [1200, 1500], alt: "Black line drawing of the Eiffel Tower standing on a ribbon that says France", caption: "The Eiffel Tower. Another mural from MRSM." },
+  { src: "/photos/mural-paris.webp", size: [960, 1500], alt: "Black line drawing of the Eiffel Tower standing on a ribbon that says France", caption: "The Eiffel Tower. Another mural from MRSM." },
   { src: "/photos/sketch-itachi.webp", size: [1200, 1500], alt: "Pen drawing of Itachi in a high-collared cloak with red clouds, a crow landing beside his head", caption: "Itachi from Naruto. Fan art, black and red pen." },
   { src: "/photos/sketch-nezuko.webp", size: [1200, 1500], alt: "Small, round drawing of Nezuko with a bamboo mouthpiece, frowning with both fists in the air", caption: "A tiny angry Nezuko from Demon Slayer. Fan art." },
   { src: "/photos/raptor.webp", size: [1500, 963], alt: "Green striped velociraptor with its mouth open, drawn in marker on a cardboard box next to the words Raptor Lake", caption: "A raptor on a cardboard box. Two minutes, just for fun." },
