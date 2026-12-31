@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
-import { note, stickerFile, stickerGroups, stickers, type Sticker } from "@/content/stickers";
+import { note, stickerFile, stickerSource, stickerGroups, stickers, type Sticker } from "@/content/stickers";
 import { asset } from "@/lib/asset";
 import { playSound } from "@/lib/sound";
 import { useDialogPage } from "@/lib/use-hash-dialog";
@@ -81,12 +81,13 @@ function CloseUp({ sticker, onLeaf, onAll }: { sticker: Sticker; onLeaf: (to: St
         onPointerUp={lift}
         onPointerCancel={() => (start.current = null)}
       >
-        <Image key={sticker.id} src={asset(stickerFile(sticker.id))} alt={`${sticker.name} sticker`} width={w} height={h} unoptimized loading="eager" draggable={false} style={{ "--ratio": w / h, "--px": `${w}px` } as CSSProperties} />
+        <Image key={sticker.id} src={asset(stickerFile(sticker.id))} alt={`${sticker.name} sticker`} width={w} height={h} unoptimized loading="eager" draggable={false} style={{ "--ratio": w / h, "--px": `${stickerSource(sticker.id)?.originalSize[0] ?? w}px` } as CSSProperties} />
       </div>
       <div className="s-label">
         <div>
           <h2 ref={title} tabIndex={-1} className="d-title"><span>{sticker.name}</span></h2>
           <p>{sticker.group}, {stickers.indexOf(sticker) + 1} of {stickers.length}</p>
+          {stickerSource(sticker.id) && <p className="s-credit">{stickerSource(sticker.id)?.credit} · Personal collection; not endorsed or sponsored by the rights holder.</p>}
         </div>
         <div className="s-turn">
           <button type="button" aria-label="Previous sticker" onClick={() => onLeaf(beside(sticker, -1))}><Arrow back /></button>
