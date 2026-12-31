@@ -59,3 +59,9 @@ The other 71 stickers still use the original photographic cutouts. All 94 positi
 - **bape:** Identical die-cut Ape Head drinking a Coca-Cola bottle, from a 1200 × 1200 photograph of the actual sticker, with white cutout border retained. Original collaboration motif confirmed by the [official BAPE × Coca-Cola collection](https://en.jp.bape.com/pages/coca-cola); seller photo from item 145294974940. No claim that the seller is the manufacturer or owner of the illustration.
 
 29 of 94 source-matched; 65 unchanged. Attribution is not redistribution permission.
+
+## Sixth source batch
+
+- **deadpool:** Exact waving Deadpool portrait by Mike Mitchell, Marvel × Mondo gallery (2014). Original contemporary gallery image reproduced at 600 × 800 in Awesome Robo, with publication context confirmed by [artist interview](https://screencrush.com/superheroes-take-a-breather-in-mike-mitchells-marvel-mondo-show-friday-night/). Replaced faded photographed artwork; retained original white edge and alpha, resampled to the existing 755 × 947 texture (not native HD).
+
+30 of 94 source-matched; 64 unchanged. Attribution is not redistribution permission.
