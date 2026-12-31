@@ -53,3 +53,9 @@ The other 71 stickers still use the original photographic cutouts. All 94 positi
 - **hikari-skull:** Same classic skull, kanji, chain and lettering artwork from Hikari Riders’ official Coaster Pack, 700 × 800 product photograph. The individual logo crop is approximately 268 × 272, rotated upright and resampled to the existing 424 × 424 texture; clearer linework, not native HD.
 
 28 of 94 source-matched; 66 unchanged. Source attribution does not establish redistribution permission.
+
+## Fifth source batch
+
+- **bape:** Identical die-cut Ape Head drinking a Coca-Cola bottle, from a 1200 × 1200 photograph of the actual sticker, with white cutout border retained. Original collaboration motif confirmed by the [official BAPE × Coca-Cola collection](https://en.jp.bape.com/pages/coca-cola); seller photo from item 145294974940. No claim that the seller is the manufacturer or owner of the illustration.
+
+29 of 94 source-matched; 65 unchanged. Attribution is not redistribution permission.
