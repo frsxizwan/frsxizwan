@@ -1499,6 +1499,7 @@ html[data-motion="reduced"] .b-bubble > span {
   line-height: 1;
   color: #f4fff8;
   background: #1f5f5a;
+  white-space: nowrap;
 }
 .pc-chin :is(a, button) {
   min-height: 2.5rem;
@@ -1511,6 +1512,7 @@ html[data-motion="reduced"] .b-bubble > span {
   color: #3b2a1c;
   background: #efe2bd;
   box-shadow: inset -3px -3px 0 var(--shade), inset 3px 3px 0 #fffbe9;
+  white-space: nowrap;
 }
 .pc-chin :is(a, button):active { box-shadow: inset 3px 3px 0 var(--shade), inset -3px -3px 0 #fffbe9; }
 .pc-led { width: 0.8rem; height: 0.45rem; background: #58d957; box-shadow: 0 0 0.5rem #58d957; }
@@ -1525,6 +1527,8 @@ html[data-motion="reduced"] .b-bubble > span {
   .pc { width: min(100%, 30rem); }
   .pc-glass { aspect-ratio: auto; height: min(74svh, 46rem); width: 100%; }
 }
+/* no room for the name beside two buttons */
+@media (max-width: 380px) { .pc-chin:has(button) .pc-badge { visibility: hidden; width: 0; padding-inline: 0; } }
 @media (max-height: 560px) and (min-width: 600px) {
   .d-stage:has(.pc) { padding-top: 1rem; padding-bottom: 0.5rem; }
   .pc { width: min(100% - 8rem, 50rem); }

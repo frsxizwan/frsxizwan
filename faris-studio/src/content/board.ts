@@ -177,6 +177,7 @@ export const showcases: Showcase[] = [
     ],
     links: [
       { label: "Try it", href: "/soc-sentinel", primary: true },
+      { label: "Play it as a game", href: "/#pc/night-shift" },
       { label: "How I built it", href: "/projects/soc-sentinel" },
       { label: "Code", href: `${gh}/soc-sentinel` },
     ],

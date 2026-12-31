@@ -75,6 +75,34 @@ const chase = () => {
   s += face("#dcd3bd", [X - w, 0.72, z], [X - w - 0.85, 0.72, z - 0.75], [X - w - 0.85, 2.7, z - 0.75], [X - w, 2.7, z]) + face("#2a3768", [X - w - 0.18, 1.7, z - 0.16], [X - w - 0.68, 1.7, z - 0.6], [X - w - 0.68, 2.42, z - 0.6], [X - w - 0.18, 2.42, z - 0.16]);
   return s;
 };
+/** Penang from an office window at two in the morning: the tower, the bridge, and who is still awake. */
+const town = (() => {
+  let seed = 23;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const r = (x, y, w, h, c) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`;
+  const house = (x, w, h, lit, blue = 0.12) => {
+    let s = r(x, 432 - h, w, h, "#0d1430");
+    for (let y = 440 - h; y < 420; y += 14) for (let k = x + 6; k < x + w - 8; k += 12) if (rnd() < lit) s += r(k, y, 6, 7, rnd() < blue ? "#9fd8ff" : "#ffc861");
+    return s;
+  };
+  let s = Array.from({ length: 34 }, () => r(Math.floor(rnd() * 80) * 6, 200 + Math.floor(rnd() * 24) * 6, 4, 4, rnd() < 0.3 ? "#fff3d6" : "#7f93c8")).join("");
+  s += r(378, 222, 36, 48, "#fff3d6") + r(372, 228, 48, 36, "#fff3d6") + r(372, 228, 24, 24, "#182556");
+  for (let i = 0; i < 40; i++) s += r(i * 12, 432 - Math.round((30 + 16 * Math.sin(i / 3) + 8 * Math.sin(i * 1.1)) / 6) * 6, 12, 90, "#1c2a5c");
+  for (const [x, w, h] of [[0, 46, 62], [50, 38, 92], [92, 30, 54], [198, 44, 78], [246, 32, 104], [282, 40, 60]]) s += house(x, w, h, 0.4);
+  s += house(124, 70, 176, 0.62, 0.55) + r(134, 244, 50, 14, "#0d1430") + r(157, 220, 5, 26, "#0d1430") + r(156, 214, 7, 7, "#ff5a4a");
+  s += r(322, 424, 158, 12, "#17305c") + r(322, 404, 158, 5, "#0d1430");
+  for (const x of [366, 436]) {
+    s += r(x, 330, 8, 100, "#0d1430");
+    for (let i = 1; i < 7; i++) s += r(x - i * 6, 332 + i * 10, 4, 4, "#0d1430") + r(x + 4 + i * 6, 332 + i * 10, 4, 4, "#0d1430");
+  }
+  return s;
+})();
+const lines = (x, y, w, n, bad) => Array.from({ length: n }, (_, i) => `<rect x="${x}" y="${y + i * 15}" width="${i === bad ? w : w * (0.45 + ((i * 37) % 50) / 100)}" height="7" fill="${i === bad ? "#ff6f61" : "#5fc79c"}"/>`).join("");
+const watcher = (x, y, k) => pixels(
+  ["......hhhhhh......", ".....hhhhhhhh.....", "....hhhhhhhhhh....", "...rhhhhhhhhhhr...", "...rhhhhhhhhhhr...", "...rhhhhhhhhhhr...", "....hhhhhhhhhh....", ".....hssssssh.....", "......ssssss......",
+    "....tttttttttt....", "..tttttttttttttt..", ".tttttttttttttttt.", ".tttttttttttttttt.", "tttttttttttttttttt", "tttttttttttttttttt", "tttttttttttttttttt"],
+  { h: "#120d18", r: "#c9352b", s: "#b97f56", t: "#1d6b5c" }, x, y, k);
+
 /** The sight that closes in on a target. */
 const sight = (x, y, r, color) => `<g fill="none" stroke-linecap="butt"><circle cx="${x}" cy="${y}" r="${r}" stroke="#12082a" stroke-opacity=".55" stroke-width="17"/><circle cx="${x}" cy="${y}" r="${r}" stroke="${color}" stroke-width="10"/><circle cx="${x}" cy="${y}" r="${r * 0.72}" stroke="${color}" stroke-width="4" stroke-dasharray="${r * 0.36} ${r * 0.205}"/>${[0, 90, 180, 270].map((a) => `<path d="M0 ${-r - 20}V${-r * 0.5}" transform="translate(${x} ${y}) rotate(${a})" stroke="${color}" stroke-width="8"/>`).join("")}</g>`;
 const bullet = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})" stroke="#fff" stroke-opacity=".75" stroke-width="2.4" fill="none">${[12, 58, 97, 141, 188, 232, 275, 322].map((a, i) => `<path d="M0 0L${[44, 30, 52, 34, 46, 28, 50, 36][i]} ${[4, -5, 3, 6, -4, 5, -3, 4][i]}" transform="rotate(${a})"/>`).join("")}<circle r="15" stroke-opacity=".5"/><circle r="8" fill="#0d0820" stroke="#fff" stroke-width="3"/></g>`;
@@ -125,6 +153,15 @@ export const boxes = [
     croc(-70, 486, 11) + croc(282, 520, 11) +
     pixels(kancil.frames[0], kancil.palette, 60, 250, 16) +
     logo(240, 122, 128, "#ffd873", "#1a1433", "KANCIL") + text(240, 168, 34, "#fff", "COUNT THE CROCS", 'letter-spacing="3" stroke="#1a1433" stroke-width="8" paint-order="stroke"'), "NES"),
+  box("night",
+    ["#0a1030", "#0e1740", "#142050", "#1b2a62", "#24356f"].map((c, i) => `<rect y="${i * 88}" width="${W}" height="${i === 4 ? 300 : 89}" fill="${c}"/>`).join("") + town +
+    // the window, two screens with one line that does not belong, and the only one awake
+    `<rect y="432" width="${W}" height="208" fill="#101d2b"/><rect y="432" width="${W}" height="12" fill="#22384c"/><rect x="0" y="196" width="10" height="240" fill="#22384c"/><rect x="470" y="196" width="10" height="240" fill="#22384c"/>` +
+    `<rect x="36" y="400" width="186" height="136" fill="#33424f"/><rect x="48" y="412" width="162" height="112" fill="#0b1c2c"/>` + lines(58, 424, 142, 6, 4) +
+    `<rect x="258" y="400" width="186" height="136" fill="#33424f"/><rect x="270" y="412" width="162" height="112" fill="#0b1c2c"/>` + lines(280, 424, 142, 6, -1) +
+    `<rect y="552" width="${W}" height="88" fill="#3b241d"/><rect y="552" width="${W}" height="7" fill="#5a382c"/><rect x="118" y="536" width="22" height="16" fill="#26323c"/><rect x="340" y="536" width="22" height="16" fill="#26323c"/>` +
+    watcher(159, 432, 9) +
+    logo(240, 104, 108, "#ffd873", "#0a1030", "NIGHT", 'transform="rotate(-2 240 104)"') + logo(240, 188, 98, "#bff7dc", "#0a1030", "SHIFT", 'transform="rotate(-2 240 188)"'), "WEB"),
   // the whole poster, edge to edge, between the title and the labels: no hero is cut off
   box("nexus",
     `<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1a5c"/><stop offset=".55" stop-color="#3a3fb0"/><stop offset="1" stop-color="#14103c"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#sky)"/>` +

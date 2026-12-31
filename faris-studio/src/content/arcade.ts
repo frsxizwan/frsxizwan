@@ -84,6 +84,23 @@ export const arcade: ArcadeGame[] = [
     rom: "kancil.nes",
   },
   {
+    id: "night-shift",
+    title: "Night Shift",
+    synopsis:
+      "It is eleven at night, you are the only one awake, and somebody is trying to break in. Read the log, spot the attack and say what it is before six in the morning. The rules are the real ones from SOC Sentinel, the security tool on my board.",
+    cover: art("box-night"),
+    color: "#1b2a62",
+    photos: [
+      { src: art("shot-night-1"), alt: "The log of a night: one address has typed five wrong passwords, and the player is about to call it brute force" },
+      { src: art("shot-night-2"), alt: "An analyst with headphones in front of two screens, with Penang at night outside the window" },
+    ],
+    developer: "Faris Studio",
+    released: "December 2026",
+    genre: "Spot the attack",
+    platforms: "Web",
+    href: "/games/night-shift/index.html",
+  },
+  {
     id: "tobu-tobu-girl",
     title: "Tobu Tobu Girl Deluxe",
     short: "Tobu Tobu Girl",

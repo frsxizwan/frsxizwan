@@ -63,8 +63,11 @@ test.describe("board: load sequence", () => {
 
   test("every picture on the board loads", async ({ page }) => {
     await openBoard(page);
-    const broken = await page.locator(".b-room img").evaluateAll((els) => (els as HTMLImageElement[]).filter((i) => !i.naturalWidth).map((i) => i.src));
-    expect(broken).toEqual([]);
+    // the rooms on both sides follow once the board is there
+    await expect(page.locator("#cupboard img").first()).toBeAttached();
+    await expect(page.locator("#play img").first()).toBeAttached();
+    // what is only pinned up on the other kind of screen is not fetched
+    await expect.poll(() => page.locator(".b-room img").evaluateAll((els) => (els as HTMLImageElement[]).filter((i) => i.offsetWidth && !i.naturalWidth).map((i) => i.src)), { timeout: 15_000 }).toEqual([]);
   });
 
   test("works without JavaScript: the room is lit and links to everything", async ({ browser }) => {
@@ -150,9 +153,11 @@ test.describe("board: clicking things", () => {
 
   test("notes answer with a speech bubble that goes away", async ({ page }) => {
     await openBoard(page);
-    await item(page, "kopi").click();
-    await expect(page.locator(".b-bubble")).toContainText("Kurang manis");
-    await expect(page.locator('#board [role="status"]')).toHaveText(/Kurang manis/);
+    // the small notes are for wide screens; on a phone the poster answers
+    const [note, answer] = isMobile(page) ? ["poster", "Everything here is clickable"] : ["kopi", "Kurang manis"];
+    await item(page, note!).click();
+    await expect(page.locator(".b-bubble")).toContainText(answer!);
+    await expect(page.locator('#board [role="status"]')).toContainText(answer!);
     await expect(page.locator(".b-bubble")).toHaveCount(0, { timeout: 4_000 });
   });
 
@@ -525,6 +530,65 @@ test.describe("play room", () => {
     expect(failed).toEqual([]);
   });
 
+  test("Night Shift: one night on the monitor, a false alarm, a missed attack and a caught one", async ({ page }) => {
+    await openBoard(page, "/#soc-sentinel");
+    await dialog(page, "soc-sentinel").getByRole("link", { name: "Play it as a game" }).click();
+    await expect(page).toHaveURL(/#pc\/night-shift$/);
+    await dialog(page, "pc").getByRole("button", { name: "Play", exact: true }).click();
+    const game = page.frameLocator('dialog[data-dialog="pc"] iframe');
+    await game.getByRole("button", { name: "Start" }).click();
+    await expect(game.getByText("5 wrong passwords in 5 minutes")).toBeVisible();
+    const frame = page.frames().at(-1)!;
+    interface Shift { open(): { kind: string; id: number }[]; look(): number | undefined; skip(ms: number): void; seed(n: number): void }
+    const shift = <T,>(ask: (g: Shift) => T) => frame.evaluate(`(${ask.toString()})(window.nightShift)`) as Promise<T>;
+    const until = async (there: () => Promise<boolean>) => {
+      for (let i = 0; i < 400 && !(await there()); i++) await shift((g) => g.skip(250));
+      expect(await there()).toBe(true);
+    };
+    const row = (id: number) => game.locator(`#rows li[data-id="${id}"] button`);
+    const names: Record<string, string> = { BRUTE_FORCE: "Brute force", PRIVILEGE_ESCALATION: "Off limits" };
+    await shift((g) => g.seed(12));
+    await game.getByRole("button", { name: "Start the shift" }).click();
+    await expect(game.getByRole("button", { name: "Brute force" })).toBeDisabled();
+    // the first attack is left alone: they get in, and it costs a life
+    await until(async () => (await shift((g) => g.open())).length > 0);
+    await expect(game.getByText("Look closely!")).toBeVisible();
+    await until(async () => (await shift((g) => g.open())).length === 0);
+    await expect(game.getByText(/^They got in/)).toBeVisible();
+    await expect(game.getByRole("img", { name: "2 lives left" })).toBeVisible();
+    // the next one gets the wrong name first, and then the right one
+    await until(async () => (await shift((g) => g.open())).length > 0);
+    const [attack] = await shift((g) => g.open());
+    await row(attack!.id).click();
+    await game.getByRole("button", { name: Object.entries(names).find(([k]) => k !== attack!.kind)![1] }).click();
+    await expect(game.getByText(/^Something is wrong there, but it is not/).first()).toBeVisible();
+    await row(attack!.id).click();
+    await game.getByRole("button", { name: names[attack!.kind]! }).click();
+    await expect(game.getByText(/ stopped\. \+\d+$/)).toBeVisible();
+    await expect(game.getByRole("img", { name: "2 lives left" })).toBeVisible();
+    // a line that only looks odd: the game says why it is fine
+    await until(async () => (await shift((g) => g.look())) !== undefined);
+    await row((await shift((g) => g.look()))!).click();
+    await game.getByRole("button", { name: "Off limits" }).click();
+    await expect(game.getByText(/^False alarm\. /).first()).toBeVisible();
+    await expect(game.getByRole("img", { name: "1 life left" })).toBeVisible();
+    // pausing stops the clock
+    await game.getByRole("button", { name: "Pause" }).click();
+    await shift((g) => g.skip(60_000));
+    await game.getByRole("button", { name: "Go on" }).click();
+    for (let i = 0; i < 400 && (await game.locator("#app").getAttribute("data-screen")) === "play"; i++) {
+      const [next] = await shift((g) => g.open());
+      if (next) {
+        await row(next.id).click();
+        await game.getByRole("button", { name: names[next.kind]! }).click();
+      } else await shift((g) => g.skip(250));
+    }
+    await expect(game.getByRole("heading", { name: "06:00. The sun is up." })).toBeVisible();
+    await expect(game.getByText("You caught 2 of 3.")).toBeVisible();
+    await game.getByRole("button", { name: "Next night" }).click();
+    await expect(game.getByRole("heading", { name: "Night 2, Tuesday" })).toBeVisible();
+  });
+
   test("a game that may not be shared asks for the player's own file", async ({ page }) => {
     await page.goto("/games/emulator.html?system=nes&name=My+Game");
     await expect(page.getByRole("heading", { name: "My Game" })).toBeVisible();
@@ -854,6 +918,46 @@ test.describe("reduced motion", () => {
   });
 });
 
+test.describe("open to work", () => {
+  test("the strip on the board says what for, and leads to the contact card", async ({ page }) => {
+    await openBoard(page);
+    await page.getByRole("button", { name: site.openTo }).click();
+    await expect(dialog(page, "contact")).toContainText(site.openTo);
+  });
+
+  test("on a phone, SOC Sentinel and the resume are on the board and nothing lies over Contact me", async ({ page }) => {
+    test.skip(!isMobile(page), "the board of a phone");
+    await openBoard(page);
+    await expect(item(page, "soc")).toBeInViewport();
+    await expect(item(page, "resume-tall")).toBeInViewport();
+    for (const [width, height] of [[320, 568], [360, 640], [390, 844], [430, 932]] as const) {
+      await page.setViewportSize({ width, height });
+      const [note, foot] = await Promise.all([page.locator(".b-phone-note").boundingBox(), page.locator(".b-foot").boundingBox()]);
+      expect(note!.y + note!.height, `${width} × ${height}`).toBeLessThanOrEqual(foot!.y);
+    }
+  });
+});
+
+test.describe("SOC Sentinel, running on the site", () => {
+  test("opens on its day of logs, changing a rule changes what it finds, and there is a way back", async ({ page }) => {
+    await openBoard(page, "/#soc-sentinel");
+    const wrong: string[] = [], here = new URL(page.url()).origin;
+    page.on("pageerror", (e) => wrong.push(String(e)));
+    page.on("request", (r) => { if (/^https?:/.test(r.url()) && new URL(r.url()).origin !== here) wrong.push(r.url()); });
+    await dialog(page, "soc-sentinel").getByRole("link", { name: "Try it" }).click();
+    await expect(page.getByRole("heading", { name: "Somebody broke in today. Can you see who?" })).toBeVisible();
+    const incidents = page.getByRole("region", { name: "Incidents" }).getByRole("button", { name: /^Open / });
+    await expect(incidents).toHaveCount(7);
+    await page.getByRole("button", { name: /Rule/ }).first().click();
+    await page.getByLabel("Impossible Travel Geographical Threshold").fill("60");
+    await page.getByRole("button", { name: /Dashboard/ }).first().click();
+    await expect.poll(() => incidents.count()).toBeLessThan(7);
+    await page.getByRole("link", { name: "Back to Faris Studio" }).click();
+    await expect(room(page)).toHaveAttribute("data-stage", "lit", { timeout: 15_000 });
+    expect(wrong).toEqual([]);
+  });
+});
+
 test.describe("accessibility and SEO", () => {
   test("keyboard: skip link first, then a pinned item opens with Enter", async ({ page }) => {
     test.skip(isMobile(page), "keyboard flow");
@@ -865,7 +969,7 @@ test.describe("accessibility and SEO", () => {
     await expect(dialog(page, "about")).toBeVisible();
   });
 
-  for (const path of ["/", "/#play", "/#cupboard", ...dialogIds.map((id) => `/#${id}`), `/#pc/${arcade[0]!.id}`, "/#stickers/koi", "/everything", `/projects/${caseStudyProjects[0]!.slug}`, "/nope"]) {
+  for (const path of ["/", "/#play", "/#cupboard", ...dialogIds.map((id) => `/#${id}`), `/#pc/${arcade[0]!.id}`, "/#stickers/koi", "/everything", ...caseStudyProjects.map((p) => `/projects/${p.slug}`), "/soc-sentinel", "/games/night-shift/index.html", "/nope"]) {
     test(`no WCAG A/AA violations on ${path}`, async ({ browser }) => {
       // Reduced motion shows the final state at once, so contrast is measured on what people read.
       const context = await browser.newContext({ reducedMotion: "reduce" });
@@ -893,11 +997,11 @@ test.describe("accessibility and SEO", () => {
     expect(jsonLd.name).toBe(site.name);
 
     const sitemap = await (await request.get("/sitemap.xml")).text();
-    for (const path of ["/everything", ...caseStudyProjects.map((p) => `/projects/${p.slug}`)]) expect(sitemap).toContain(path);
+    for (const path of ["/everything", "/soc-sentinel", ...caseStudyProjects.map((p) => `/projects/${p.slug}`)]) expect(sitemap).toContain(path);
     expect((await request.get("/robots.txt")).ok()).toBe(true);
   });
 
-  for (const path of ["/", "/#play", "/#cupboard", "/#stickers", "/#stickers/hikari-riders", "/#pc", `/#pc/${arcade[0]!.id}`, "/#me", "/#life", "/#art", "/#start", "/#contact", "/everything", `/projects/${caseStudyProjects[0]!.slug}`]) {
+  for (const path of ["/", "/#play", "/#cupboard", "/#stickers", "/#stickers/hikari-riders", "/#pc", `/#pc/${arcade[0]!.id}`, "/#me", "/#life", "/#art", "/#start", "/#contact", "/everything", ...caseStudyProjects.map((p) => `/projects/${p.slug}`), "/soc-sentinel", "/games/night-shift/index.html"]) {
     test(`no sideways scrolling on ${path}`, async ({ page }) => {
       await page.goto(path);
       const over = await page.evaluate(() => {

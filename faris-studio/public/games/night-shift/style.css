@@ -1,0 +1,148 @@
+@font-face { font-family: "VT323"; src: url("vt323.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Pixelify"; src: url("pixelify.woff2") format("woff2"); font-display: swap; }
+:root {
+  --night: #0b1c2c; --deep: #071420; --line: #1f4257; --mint: #bff7dc; --soft: #8fc3b4; --yellow: #ffd873; --red: #ff9a80; --blue: #9fd8ff;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+html, body { height: 100%; overflow: hidden; background: var(--night); }
+body { font: 1.3rem/1.15 "VT323", ui-monospace, Menlo, Consolas, monospace; color: var(--mint); -webkit-text-size-adjust: 100%; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; touch-action: manipulation; }
+:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+#app { position: relative; display: flex; flex-direction: column; height: 100%; max-width: 62rem; margin-inline: auto; }
+#sky { display: block; flex: none; width: 100%; height: clamp(3.6rem, 15%, 7rem); image-rendering: pixelated; object-fit: cover; object-position: 50% 100%; }
+
+/* The bar with the clock */
+#hud { position: relative; flex: none; display: flex; align-items: center; gap: 0.4rem 1rem; padding: 0.35rem 0.8rem; background: var(--deep); border-block: 2px solid var(--line); }
+#clock { font: 600 1.6rem/1 "Pixelify", "VT323", monospace; color: var(--yellow); min-width: 4.4rem; }
+#lamp { white-space: nowrap; color: #200a08; background: var(--red); padding: 0.1rem 0.5rem; animation: blink 900ms steps(2, jump-none) infinite; }
+@keyframes blink { 50% { box-shadow: 0 0 0 3px rgb(255 154 128 / 0.35); } }
+#hearts { display: flex; gap: 0.25rem; margin-left: auto; }
+#hearts i { width: 1.05rem; height: 0.9rem; background: #ff6f61; clip-path: polygon(14% 0, 43% 0, 43% 17%, 57% 17%, 57% 0, 86% 0, 86% 17%, 100% 17%, 100% 50%, 86% 50%, 86% 67%, 71% 67%, 71% 83%, 57% 83%, 57% 100%, 43% 100%, 43% 83%, 29% 83%, 29% 67%, 14% 67%, 14% 50%, 0 50%, 0 17%, 14% 17%); }
+#hearts i.gone { background: #34505f; }
+#score { min-width: 2ch; text-align: right; font-size: 1.5rem; }
+#pause { padding: 0.35rem 0.6rem; border: 2px solid var(--line); min-height: 2.2rem; }
+#pause:hover { border-color: var(--mint); }
+
+/* The log */
+#play { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+#feed { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+#rows { list-style: none; padding: 0.3rem 0 60vh; }
+#rows button { display: grid; grid-template-columns: 4.2rem 8.6rem 4.2rem 10.5rem 1fr; align-items: center; column-gap: 0.5rem; width: 100%; min-height: 1.95rem; padding: 0.1rem 0.8rem; text-align: left; border-left: 4px solid transparent; }
+#rows button:hover { background: rgb(191 247 220 / 0.08); }
+#rows button:focus-visible { outline-offset: -3px; }
+#rows .t { color: var(--soft); }
+#rows .a { justify-self: start; padding: 0 0.35rem; color: #221703; background: var(--yellow); font-size: 1.05rem; }
+#rows .a:empty { visibility: hidden; }
+#rows .ip { color: var(--blue); }
+#rows .bad { color: var(--red); }
+#rows li.kin button { background: rgb(159 216 255 / 0.15); border-left-color: var(--blue); }
+#rows li.pick button { color: #0b1c2c; background: var(--mint); border-left-color: var(--yellow); }
+#rows li.pick button span:not(.a) { color: inherit; }
+#rows li.hint .w::after { content: "?"; margin-left: 0.6rem; padding: 0 0.45rem; color: #221703; background: var(--yellow); }
+#rows li.stopped button { opacity: 0.6; text-decoration: line-through; }
+#rows .note { padding: 0.25rem 0.8rem; border-left: 4px solid; }
+#rows .note.good { color: #0b1c2c; background: #58d98a; border-color: #58d98a; }
+#rows .note.ill { color: #2a0906; background: var(--red); border-color: var(--red); }
+
+/* What you do about it */
+#desk { flex: none; padding: 0.55rem 0.8rem 0.7rem; background: var(--deep); border-top: 2px solid var(--line); }
+#says { min-height: 2.4em; display: flex; align-items: center; text-wrap: pretty; }
+#says.good { color: #7df0a8; }
+#says.ill { color: var(--red); }
+#kinds { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.45rem; }
+#kinds button, .go { min-height: 2.5rem; padding: 0.3rem 0.9rem; color: #0b1c2c; background: var(--mint); box-shadow: inset -3px -3px 0 rgb(11 28 44 / 0.3), inset 3px 3px 0 rgb(255 255 255 / 0.55); }
+#kinds button { flex: 1 1 auto; }
+#kinds button:hover:not(:disabled), .go:hover { background: #fff; }
+#kinds button:active:not(:disabled), .go:active { box-shadow: inset 3px 3px 0 rgb(11 28 44 / 0.3); }
+#kinds button:disabled { color: var(--soft); background: #17364a; box-shadow: none; cursor: default; }
+#kinds .leave:not(:disabled) { background: var(--soft); }
+#kinds kbd { font: inherit; opacity: 0.62; margin-right: 0.4rem; }
+
+/* Everything that is not the shift itself: start, rules, pause, morning */
+#card { display: none; flex: 1; min-height: 0; overflow-y: auto; padding: 1rem clamp(1rem, 5%, 3rem) 1.4rem; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+#card:focus { outline: none; }
+#app:not([data-screen="play"]) :is(#hud, #play) { display: none; }
+#app:not([data-screen="play"]) #card { display: block; }
+#app[data-screen="title"] #sky, #app[data-screen="end"] #sky { height: 46%; }
+#card h1 { font: 600 clamp(2.4rem, 9vw, 4.2rem)/0.95 "Pixelify", "VT323", monospace; color: var(--yellow); }
+#card h2 { font: 600 clamp(1.7rem, 6vw, 2.5rem)/1 "Pixelify", "VT323", monospace; color: var(--yellow); }
+#card p { margin-top: 0.6rem; max-width: 46rem; text-wrap: pretty; }
+#card .quiet { color: var(--soft); }
+#card ul { list-style: none; padding: 0; margin-top: 0.8rem; display: grid; gap: 0.6rem; }
+#card li { padding: 0.5rem 0.8rem; background: var(--deep); border-left: 4px solid var(--line); }
+#card li.new { border-color: var(--yellow); }
+#card li.good { border-color: #58d98a; }
+#card li.ill { border-color: var(--red); }
+#card li b { font-weight: 400; color: var(--yellow); }
+#card li.good b { color: #7df0a8; }
+#card li.ill b { color: var(--red); }
+#card li small { font-size: inherit; color: var(--soft); display: block; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1rem; margin-top: 1rem; }
+.go { font-size: 1.5rem; padding-inline: 1.4rem; background: var(--yellow); }
+.plain { min-height: 2.5rem; padding: 0.3rem 0.8rem; border: 2px solid var(--line); color: var(--mint); text-decoration: none; display: inline-flex; align-items: center; }
+.plain:hover { border-color: var(--mint); }
+.plain[aria-pressed="true"] { color: #0b1c2c; background: var(--mint); border-color: var(--mint); }
+
+@media (max-width: 640px) {
+  body { font-size: 1.2rem; }
+  #hud { gap: 0.3rem 0.7rem; padding-inline: 0.6rem; }
+  #clock { min-width: 3.9rem; font-size: 1.4rem; }
+  /* over the town, so the bar below keeps its room for the clock and the lives */
+  #lamp { position: absolute; left: 0.6rem; bottom: calc(100% + 0.5rem); }
+  #says { min-height: 3.5em; }
+  #pause { padding-inline: 0.45rem; }
+  #rows button { grid-template-columns: 3.3rem auto auto 1fr; min-height: 2.75rem; padding: 0.25rem 0.6rem; row-gap: 0; }
+  #rows .ip { justify-self: end; }
+  #rows .w { grid-column: 2 / -1; }
+  #rows .a:empty { display: none; }
+  #rows .a:empty + .ip { grid-column: 3 / -1; }
+  #desk { padding-inline: 0.6rem; }
+  #kinds { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.4rem; }
+  #kinds button { min-height: 2.75rem; padding-inline: 0.2rem; }
+  #kinds kbd { display: none; }
+}
+@media (hover: none) { #kinds kbd { display: none; } }
+/* A phone on its side: the log on the left, what to do about it on the right */
+@media (max-height: 430px) and (min-width: 420px) {
+  #sky { height: 2.4rem; }
+  #app[data-screen="play"] #sky { display: none; }
+  #app[data-screen="title"] #sky, #app[data-screen="end"] #sky { height: 26%; }
+  #card { padding-block: 0.6rem 1rem; }
+  #card h1 { font-size: 2.2rem; }
+  .row { margin-top: 0.7rem; }
+  #hud { padding-block: 0.15rem; border-top: 0; }
+  #lamp { position: static; }
+  #play { flex-direction: row; }
+  #desk { width: 45%; max-width: 19rem; padding: 0.35rem 0.5rem; overflow-y: auto; border: 0; border-left: 2px solid var(--line); }
+  #says { min-height: 4.6em; font-size: 1.05rem; line-height: 1.05; }
+  #kinds { display: grid; grid-template-columns: 1fr 1fr; gap: 0.3rem; margin-top: 0.3rem; }
+  #kinds button { min-height: 2.2rem; padding: 0 0.1rem; font-size: 1.05rem; }
+  #kinds kbd { display: none; }
+}
+/* A very small phone, upright */
+@media (max-height: 500px) and (max-width: 419px) {
+  body { font-size: 1.1rem; }
+  #sky { height: 2.6rem; }
+  #app[data-screen="title"] #sky, #app[data-screen="end"] #sky { height: 24%; }
+  #card { padding-block: 0.7rem 1rem; }
+  #card h1 { font-size: 2.2rem; }
+  #app[data-screen="play"] #sky { display: none; }
+  #lamp { position: static; padding-inline: 0.2rem; font-size: 0.95rem; }
+  #hud { gap: 0.4rem; padding-block: 0.15rem; border-top: 0; }
+  #clock { min-width: 3.3rem; font-size: 1.2rem; }
+  /* the cross of the site hangs over the right corner here */
+  #pause { order: 1; }
+  #hearts, #score { order: 2; }
+  #hearts { gap: 0.1rem; }
+  #hearts i { width: 0.8rem; height: 0.7rem; }
+  #rows button { grid-template-columns: 2.9rem auto auto 1fr; padding-inline: 0.4rem; column-gap: 0.35rem; }
+  #desk { padding: 0.35rem 0.4rem; }
+  #says { font-size: 1rem; line-height: 1.05; min-height: 3.2em; }
+  #kinds { gap: 0.3rem; margin-top: 0.3rem; }
+  #kinds button { min-height: 2.4rem; padding: 0; font-size: 1rem; }
+}
+[data-still] #lamp { animation: none; }

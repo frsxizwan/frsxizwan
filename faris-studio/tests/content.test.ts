@@ -109,6 +109,7 @@ describe("pinboard", () => {
       expect(s.links.filter((l) => l.primary), s.id).toHaveLength(1);
       for (const l of s.links) {
         if (l.href.startsWith("/projects/")) expect(caseStudyProjects.some((p) => l.href.endsWith(p.slug)), l.href).toBe(true);
+        else if (l.href.startsWith("/#pc/")) expect(arcade.some((g) => l.href === `/#pc/${g.id}`), l.href).toBe(true);
         else if (l.href.startsWith("/")) expect(publicFile(`${l.href}/index.html`), l.href).toBe(true);
         else expect(l.href).toMatch(/^https:\/\//);
       }

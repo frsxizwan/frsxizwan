@@ -14,6 +14,8 @@ Live: <https://faris-studio-omega.vercel.app>
 
 ![The sticker cupboard](docs/screenshots/14-cupboard.webp)
 
+![Night Shift, a game about reading logs](docs/screenshots/17-night-shift.webp)
+
 | Who's this? | A project | On a phone |
 | --- | --- | --- |
 | ![Pixel portrait dialog](docs/screenshots/02-me.webp) | ![Project dialog](docs/screenshots/03-project.webp) | ![Board on a phone](docs/screenshots/07-board-phone.webp) |
@@ -149,6 +151,19 @@ Systems: `nes`, `snes`, `gb`, `gba`, `segaMD`, `segaMS`, `segaGG`, `n64`, `psx`.
 **The NES game** in the list, Kancil, is written for this site. Its source is in `games/kancil`; `games/kancil/build.sh` makes
 the cartridge file again and needs `cc65`.
 
+**Night Shift** is a small web game written for this site, in `public/games/night-shift`: read the log of a night and call out
+the attacks before six in the morning. `rules.js` has the same rules and scores as SOC Sentinel, and `night.js` writes a new
+night every time. `npm test` checks the rules against SOC Sentinel's own list of expected alerts, and 900 made-up nights for
+attacks that are missing or that nobody planned.
+
+**SOC Sentinel** runs at `/soc-sentinel`. The files in `public/soc-sentinel` are built in
+[its own repository](https://github.com/frsxizwan/soc-sentinel). To bring over a new version, run this there:
+
+```bash
+VITE_HOME_URL=/ VITE_HOME_LABEL="Back to Faris Studio" npx vite build --base=/soc-sentinel/ \
+  --outDir <this folder>/public/soc-sentinel --emptyOutDir
+```
+
 **Move something on the board:** change its `wide` or `tall` position in `board.ts`. The wide board is 1440 x 810 units, the
 phone board 390 x 844. `npm test` fails if an item hangs off the board, and the browser tests fail if a neighbour covers it.
 
@@ -207,7 +222,7 @@ src/
   components/board/           board, play room, retro PC, game shelf, sticker cupboard, dialogs, pixel portrait, fish, phone ring
   content/                    all text and configuration
   lib/                        sound, motion preference, dialog addresses, moving between rooms
-games/ source of the NES game
+games/ source of the NES game            public/games/night-shift  the log game
 art/   sources and scripts for the artwork     e2e/  tests/   scripts/  screenshots, speed check
 ```
 
@@ -218,12 +233,16 @@ art/   sources and scripts for the artwork     e2e/  tests/   scripts/  screensh
 - Reduced motion follows the system setting and has a switch: no light sequence, no swaying, no ringing phone, and the kid and the
   game hold still.
 - Without JavaScript the board is lit and links to `/everything` and the play room; the cupboard needs a script and is left out.
-- Automated axe checks (WCAG 2.2 A/AA) run on the board, the play room, the cupboard, all dialogs, `/everything`, a case study and the 404 page. They do not
-  replace a manual screen-reader pass; one has not been done.
+- Automated axe checks (WCAG 2.2 A/AA) run on the board, the play room, the cupboard, all dialogs, `/everything`, the case studies, SOC Sentinel, the
+  start of Night Shift and the 404 page. They do not replace a manual screen-reader pass; one has not been done.
 
 ## Deployment
 
 The Vercel project is `faris-studio`, with this folder as its root. Set `NEXT_PUBLIC_SITE_URL` to change the address used in
 canonical links, the sitemap and link previews (for example after buying a domain).
+
+**Counting visits:** on Vercel the pages use [Web Analytics](https://vercel.com/docs/analytics), which needs no cookies. To see
+which post brings people in, share the address with a name behind it, such as `/?from=linkedin` or `/?from=threads-2`. It is
+counted as the page `/from/linkedin`; every other part behind the `?` is left out. On other hosts nothing is counted.
 
 Any Node host works too: `npm run build`, then `npm start` (serves on `PORT`, default 3000).

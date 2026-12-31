@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b1c2c">
+<title>Night Shift</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app" data-screen="title">
+  <canvas id="sky" aria-hidden="true"></canvas>
+
+  <header id="hud">
+    <span id="clock">23:00</span>
+    <span id="lamp" hidden>Look closely!</span>
+    <span id="hearts" role="img" aria-label="3 lives"></span>
+    <span id="score">0</span>
+    <button type="button" id="pause">Pause</button>
+  </header>
+
+  <main id="play">
+    <div id="feed" role="region" aria-label="Tonight's log"><ol id="rows"></ol></div>
+    <section id="desk" aria-label="Report">
+      <p id="says"></p>
+      <div id="kinds"></div>
+    </section>
+  </main>
+
+  <section id="card" tabindex="-1"></section>
+  <p id="live" class="unseen" aria-live="polite"></p>
+</div>
+<noscript><p style="padding:1rem">This game needs JavaScript.</p></noscript>
+<script type="module" src="game.js"></script>
+</body>
+</html>

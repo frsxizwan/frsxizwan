@@ -57,6 +57,7 @@ await shoot(phone, "/#play", "11-play-room-phone");
 await shoot(desktop, "/#cupboard", "14-cupboard");
 await shoot(desktop, "/#stickers/koi", "15-sticker");
 await shoot(phone, "/#cupboard", "16-cupboard-phone");
+await shoot({ viewport: { width: 860, height: 645 }, deviceScaleFactor: 2 }, "/games/night-shift/index.html", "17-night-shift");
 
 const preview = await shoot({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 2 }, "/");
 await sharp(preview).resize(1200, 630).jpeg({ quality: 86, mozjpeg: true }).toFile(new URL("../src/app/opengraph-image.jpg", import.meta.url).pathname);
