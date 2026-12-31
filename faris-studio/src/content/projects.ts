@@ -189,7 +189,7 @@ export const projects: Project[] = [
     category: "inventions",
     status: "built",
     year: "2018",
-    stack: ["Wood", "Wire mesh", "L-shaped plastic edging", "Metal rod", "Glue board", "Two wheels"],
+    stack: ["Wood", "Wire mesh", "L-shaped plastic edging", "Metal rod", "Glue board", "Two wheels", "AutoCAD 2016"],
     cover: {
       src: "/projects/vienyx-cover.webp",
       alt: "Coloured pencil drawing of the Vienyx rat trap: a long wooden box with a wire mesh top, a rod inside and a small ramp with steps",
@@ -199,18 +199,18 @@ export const projects: Project[] = [
     },
     caseStudy: {
       words: {
-        stack: "Made of",
+        stack: "Made with",
         parts: ["Inside the box", "How the parts connect"],
         pictures: ["The folio", "From pencil to wood"],
         steps: ["The trick", "How it catches a rat"],
       },
       problem:
-        "Rats love restaurant kitchens, and they carry leptospirosis, a disease that spreads through their urine. The theme we were given was pest threats, so I went after the rat.",
+        "Rats love restaurant kitchens, and they carry leptospirosis, a disease that spreads through their urine. The theme we were given was Haiwan Perosak, animals that are pests, so I went after the rat.",
       approach: [
         "Sketched the box three times. A spring door came first, then a spinning rod took over, and by the third sketch it had a mesh roof and a ramp.",
         "Sketched the glue board three times too: just paper, then paper on wood, then wood with wheels and a handle so nobody has to reach inside.",
         "Put the two best sketches together into one trap.",
-        "Drew the final trap in colour, then on the computer with real measurements: three views, one isometric and one with every part pulled apart.",
+        "Drew the final trap in colour, then designed it in AutoCAD 2016 with real measurements: three views, one isometric and one with every part pulled apart.",
         "Built it out of wood and wire mesh, then made the brochure and the user manual to go with it.",
       ],
       architecture: [
@@ -224,9 +224,9 @@ export const projects: Project[] = [
         { src: "/projects/vienyx-glue.webp", alt: "Three pencil sketches of the glue board, marked B, B1 and B2; the last one has wheels and a handle", caption: "The glue board, three tries: B, B1 and B2.", width: 2000, height: 1120, zoom: true, wide: true },
         { src: "/projects/vienyx-final.webp", alt: "Pencil drawing that adds sketch A2 to sketch B2 to get sketch C, the whole trap with every part labelled in Malay", caption: "A2 plus B2 makes C, the trap I built.", width: 2000, height: 1229, zoom: true, wide: true },
         { src: "/projects/vienyx-show.webp", alt: "Coloured pencil drawing of the trap with its shadow, the title The Vienyx, the line Adios Raton, goodbye rat, and the red Vienyx bird logo", caption: "The presentation drawing. Adios raton means goodbye rat.", width: 2000, height: 1477, zoom: true, wide: true },
-        { src: "/projects/vienyx-ortho.webp", alt: "Computer drawing of the trap from the top, the front and the side, with measurements of 620, 370 and 320 millimetres", caption: "Top, front and side, measured in millimetres.", width: 2000, height: 1725, zoom: true },
-        { src: "/projects/vienyx-iso.webp", alt: "Isometric computer drawing of the trap with its measurements and a ramp 200 millimetres long", caption: "The whole trap, with a 200 mm ramp.", width: 2000, height: 1893, zoom: true },
-        { src: "/projects/vienyx-exploded.webp", alt: "Exploded drawing of the trap: boards, mesh, rod, glue board, ramp and door pulled apart and labelled in Malay", caption: "Every part, pulled apart.", width: 2000, height: 1500, zoom: true },
+        { src: "/projects/vienyx-ortho.webp", alt: "AutoCAD drawing of the trap from the top, the front and the side, with measurements of 620, 370 and 320 millimetres", caption: "Top, front and side in AutoCAD, measured in millimetres.", width: 2000, height: 1725, zoom: true },
+        { src: "/projects/vienyx-iso.webp", alt: "Isometric AutoCAD drawing of the trap with its measurements and a ramp 200 millimetres long", caption: "The whole trap, with a 200 mm ramp.", width: 2000, height: 1893, zoom: true },
+        { src: "/projects/vienyx-exploded.webp", alt: "Exploded AutoCAD drawing of the trap: boards, mesh, rod, glue board, ramp and door pulled apart and labelled in Malay", caption: "Every part, pulled apart.", width: 2000, height: 1500, zoom: true },
         { src: "/projects/vienyx-product.webp", alt: "Photo of the finished trap: a wooden box with a mesh roof and its ramp folded down on the left", caption: "The real one, finished.", width: 2000, height: 1036, zoom: true },
         { src: "/projects/vienyx-brochure.webp", alt: "Inside of the Vienyx brochure in Malay: what it does, its size, how many rats it holds and how to use it", caption: "The brochure. I even gave it a price, RM 93.60.", width: 2000, height: 1574, zoom: true },
         { src: "/projects/vienyx-manual.webp", alt: "Vienyx user manual in Malay: how to set it up, how to use it, safety tips and how to clean it", caption: "The user manual, safety tips included.", width: 2000, height: 1585, zoom: true },

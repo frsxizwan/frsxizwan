@@ -179,7 +179,7 @@ export const showcases: Showcase[] = [
     caption: "Adios raton, goodbye rat",
     body: [
       ["A ", ["rat trap", "red"], " I made for Reka Cipta, the invention subject in SPM. I got an ", ["A+", "gold"], " for it and I'm still proud of that."],
-      ["The rat climbs up for the peanut butter and steps on a rod. ", ["The rod spins, and down it goes.", "teal"], " I drew it by hand, then on the computer, then built the real one."],
+      ["The rat climbs up for the peanut butter and steps on a rod. ", ["The rod spins, and down it goes.", "teal"], " I drew it by hand, designed it in AutoCAD, then built the real one."],
     ],
     links: [{ label: "See the whole folio", href: "/projects/vienyx", primary: true }],
   },

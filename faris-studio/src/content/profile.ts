@@ -59,6 +59,7 @@ export const skillGroups: SkillGroup[] = [
   {
     title: "Creative technology",
     skills: [
+      { name: "AutoCAD", level: "demonstrated", evidence: "Vienyx" },
       { name: "Canvas game loops & interaction", level: "demonstrated", evidence: "Shadow Zero" },
       { name: "Three.js", level: "practiced" },
       { name: "Unity · C#", level: "learning" },
