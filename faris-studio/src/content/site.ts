@@ -5,7 +5,7 @@
 export const site = {
   name: "Faris Izwan",
   studio: "Faris Studio",
-  roles: ["Cybersecurity Engineer", "Game Developer", "Creative Technologist"],
+  roles: ["Aspiring Cybersecurity Analyst", "Game Developer", "Creative Technologist"],
   description:
     "Faris Izwan makes games, websites and security tools in Malaysia. Open to work in games, creative tech and security. Click around the pinboard to play, look and say hi.",
   location: "Penang, Malaysia",

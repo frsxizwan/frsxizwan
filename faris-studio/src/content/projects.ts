@@ -252,7 +252,7 @@ export const projects: Project[] = [
         { title: "Smell the food", description: "Peanut butter waits on a shelf at the far end of the box." },
         { title: "Climb the ramp", description: "The rat walks up the steps and through the gap in the mesh." },
         { title: "Step on the rod", description: "The rod is the only way across, and it spins as soon as there is weight on it." },
-        { title: "Adios, raton", description: "The rat loses its balance and drops onto the glue board." },
+        { title: "Adiós, ratón", description: "The rat loses its balance and drops onto the glue board." },
         { title: "Roll it out", description: "Open the maintenance door, pull the board out by its handle and put in new glue." },
       ],
       limitations: [

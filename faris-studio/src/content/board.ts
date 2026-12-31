@@ -187,7 +187,7 @@ export const showcases: Showcase[] = [
     title: "Vienyx",
     kind: "My invention, A+ in SPM",
     image: { src: "/projects/vienyx-show.webp", alt: "Coloured pencil drawing of the Vienyx rat trap, a long wooden box with a mesh roof and a ramp, next to its red bird logo", width: 2000, height: 1477 },
-    caption: "Adios raton, goodbye rat",
+    caption: "Adiós, ratón. Goodbye, rat.",
     body: [
       ["A ", ["rat trap", "red"], " I made for Reka Cipta, the invention subject in SPM. I got an ", ["A+", "gold"], " for it and I'm still proud of that."],
       ["The rat climbs up for the peanut butter and steps on a rod. ", ["The rod spins, and down it goes.", "teal"], " I drew it by hand, designed it in AutoCAD, then built the real one."],
@@ -255,7 +255,7 @@ export interface Photo {
 }
 
 export const workPhotos: Photo[] = [
-  { src: "/photos/sihat-ai.webp", alt: "Faris standing with arms folded inside a Sihat AI Smart Wellness Hub kiosk", caption: "The Sihat AI kiosk. My day job at COEXRT.AI." },
+  { src: "/photos/sihat-ai.webp", alt: "Faris standing with arms folded inside a Sihat AI Smart Wellness Hub kiosk", caption: "The Sihat AI kiosk. I worked on this one at COEXRT.AI." },
   { src: "/photos/kesuma.webp", alt: "Faris smiling with a thumbs up at the Ministry of Human Resources booth", caption: "Showing Sihat AI at the Ministry of Human Resources (KESUMA) booth." },
   { src: "/board/intel.webp", alt: "Faris in front of the Intel sign in Bayan Lepas", caption: "Intel, through Sophic Automation. I supported Intel engineers across Asia and clients around the world." },
 ];
