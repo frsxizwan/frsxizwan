@@ -232,5 +232,23 @@
       487,
       403
     ]
+  },
+  "kingston-fury": {
+    "file": "kingston-fury-faris.webp",
+    "credit": "Kingston FURY — original case badge photographed by retailer",
+    "source": "https://www.ebay.com/itm/276625880427",
+    "originalSize": [
+      1000,
+      602
+    ]
+  },
+  "hikari-skull": {
+    "file": "hikari-skull-faris.webp",
+    "credit": "Hikari Riders — official Classic Skull logo, coaster pack photograph",
+    "source": "https://www.hikaririders.com/products/coaster-pack",
+    "originalSize": [
+      700,
+      800
+    ]
   }
 }

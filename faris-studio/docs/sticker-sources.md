@@ -46,3 +46,10 @@ The other 71 stickers still use the original photographic cutouts. All 94 positi
 - **patagonia-mountains:** Identified actual Fitz Roy Boulders sticker in vintage M’s Company product photograph; rectified sticker surface, retaining crop and placement.
 
 26 of 94 source-matched; other 68 remain unchanged. Source attribution does not establish redistribution permission.
+
+## Fourth source batch
+
+- **kingston-fury:** Exact black/red Kingston FURY case badge from a 1000 × 602 product photograph; perspective corrected to the original sticker footprint.
+- **hikari-skull:** Same classic skull, kanji, chain and lettering artwork from Hikari Riders’ official Coaster Pack, 700 × 800 product photograph. The individual logo crop is approximately 268 × 272, rotated upright and resampled to the existing 424 × 424 texture; clearer linework, not native HD.
+
+28 of 94 source-matched; 66 unchanged. Source attribution does not establish redistribution permission.
