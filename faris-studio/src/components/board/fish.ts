@@ -14,7 +14,7 @@ export function createFish(canvas: HTMLCanvasElement, { still }: { still: boolea
   const maybe = canvas.getContext("2d");
   if (!maybe) return { feed: () => undefined, pause: () => undefined, resume: () => undefined };
   const ctx = maybe;
-  const fish = { x: 96, y: 112, vx: 0.1, vy: 0, face: 1, gulp: 0 };
+  const fish = { x: 96, y: 112, vx: 0.1, vy: 0, face: 1, side: 1, gulp: 0 };
   let goal: Vec = { x: 130, y: 104 };
   let pellets: Vec[] = [];
   let frame = 0;
@@ -114,7 +114,11 @@ export function createFish(canvas: HTMLCanvasElement, { still }: { still: boolea
       goal = inBowl({ x: 40 + Math.random() * 120, y: 90 + Math.random() * 55 });
       nextTurn = t + 2.4 + Math.random() * 3;
     }
-    const mouth = fish.face > 0 ? 20 : -20;
+    // Which way to look: at the food, or along the way. Food right above or below changes nothing, so the fish never flips back and
+    // forth over it; it looks one way and backs up until its mouth is there.
+    const ahead = goal.x - fish.x;
+    if (Math.abs(ahead) > 6) fish.side = Math.sign(ahead);
+    const mouth = fish.side * 20;
     const dx = goal.x - (food ? fish.x + mouth : fish.x), dy = goal.y - fish.y, dist = Math.hypot(dx, dy) || 1;
     const push = food ? 95 : 16;
     fish.vx += (dx / dist) * push * dt;
@@ -125,10 +129,9 @@ export function createFish(canvas: HTMLCanvasElement, { still }: { still: boolea
     fish.x += fish.vx * dt * (food ? 1.6 : 1);
     fish.y += fish.vy * dt + Math.sin(t * 1.6) * dt * 2;
     Object.assign(fish, inBowl(fish));
-    const want = Math.abs(dx) < 5 ? Math.sign(fish.face || 1) : Math.sign(dx);
-    fish.face = clamp(fish.face + (want - fish.face) * dt * 7, -1, 1);
+    fish.face = clamp(fish.face + (fish.side - fish.face) * dt * 7, -1, 1);
     fish.gulp = Math.max(0, fish.gulp - dt * 3);
-    if (food && dist < 13) {
+    if (food && dist < 16) {
       pellets = pellets.slice(1);
       fish.gulp = 1;
       nextTurn = t + 1;
