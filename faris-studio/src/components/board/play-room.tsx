@@ -9,6 +9,7 @@ import { quadMatrix, type Point } from "@/lib/quad";
 import { playSound } from "@/lib/sound";
 import { createAttract } from "./attract";
 import { Bubble, useBubble, type Spot } from "./bubble";
+import { Later } from "./later";
 import { asset } from "@/lib/asset";
 
 const TALL = "(max-aspect-ratio: 1/1)";
@@ -28,12 +29,17 @@ const beside = (box: readonly number[] | null, limit: number): Spot => {
   return { x: x + w * (flip ? 0.3 : 0.7), y: y + Math.min(h * 0.3, 60), flip };
 };
 
-/** One picture for wide windows, one for phones; the browser only fetches the one it needs, after the board. */
-const Art = ({ name }: { name: string }) => (
-  <picture>
-    <source media={TALL} srcSet={asset(`/board/${name}-tall.webp`)} />
-    <img src={asset(`/board/${name}-wide.webp`)} alt="" draggable={false} fetchPriority="low" decoding="async" />
-  </picture>
+/** Pictures that have to be there before the cover lifts, for people who come straight to the play room. */
+export const playPictures = () => ["play", "kid", "pc"].map((n) => `/board/${n}-${window.matchMedia(TALL).matches ? "tall" : "wide"}.webp`);
+
+/** One picture for wide windows, one for phones; the browser only fetches the one it needs. */
+const Art = ({ name, show }: { name: string; show: boolean }) => (
+  <Later show={show}>
+    <picture>
+      <source media={TALL} srcSet={asset(`/board/${name}-tall.webp`)} />
+      <img src={asset(`/board/${name}-wide.webp`)} alt="" draggable={false} decoding="async" />
+    </picture>
+  </Later>
 );
 
 /** Kid Faris: leans, blinks and cheers along with the game, and waves when someone says hi. */
@@ -120,7 +126,7 @@ function Screen({ moving, onCheer }: { moving: boolean; onCheer: () => void }) {
   );
 }
 
-export function PlayRoom({ awake, onPc, onBoard }: { awake: boolean; onPc: () => void; onBoard: (e: MouseEvent<HTMLAnchorElement>) => void }) {
+export function PlayRoom({ show, awake, onPc, onBoard }: { show: boolean; awake: boolean; onPc: () => void; onBoard: (e: MouseEvent<HTMLAnchorElement>) => void }) {
   const reduced = useReducedMotionPreference();
   const moving = awake && !reduced;
   const { el: kid, cheer, wave } = useKid(moving);
@@ -138,7 +144,7 @@ export function PlayRoom({ awake, onPc, onBoard }: { awake: boolean; onPc: () =>
     <section id="play" tabIndex={-1} aria-label="Play room" className="b-view p-view" data-stop="play" data-moving={moving}>
       <div className="b-stage">
         <div className="p-at" style={place([-wide.stage[0]!, -wide.stage[1]!, ...wide.size], [-tall.stage[0]!, -tall.stage[1]!, ...tall.size])}>
-          <Art name="play" />
+          <Art name="play" show={show} />
         </div>
         <span className="p-at p-fan" aria-hidden="true" style={place([25, 192, 197, 190], null)} />
 
@@ -158,7 +164,7 @@ export function PlayRoom({ awake, onPc, onBoard }: { awake: boolean; onPc: () =>
         ))}
 
         <button ref={kid} type="button" data-spot="kid" aria-label="Kid Faris, playing a game" className="p-at p-kid" style={place(wide.kid, tall.kid)} onClick={greet}>
-          <Art name="kid" />
+          <Art name="kid" show={show} />
         </button>
         <button
           type="button"
@@ -172,7 +178,7 @@ export function PlayRoom({ awake, onPc, onBoard }: { awake: boolean; onPc: () =>
             onPc();
           }}
         >
-          <Art name="pc" />
+          <Art name="pc" show={show} />
           <Screen moving={moving} onCheer={cheer} />
         </button>
         <span className="p-at p-glow" aria-hidden="true" style={place([690, 40, 680, 600], [40, 310, 420, 380])} />

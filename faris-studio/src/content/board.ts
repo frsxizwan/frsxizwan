@@ -48,21 +48,22 @@ const quip = (text: string): BoardAction => ({ type: "quip", text });
 
 export const boardItems: BoardItem[] = [
   { art: "poster", label: "Faris Izwan poster", wide: [452, 187, 535], tall: [55, 236, 284], z: 1, action: quip("Hi! Everything here is clickable.") },
-  { art: "me", label: "Who's this? Player 1", wide: [377, 438, 142], tall: [44, 424, 114], z: 6, action: open("me") },
-  { art: "about", label: "About: what I do", wide: [390, 148, 137], tall: [44, 68, 98], z: 3, action: open("about") },
-  { art: "everything", label: "Everything: all projects, work and skills on one page", wide: [566, 122, 114], tall: [146, 70, 100], z: 3, late: true, action: { type: "link", href: "/everything" } },
+  { art: "me", label: "Who's this? Player 1", wide: [377, 438, 142], tall: [44, 430, 110], z: 6, action: open("me") },
+  { art: "about", label: "About: what I do", wide: [390, 148, 137], tall: [44, 68, 94], z: 3, action: open("about") },
+  { art: "hire", label: `${site.openTo}. Write to me`, wide: [517, 505, 358], tall: [51, 399, 288], z: 5, action: open("contact") },
+  { art: "everything", label: "Everything: all projects, work and skills on one page", wide: [566, 122, 114], tall: [142, 70, 98], z: 3, late: true, action: { type: "link", href: "/everything" } },
 
   { art: "games", label: "Games: go to the play room", wide: [988, 300, 139], tall: [172, 497, 92], z: 3, action: { type: "room" } },
-  { art: "arrow", label: "", wide: [1040, 264, 42], tall: [240, 474, 24], rotate: -38, z: 3, late: true, action: { type: "none" } },
+  { art: "arrow", label: "", wide: [1040, 264, 42], tall: [258, 508, 22], rotate: -38, z: 3, late: true, action: { type: "none" } },
   { art: "arrow", label: "", wide: [1056, 366, 42], tall: [234, 548, 24], rotate: 40, z: 3, late: true, action: { type: "none" } },
-  { art: "nexus", label: "Game: Nexus Body Chronicles", wide: [1074, 140, 142], tall: [262, 428, 96], z: 4, late: true, action: open("nexus") },
+  { art: "nexus", label: "Game: Nexus Body Chronicles", wide: [1074, 140, 142], tall: [260, 432, 92], z: 4, late: true, action: open("nexus") },
   { art: "tahoo", label: "Game: Tahoo", wide: [1086, 374, 125], tall: [262, 538, 84], z: 4, late: true, action: open("tahoo") },
-  { art: "casefiles", label: "Game: The Case Files", wide: [750, 104, 125], tall: [146, 132, 98], z: 5, action: open("case-files") },
+  { art: "casefiles", label: "Game: The Case Files", wide: [750, 104, 125], tall: [116, 135, 84], z: 5, action: open("case-files") },
 
-  { art: "medin", label: "Website: MÉDIN Fragrance", wide: [241, 194, 109], tall: [48, 130, 86], z: 2, action: open("medin") },
-  { art: "work", label: "Photos: at work", wide: [413, 252, 117], tall: [254, 126, 90], z: 4, late: true, action: open("work") },
+  { art: "medin", label: "Website: MÉDIN Fragrance, my shop idea", wide: [241, 194, 109], tall: [44, 134, 76], z: 2, action: open("medin") },
+  { art: "work", label: "Photos: at work", wide: [413, 252, 117], tall: [196, 134, 76], z: 4, late: true, action: open("work") },
   { art: "golf", label: "Photos: off the clock", wide: [256, 84, 116], tall: null, z: 5, late: true, action: open("life") },
-  { art: "pool", label: "Video: off the clock, playing pool", wide: [546, 540, 132], tall: [168, 416, 92], z: 5, late: true, action: open("life") },
+  { art: "pool", label: "Video: off the clock, playing pool", wide: [546, 540, 132], tall: [166, 432, 90], z: 5, late: true, action: open("life") },
   { art: "strip", label: "Photo strip: off the clock", wide: [252, 520, 152], tall: null, z: 4, late: true, action: open("life") },
   { art: "small", label: "Small me: how I started", wide: [706, 541, 98], tall: [163, 538, 72], z: 5, late: true, action: open("start") },
 
@@ -70,12 +71,13 @@ export const boardItems: BoardItem[] = [
   { art: "raptor", label: "Cardboard raptor: my art", wide: [352, 622, 152], tall: [136, 688, 104], z: 7, late: true, off: "desk", action: open("art") },
 
   { art: "resume", label: "Resume (PDF)", wide: [292, 318, 119], tall: null, z: 2, action: { type: "link", href: site.resumePdf ?? "/everything", external: true } },
-  { art: "soc", label: "Security tool: SOC Sentinel", wide: [240, 380, 115], tall: null, z: 3, action: open("soc-sentinel") },
+  { art: "resume-tall", label: "Resume (PDF)", wide: null, tall: [242, 64, 104], z: 3, action: { type: "link", href: site.resumePdf ?? "/everything", external: true } },
+  { art: "soc", label: "Security tool: SOC Sentinel", wide: [240, 380, 115], tall: [269, 133, 78], z: 3, action: open("soc-sentinel") },
   { art: "shadowzero", label: "Prototype: Shadow Zero", wide: [880, 104, 108], tall: null, z: 4, action: open("shadow-zero") },
   { art: "villain", label: "App: Villainous Agenda", wide: [934, 392, 108], tall: null, z: 3, late: true, action: open("villainous-agenda") },
   { art: "vienyx", label: "Invention: Vienyx, a rat trap", wide: [1040, 510, 112], tall: [175, 599, 70], z: 5, late: true, action: open("vienyx") },
 
-  { art: "kopi", label: "Note: need kopi", wide: [992, 142, 78], tall: [284, 66, 56], z: 3, late: true, action: quip("Kurang manis, please.") },
+  { art: "kopi", label: "Note: need kopi", wide: [992, 142, 78], tall: null, z: 3, late: true, action: quip("Kurang manis, please.") },
   { art: "smiley", label: "Note: a smiley", wide: [926, 212, 76], tall: null, z: 4, action: quip("You're doing great.") },
   { art: "cat", label: "Note: a cat", wide: [1032, 456, 62], tall: null, z: 4, late: true, action: quip("Not my cat.") },
   { art: "feed", label: "Note: feed the fish", wide: [1148, 532, 68], tall: null, z: 3, late: true, action: quip("Tap the bowl.") },
@@ -130,7 +132,10 @@ export const showcases: Showcase[] = [
       ["A ", ["live quiz game", "red"], " for Malaysian classrooms. The teacher opens a room, students join with a six-digit code, and Olli the owl keeps them company."],
       [["2,428 questions", "gold"], " in 90 sets, for a class of up to 40 or just one student practising alone."],
     ],
-    links: [{ label: "Play now", href: "https://tahoo.vercel.app", primary: true }],
+    links: [
+      { label: "Play now", href: "https://tahoo.vercel.app", primary: true },
+      { label: "How I built it", href: "/projects/tahoo" },
+    ],
   },
   {
     id: "case-files",
@@ -147,27 +152,32 @@ export const showcases: Showcase[] = [
   {
     id: "medin",
     title: "MÉDIN Fragrance",
-    kind: "Website and shop",
+    kind: "My own shop idea",
     image: { src: "/board/show-medin.webp", alt: "MÉDIN Harimau perfume bottle and tube in front of a tiger illustration", width: 700, height: 700 },
     caption: "Malaysian perfume since 2015",
     body: [
-      ["A website and online shop for a ", ["Malaysian perfume brand", "red"], ". Spin the wheel of bottles, browse by scent and fill your bag, in English or Malay."],
+      ["My own idea for the online shop of a ", ["Malaysian perfume brand", "red"], ". Spin the bottles, find a scent and see its art, in English or Malay. ", ["It's not the official shop (yet).", "gold"]],
       ["I know the brand well: I was ", ["Executive Manager", "teal"], " there from 2023 to 2024, leading a team of 10."],
     ],
-    links: [{ label: "Visit the shop", href: "https://medin-fragrance.vercel.app", primary: true }],
+    links: [
+      { label: "Look around", href: "https://medin-fragrance.vercel.app", primary: true },
+      { label: "How I built it", href: "/projects/medin-fragrance" },
+    ],
   },
   {
     id: "soc-sentinel",
     title: "SOC Sentinel",
     kind: "Security tool",
-    image: { src: "/projects/soc-sentinel-dashboard.webp", alt: "SOC Sentinel dashboard with a risk gauge and a list of incidents", width: 1697, height: 805 },
+    image: { src: "/projects/soc-sentinel-dashboard.webp", alt: "SOC Sentinel dashboard with a risk score of 100 and 7 alerts", width: 1600, height: 1000 },
     caption: "2026, prototype",
     body: [
       ["Reads login logs and points at the ones that look like a ", ["break-in", "red"], "."],
-      [["Six detection rules", "teal"], ", a risk score from 0 to 100, and a written incident report. It runs on sample data."],
+      [["Six detection rules", "teal"], ", a risk score from 0 to 100, and a written incident report."],
+      ["You can run it right here on one made-up day. Change a rule, or add your own attack and see if it gets caught."],
     ],
     links: [
-      { label: "How I built it", href: "/projects/soc-sentinel", primary: true },
+      { label: "Try it", href: "/soc-sentinel", primary: true },
+      { label: "How I built it", href: "/projects/soc-sentinel" },
       { label: "Code", href: `${gh}/soc-sentinel` },
     ],
   },

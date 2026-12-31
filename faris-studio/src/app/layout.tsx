@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
+import { Visits } from "@/components/visits";
 import { site } from "@/content/site";
 import { motionBootScript } from "@/lib/motion-preference";
 import { fontVariables } from "./fonts";
@@ -61,6 +62,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           Skip to content
         </a>
         {children}
+        {/* the counter only exists on Vercel */}
+        {process.env.VERCEL ? <Visits /> : null}
       </body>
     </html>
   );

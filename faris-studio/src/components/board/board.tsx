@@ -9,12 +9,13 @@ import { useReducedMotionPreference } from "@/lib/motion-preference";
 import { playSound, setSoundOn, useSoundOn } from "@/lib/sound";
 import { useHashDialog } from "@/lib/use-hash-dialog";
 import { hashOf, useRooms, viewOf, type View } from "@/lib/use-rooms";
+import { useSpareTime } from "@/lib/use-spare-time";
 import { MotionToggle } from "../motion-toggle";
 import { Bowl } from "./bowl";
 import { Bubble, useBubble, type Spot } from "./bubble";
 import { Cupboard, cupboardPictures } from "./cupboard";
 import { BoardDialog } from "./dialogs";
-import { PlayRoom } from "./play-room";
+import { PlayRoom, playPictures } from "./play-room";
 import { useRing } from "./use-ring";
 import { asset } from "@/lib/asset";
 
@@ -42,13 +43,14 @@ interface PinnedProps {
 function Pinned({ item, onOpen, onQuip, onPlay }: PinnedProps) {
   const [w, h] = artSize(item.art);
   const { action, wide, tall } = item;
-  const cls = `b-item${item.late ? " b-late" : ""}${tall ? "" : " b-wide-only"}`;
+  const cls = `b-item${item.late ? " b-late" : ""}${tall ? "" : " b-wide-only"}${wide ? "" : " b-tall-only"}`;
   const style = {
     "--x": wide?.[0] ?? 0, "--y": wide?.[1] ?? 0, "--w": wide?.[2] ?? 0,
     "--mx": tall?.[0] ?? 0, "--my": tall?.[1] ?? 0, "--mw": tall?.[2] ?? 0,
     "--r": `${item.rotate ?? 0}deg`, zIndex: item.z ?? 1,
   } as CSSProperties;
-  const img = <Image src={asset(`/board/${item.art}.webp`)} alt="" width={w} height={h} unoptimized loading="eager" draggable={false} />;
+  // what is only on the other board is never shown here, and a lazy picture that is not shown is not downloaded
+  const img = <Image src={asset(`/board/${item.art}.webp`)} alt="" width={w} height={h} unoptimized loading={wide && tall ? "eager" : "lazy"} fetchPriority={item.late ? "low" : "auto"} draggable={false} />;
 
   if (action.type === "none") return <span aria-hidden="true" className={cls} style={style}>{img}</span>;
   if (action.type === "room") return <a href="#play" aria-label={item.label} className={cls} style={style} data-item={item.art} onClick={onPlay}>{img}</a>;
@@ -81,6 +83,7 @@ export function Board() {
   const { said, say: speak, hush } = useBubble();
   const { current, open, close } = useHashDialog();
   const { pan, view, between, go, settle, panProps } = useRooms(reduced);
+  const near = useSpareTime(stage === "lit", view !== "board" || between);
   const { ringing, stop } = useRing({ busy: current !== null || view !== "board", enabled: stage === "lit" && !reduced });
 
   // 1. blank  2. the room in shade  3. the sun comes in
@@ -88,22 +91,27 @@ export function Board() {
     let dead = false;
     const timers: number[] = [];
     const wait = (ms: number) => new Promise<void>((ok) => timers.push(window.setTimeout(ok, ms)));
-    // only the view people land on has to be ready; the others load behind it
+    // only what people land on has to be ready, and only what they can see of it; the rest loads behind it
     const first = viewOf(window.location.hash) ?? "board";
     const pictures =
-      first === "cupboard"
-        ? cupboardPictures.map((src) => Object.assign(new window.Image(), { src: asset(src) }))
-        : [...(room.current?.querySelectorAll<HTMLImageElement>(`#${first} img`) ?? [])];
-    const images = pictures.map((i) => i.decode().catch(() => undefined));
-    const settled = Promise.race([Promise.all([...images, reduced ? undefined : wait(450)]), wait(5_000)]);
-    void settled.then(async () => {
+      first === "board"
+        ? [...(room.current?.querySelectorAll<HTMLImageElement>("#board img") ?? [])].filter((i) => i.getClientRects().length)
+        : (first === "cupboard" ? cupboardPictures : playPictures()).map((src) => Object.assign(new window.Image(), { src: asset(src) }));
+    const ready = (some: HTMLImageElement[]) => Promise.all(some.map((i) => i.decode().catch(() => undefined)));
+    // what pops up with the light has until then
+    const pops = (i: HTMLImageElement) => i.closest(".b-late") !== null;
+    const early = ready(pictures.filter((i) => !pops(i))), late = ready(pictures.filter(pops));
+    // the blank wall is only held for people whose page was there at once
+    const enough = wait(5_000);
+    void (async () => {
+      await Promise.race([Promise.all([early, reduced ? late : wait(Math.max(0, 750 - performance.now()))]), enough]);
       if (dead) return;
       if (!reduced) {
         setStage("dim");
-        await wait(1_050);
+        await Promise.all([wait(1_050), Promise.race([late, enough])]);
       }
       if (!dead) setStage("lit");
-    });
+    })();
     return () => {
       dead = true;
       timers.forEach((t) => window.clearTimeout(t));
@@ -147,7 +155,7 @@ export function Board() {
   const [bw, bh] = artSize("board-wide"), [tw, th] = artSize("board-tall"), [sw, sh] = artSize("toplay"), [lw, lh] = artSize("tostickers");
 
   return (
-    <div ref={room} className="b-room" data-stage={stage} data-view={view} data-between={between}>
+    <div ref={room} className="b-room" data-stage={stage} data-view={view} data-between={between} data-near={near}>
       <main id="main" ref={pan} tabIndex={-1} className="b-pan" {...panProps}>
         <h1 className="sr-only">
           {site.name}: {site.roles.join(", ")}
@@ -156,21 +164,23 @@ export function Board() {
           <div className="b-wall" aria-hidden="true" />
           <div className="b-stage">
             <div className="b-desk" aria-hidden="true" />
-            <Image src={asset("/board/board-wide.webp")} alt="" width={bw} height={bh} unoptimized loading="eager" className="b-board b-board-wide" />
-            <Image src={asset("/board/board-tall.webp")} alt="" width={tw} height={th} unoptimized loading="eager" className="b-board b-board-tall" />
+            <picture>
+              <source media="(max-aspect-ratio: 1/1)" srcSet={asset("/board/board-tall.webp")} width={tw} height={th} />
+              <img src={asset("/board/board-wide.webp")} alt="" width={bw} height={bh} fetchPriority="high" className="b-board" />
+            </picture>
             {boardItems.map((item, i) => (
               <Pinned key={`${item.art}-${i}`} item={item} onOpen={show} onQuip={say} onPlay={walk("play")} />
             ))}
             <button type="button" className="b-phone b-late" data-ringing={ringing} aria-label="Contact me" aria-haspopup="dialog" onClick={() => show("contact")}>
-              <Image src={asset("/board/phone.webp")} alt="" width={pw} height={ph} unoptimized loading="eager" />
-              <Image src={asset("/board/contact.webp")} alt="" width={cw} height={ch} unoptimized loading="eager" className="b-phone-note" />
+              <Image src={asset("/board/phone.webp")} alt="" width={pw} height={ph} unoptimized loading="eager" fetchPriority="low" />
+              <Image src={asset("/board/contact.webp")} alt="" width={cw} height={ch} unoptimized loading="eager" fetchPriority="low" className="b-phone-note" />
             </button>
             <Bowl paused={current !== null || (view !== "board" && !between)} onFed={onFed} />
             <a href="#play" className="b-item b-late b-toplay" data-item="toplay" aria-label="To the play room" onClick={walk("play")} style={{ "--x": 1300, "--y": 236, "--w": 130, "--mx": 285, "--my": 654, "--mw": 98, zIndex: 9 } as CSSProperties}>
-              <Image src={asset("/board/toplay.webp")} alt="" width={sw} height={sh} unoptimized loading="eager" draggable={false} />
+              <Image src={asset("/board/toplay.webp")} alt="" width={sw} height={sh} unoptimized loading="eager" fetchPriority="low" draggable={false} />
             </a>
             <a href="#cupboard" className="b-item b-late b-tostickers" data-item="tostickers" aria-label="To my sticker cupboard" onClick={walk("cupboard")} style={{ "--x": 26, "--y": 378, "--w": 130, "--mx": 8, "--my": 652, "--mw": 98, zIndex: 9 } as CSSProperties}>
-              <Image src={asset("/board/tostickers.webp")} alt="" width={lw} height={lh} unoptimized loading="eager" draggable={false} />
+              <Image src={asset("/board/tostickers.webp")} alt="" width={lw} height={lh} unoptimized loading="eager" fetchPriority="low" draggable={false} />
             </a>
           </div>
           <div className="b-leaf" aria-hidden="true"><div /></div>
@@ -178,9 +188,9 @@ export function Board() {
           <div className="b-light" aria-hidden="true" />
           <Bubble said={said} />
         </section>
-        <PlayRoom awake={stage === "lit" && current === null && (view === "play" || between)} onPc={() => show("pc")} onBoard={walk("board")} />
+        <PlayRoom show={near} awake={stage === "lit" && current === null && (view === "play" || between)} onPc={() => show("pc")} onBoard={walk("board")} />
         {/* last in the page and first on screen: the board stays the first thing people meet */}
-        <Cupboard show={stage === "lit" || view === "cupboard"} onSticker={(id) => show("stickers", id)} onAlbum={() => show("stickers")} onBoard={walk("board")} />
+        <Cupboard show={near} onSticker={(id) => show("stickers", id)} onAlbum={() => show("stickers")} onBoard={walk("board")} />
       </main>
       <div className="b-over">
         <footer className="b-foot">

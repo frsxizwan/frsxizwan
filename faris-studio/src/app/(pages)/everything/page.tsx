@@ -39,7 +39,7 @@ function ProjectCard({ project }: { project: Project }) {
   return (
     <li data-testid="project-card" id={project.slug} className="flex flex-col bg-surface p-3 shadow-[0.35rem_0.45rem_0_rgb(74_32_19/0.28)]">
       {cover && main ? (
-        main.startsWith("/") ? <Link href={main} tabIndex={-1} aria-hidden="true">{cover}</Link> : <a href={main} target="_blank" rel="noopener noreferrer" tabIndex={-1} aria-hidden="true">{cover}</a>
+        main.startsWith("/") ? <Link href={main} prefetch={main === study ? undefined : false} tabIndex={-1} aria-hidden="true">{cover}</Link> : <a href={main} target="_blank" rel="noopener noreferrer" tabIndex={-1} aria-hidden="true">{cover}</a>
       ) : null}
       <div className="flex flex-1 flex-col p-3 pt-5">
         <h4 className="text-2xl font-bold leading-tight">{project.title}</h4>
@@ -71,6 +71,9 @@ export default function Everything() {
       <header>
         <h1 className="display text-6xl md:text-9xl">Everything</h1>
         <p className="mt-4 max-w-2xl text-xl text-muted">All my projects, jobs and skills in one place. Everything on this page is clickable, so go wild.</p>
+        <p className="mt-5">
+          <a href={`mailto:${site.links.email}?subject=${encodeURIComponent("Hi Faris")}`} className="inline-block bg-butter px-4 py-2 text-lg font-bold underline-offset-4 hover:underline">{site.openTo}</a>
+        </p>
         <nav aria-label="On this page" className="mt-7">
           <ul className="flex flex-wrap gap-3">
             {[...categories.map((c) => [c.id, c.title]), ["jobs", "Jobs"], ["skills", "Skills"], ["study", "Study"], ["photos", "Photos"], ["find-me", "Find me"]].map(([id, label]) => (

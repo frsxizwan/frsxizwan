@@ -7,8 +7,10 @@ export const site = {
   studio: "Faris Studio",
   roles: ["Cybersecurity Engineer", "Game Developer", "Creative Technologist"],
   description:
-    "Faris Izwan makes games, websites and security tools in Malaysia. Click around the pinboard to play, look and say hi.",
+    "Faris Izwan makes games, websites and security tools in Malaysia. Open to work in games, creative tech and security. Click around the pinboard to play, look and say hi.",
   location: "Penang, Malaysia",
+  /** The line under the name on the board. Also shown on the cards about me. Change the art too: `hire` in art/papers.mjs. */
+  openTo: "Open to work: games, creative tech and security",
 
   /** The year in the copyright line. Fixed on purpose: it does not follow the calendar. */
   copyrightYear: 2020,

@@ -45,9 +45,9 @@ export function Bowl({ paused, onFed }: { paused: boolean; onFed: (times: number
 
   return (
     <button type="button" className="b-bowl b-late" aria-label="Feed the fish" onClick={tap}>
-      <Image src={asset("/board/bowl-back.webp")} alt="" width={w} height={h} unoptimized loading="eager" />
+      <Image src={asset("/board/bowl-back.webp")} alt="" width={w} height={h} unoptimized loading="eager" fetchPriority="low" />
       <canvas ref={canvas} width={w} height={h} aria-hidden="true" />
-      <Image src={asset("/board/bowl-front.webp")} alt="" width={w} height={h} unoptimized loading="eager" />
+      <Image src={asset("/board/bowl-front.webp")} alt="" width={w} height={h} unoptimized loading="eager" fetchPriority="low" />
       {ripples.map((r) => (
         <span key={r.id} aria-hidden="true" className="b-ripple" style={{ left: `${r.x * 100}%`, top: `${r.y * 100}%` }} />
       ))}

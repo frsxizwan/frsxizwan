@@ -59,7 +59,7 @@ const work = async (job) => {
   await page.close();
   let img = sharp(png);
   if (job.resize) img = img.resize(job.resize);
-  const info = await img.webp({ quality: job.quality ?? 82, alphaQuality: 90, effort: 5 }).toFile(join(out, `${job.name}.webp`));
+  const info = await img.webp({ quality: job.quality ?? 82, alphaQuality: job.alpha ?? 90, effort: 5 }).toFile(join(out, `${job.name}.webp`));
   console.log(job.name.padEnd(18), `${info.width}x${info.height}`, `${(info.size / 1024).toFixed(0)} KB`);
 };
 const queue = [...jobs];

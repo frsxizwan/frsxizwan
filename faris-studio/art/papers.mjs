@@ -31,8 +31,7 @@ export const papers = [
   P("poster", 524, 358,
     paper("2,4 506,2 522,20 521,196 509,205 522,214 523,355 260,357 1,354", "#f7e6c2") +
     `<g transform="skewX(-7) translate(-2 -20)">${cutWord("FARIS", 76, 186, 186, [[84, -2, 0, 1], [94, 1.5, 4, 1], [95, -1.5, -2, 1], [47, 2, 3, 1.05], [80, -2, -3, 1.02]])}${cutWord("IZWAN", 76, 318, 160, [[45, 1.5, 0, 1.15], [77, -2, 3, 1.04], [121, 1, -1, 1], [82, -1.5, 3, 1], [80, 2, 0, 1.02]])}</g>` +
-    `<path d="M60 315 C170 307 330 311 456 304" stroke="#b4471d" stroke-width="4" fill="none" stroke-linecap="round"/>` +
-    hand(262, 342, 24, "games, drawings and safer systems", "#7a3a22"),
+    `<path d="M60 315 C170 307 330 311 456 304" stroke="#b4471d" stroke-width="4" fill="none" stroke-linecap="round"/>`,
     { tex: 0.09, dab: 3.4, dir: 0.25, wob: 2 }),
 
   P("me", 132, 172,
@@ -45,6 +44,10 @@ export const papers = [
 
   P("about", 124, 76, paper("0,3 121,0 124,71 3,75", "#fbeccb") + paper("0,52 124,50 124,72 3,75", "#f1dba9") +
     `<g transform="translate(27 4) rotate(7)">${paper("0,0 66,-1 65,52 -1,54", "#f8d463")}${paper("-1,44 65,42 65,52 -1,54", "#eebf4b")}${hand(33, 35, 24, "About")}</g>` + pin(62, 12), { rot: 1.5 }),
+
+  // the line under the name: a strip of yellow tape across the poster
+  P("hire", 364, 42, `<polygon points="3,1 361,0 358,9 363,17 359,26 362,35 360,41 2,42 5,33 1,25 4,16 0,8" fill="#f8d463"/><polygon points="4,34 361,32 362,35 360,41 2,42" fill="#eebf4b"/>` +
+    hand(182, 29.5, 25, `<tspan fill="#a3201c">Open to work:</tspan> games, creative tech and security`, INK, 'textLength="336" lengthAdjust="spacingAndGlyphs"'), { rot: -1, wob: 1.4, tex: 0.05, scale: 3 }),
 
   P("everything", 106, 50, paper("1,2 104,0 106,47 2,50", "#63b9a0") + paper("1,40 105,38 106,47 2,50", "#4fa58c") + hand(53, 34, 26, "Everything", "#173b36") + tape(52, 2, 32, 11, -3), { rot: -3 }),
 
@@ -61,7 +64,7 @@ export const papers = [
 
   P("medin", 100, 132, paper("1,0 99,1 100,130 0,132", "#c5281d") + `<ellipse cx="50" cy="66" rx="43" ry="40" fill="#f2b52f"/><path d="M10 74 Q50 118 90 74 L90 104 L10 104Z" fill="#c5281d"/>` +
     `<image href="src/medin-bottle.webp" x="19" y="30" width="30" height="76"/><image href="src/medin-tube.webp" x="46" y="23" width="38" height="86"/>` +
-    `<text x="50" y="20" text-anchor="middle" font-family="Passion" font-weight="700" font-size="21" fill="#fff3d6" letter-spacing="2">MÉDIN</text><text x="50" y="123" text-anchor="middle" font-family="Bricolage" font-weight="700" font-size="9.5" fill="#fff3d6" letter-spacing="1.2">PERFUME SHOP</text>` + tape(5, 6, 24, 9, -45) + tape(95, 127, 24, 9, -45), { rot: 1, tex: 0.08 }),
+    `<text x="50" y="20" text-anchor="middle" font-family="Passion" font-weight="700" font-size="21" fill="#fff3d6" letter-spacing="2">MÉDIN</text><text x="50" y="123" text-anchor="middle" font-family="Bricolage" font-weight="700" font-size="9.5" fill="#fff3d6" letter-spacing="1.2">MY SHOP IDEA</text>` + tape(5, 6, 24, 9, -45) + tape(95, 127, 24, 9, -45), { rot: 1, tex: 0.08 }),
 
   P("casefiles", 118, 128,
     paper("0,14 6,4 44,3 50,13 117,12 118,126 1,128", "#d9ab5c") + paper("4,20 116,18 116,122 5,124", "#c79748") +
@@ -80,7 +83,8 @@ export const papers = [
   P("vienyx", 122, 92, paper("1,2 120,0 122,89 0,92", "#fdf9f1") + `<image href="src/vienyx-trap.webp" x="3" y="1" width="101" height="87"/><image href="src/vienyx-logo.webp" x="78" y="4" width="41" height="40"/>` + tape(30, 3, 32, 11, -5), { rot: -4, tex: 0.05, wob: 1.2, scale: 3 }),
 
   P("resume", 104, 128, paper("1,2 102,0 104,126 0,128", "#e9d5b4") + `<rect x="10" y="16" width="30" height="34" fill="#9d7b58"/><text x="45" y="30" font-family="Passion" font-weight="700" font-size="16" fill="${INK}">RESUME</text>` + bars(46, 37, 46, 2, 8, 4, "#b79a74", 1) + bars(10, 60, 82, 7, 9, 4.2, "#b79a74", 4) + pin(12, 8) + pin(91, 7), { rot: 2 }),
-
+  // the same resume for phones, where a small sheet could not be read
+  P("resume-tall", 104, 66, paper("1,2 102,0 104,64 0,66", "#fbf6ea") + `<rect x="9" y="15" width="25" height="31" fill="#9d7b58"/><circle cx="21.5" cy="26" r="6" fill="#e9d5b4"/><path d="M11 46 Q21.5 30 32 46Z" fill="#e9d5b4"/><text x="39" y="33" font-family="Passion" font-weight="700" font-size="16.5" fill="${INK}">RESUME</text>` + bars(39, 39, 55, 2, 8, 4.2, "#c9b28c", 1) + bars(9, 53, 84, 1, 8, 4.2, "#c9b28c", 3) + pin(12, 7) + pin(92, 6), { rot: 2 }),
 
   // Faris's own photos
   P("work", 100, 126, paper("0,1 99,0 100,125 1,126", "#fbf6ea") + `<rect x="7" y="7" width="86" height="92" fill="#444"/>` + pic(7, 7, 86, 92, "../public/photos/sihat-ai.webp", "xMidYMin slice") + hand(50, 118, 18, "at work") + tape(50, 3, 34, 11, 4), { rot: -3, tex: 0.06, wob: 1.2 }),
@@ -92,7 +96,7 @@ export const papers = [
 
   // Faris's own art: a mural painted straight on the wall, and the raptor cut out of its box to stand on the desk
   P("mural", 150, 213, `<image href="src/mural.webp" width="150" height="213"/>`, { rot: 0, tex: 0.04, dab: 1.6, wob: 0, shadow: [0, 0], flat: true, quality: 78, scale: 3 }),
-  P("raptor", 155, 152, `<image href="src/raptor.webp" width="155" height="152"/>`, { rot: 0, tex: 0.05, wob: 0, shadow: [9, 3], quality: 86, scale: 3 }),
+  P("raptor", 155, 152, `<image href="src/raptor.webp" width="155" height="152"/>`, { rot: 0, tex: 0.05, wob: 0, shadow: [9, 3], quality: 78, scale: 3 }),
 
   P("kopi", 60, 58, paper("0,2 58,0 60,55 2,58", "#f8df8a") + paper("1,47 60,44 60,55 2,58", "#ecca66") + hand(30, 26, 21, "need") + hand(30, 46, 23, "kopi"), { rot: -11, shadow: [4, 5] }),
   P("smiley", 60, 54, paper("0,0 59,2 60,50 1,54", "#fbd24e") + paper("0,42 60,40 60,50 1,54", "#f0bd3c") + `<g fill="none" stroke="${INK}" stroke-width="2"><circle cx="30" cy="26" r="13"/><path d="M23 29q7 8 14 0"/></g><circle cx="25.5" cy="22" r="1.7" fill="${INK}"/><circle cx="34.5" cy="22" r="1.7" fill="${INK}"/>`, { rot: -12, shadow: [4, 5] }),

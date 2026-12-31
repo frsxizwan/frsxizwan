@@ -120,6 +120,7 @@ function MeDialog({ go }: { go: (id: DialogId) => void }) {
       <div data-panel><PixelPortrait /></div>
       <div className="d-paper" data-panel>
         <h2 className="d-title"><span>{me.greeting}</span></h2>
+        <p className="d-hire">{site.openTo}</p>
         <dl className="d-lines">
           {me.lines.map((l) => (
             <div key={l.title}>
@@ -253,6 +254,7 @@ function ContactDialog() {
       <div className="d-talk">
         <form className="d-bubble" onSubmit={send} data-panel>
           <h2 className="d-title"><span>Contact me</span></h2>
+          <p className="d-hire">{site.openTo}</p>
           <label htmlFor={field}>Got an idea, a job or just a hello?</label>
           <textarea id={field} rows={4} value={text} onChange={(e) => setText(e.target.value)} placeholder="Hey Faris, I saw your board and..." required />
           <button type="submit" className="d-tag"><span>Write the email</span></button>

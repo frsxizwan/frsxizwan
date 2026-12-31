@@ -3,6 +3,7 @@
   --u: calc(min(100vw, 177.778svh) / 1440);
   --sw: 1440;
   --sh: 810;
+  --stage-top: calc(50% - var(--sh) / 2 * var(--u));
   position: fixed;
   inset: 0;
   overflow: hidden;
@@ -43,7 +44,7 @@
 .b-stage {
   position: absolute;
   left: calc(50% - var(--sw) / 2 * var(--u));
-  top: calc(50% - var(--sh) / 2 * var(--u));
+  top: var(--stage-top);
   width: calc(var(--sw) * var(--u));
   height: calc(var(--sh) * var(--u));
   outline: none;
@@ -66,18 +67,11 @@
 .b-stage .b-board {
   position: absolute;
   pointer-events: none;
-}
-.b-stage .b-board-wide {
   left: calc(149 * var(--u));
   top: calc(44.6 * var(--u));
   width: calc(1224.6 * var(--u));
 }
-.b-stage .b-board-tall {
-  display: none;
-  left: calc(1.6 * var(--u));
-  top: calc(30 * var(--u));
-  width: calc(430.8 * var(--u));
-}
+.b-stage .b-tall-only { display: none; }
 
 .b-item,
 .b-phone,
@@ -200,7 +194,7 @@
 .b-leaf {
   position: absolute;
   left: calc(50% - var(--sw) / 2 * var(--u));
-  top: calc(50% - var(--sh) / 2 * var(--u));
+  top: var(--stage-top);
   width: calc(var(--sw) * var(--u));
   height: calc(var(--sh) * var(--u));
   pointer-events: none;
@@ -234,7 +228,7 @@
 .b-over {
   position: absolute;
   left: calc(50% - var(--sw) / 2 * var(--u));
-  top: calc(50% - var(--sh) / 2 * var(--u));
+  top: var(--stage-top);
   width: calc(var(--sw) * var(--u));
   height: calc(var(--sh) * var(--u));
   pointer-events: none;
@@ -330,14 +324,22 @@ html[data-motion="reduced"] .b-bubble > span {
 /* Phone held upright: its own board and its own arrangement */
 @media (max-aspect-ratio: 1/1) {
   .b-room {
-    --u: calc(min(100vw / 390, 100svh / 844));
+    /* The footer keeps its size on a small screen, so its room is taken off first. The board and the desk above it, 770 units, share the rest. */
+    --bar: 3.4rem;
+    --u: calc(min(100vw / 390, (100svh - var(--bar)) / 770));
     --sw: 390;
     --sh: 844;
+    --spare: calc(100% - var(--bar) - 800 * var(--u));
+    --stage-top: min(var(--spare), calc(var(--spare) / 2));
   }
   .b-wall { background-size: auto 100%; }
-  .b-stage .b-board-wide, .b-stage .b-wide-only { display: none; }
-  .b-stage .p-tall-only { display: block; }
-  .b-stage .b-board-tall { display: block; }
+  .b-stage .b-wide-only { display: none; }
+  .b-stage :is(.p-tall-only, .b-tall-only) { display: block; }
+  .b-stage .b-board {
+    left: calc(1.6 * var(--u));
+    top: calc(30 * var(--u));
+    width: calc(430.8 * var(--u));
+  }
   .b-item {
     left: calc(var(--mx) * var(--u));
     top: calc(var(--my) * var(--u));
@@ -359,7 +361,7 @@ html[data-motion="reduced"] .b-bubble > span {
   }
   .b-light {
     left: calc(50% - 300 * var(--u));
-    top: calc(50% - 505 * var(--u));
+    top: calc(var(--stage-top) - 83 * var(--u));
     width: calc(600 * var(--u));
     background-image: url("../../public/board/light-tall.webp");
   }
@@ -387,7 +389,9 @@ html[data-motion="reduced"] .b-bubble > span {
     clip-path: polygon(0 6%, 60% 0, 97% 8%, 94% 78%, 100% 100%, 80% 82%, 48% 80%, 1% 74%);
     transform-origin: 100% 100%;
   }
-  .b-foot { bottom: calc(4 * var(--u)); }
+  .b-over { inset: 0; width: auto; height: auto; }
+  .b-foot { bottom: 0.15rem; }
+  .b-cover p { margin-bottom: 0; padding-bottom: 1.85rem; }
   .b-foot p { font-size: 0.75rem; }
   .b-foot .switch { font-size: 0.75rem; min-height: 1.5rem; }
 }
@@ -594,8 +598,10 @@ html[data-motion="reduced"] .b-bubble > span {
 .c-back { position: absolute; inset: 0; backface-visibility: hidden; }
 .c-back {
   transform: rotateY(180deg);
-  background: linear-gradient(rgb(25 14 9 / 0.5), rgb(25 14 9 / 0.5)), url("../../public/board/cupboard-wood.webp") center / 100% auto;
+  background: linear-gradient(rgb(25 14 9 / 0.5), rgb(25 14 9 / 0.5)), var(--wood, none) center / 100% auto;
 }
+/* the wood is fetched together with the cupboard's other pictures */
+.b-room[data-near="true"] { --wood: url("../../public/board/cupboard-wood.webp"); }
 .c-spot { border-radius: calc(16 * var(--cu)); }
 
 /* Never smaller than 24 pixels, however small the sticker is on this screen */
@@ -875,6 +881,18 @@ html[data-motion="reduced"] .b-bubble > span {
   flex-wrap: wrap;
   gap: 0.75rem;
   margin-top: 1.75rem;
+}
+/* the same yellow strip as under the name on the board */
+.d-paper > p.d-hire, .d-bubble > .d-hire {
+  width: fit-content;
+  margin-top: 0.8rem;
+  padding: 0.3rem 0.8rem 0.35rem;
+  font-weight: 700;
+  text-wrap: balance;
+  line-height: 1.3;
+  color: #3b1f1a;
+  background: #f8d463;
+  clip-path: polygon(0 5%, 99.4% 0, 98.6% 36%, 100% 62%, 99.2% 100%, 0.6% 96%, 1.4% 60%, 0.2% 34%);
 }
 .d-hand, .d-note { font-family: var(--font-hand); }
 

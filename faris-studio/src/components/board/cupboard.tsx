@@ -90,7 +90,7 @@ function Door({ door, show, onSticker, onAlbum, say }: { door: (typeof doors)[nu
 }
 
 interface CupboardProps {
-  /** Pictures are fetched once the board is ready, so they never keep it waiting. */
+  /** Pictures are fetched once the board is ready and there is time, or when somebody comes here. */
   show: boolean;
   onSticker: (id: StickerId) => void;
   onAlbum: () => void;

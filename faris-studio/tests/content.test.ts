@@ -54,9 +54,10 @@ describe("project configuration", () => {
     }
   });
 
-  it("gives every live link a button text and https", () => {
+  it("gives every live link a button text, and https or a page that is here", () => {
     for (const p of projects.filter((x) => x.demo)) {
-      expect(p.demo, p.slug).toMatch(/^https:\/\//);
+      if (p.demo!.startsWith("/")) expect(existsSync(join(process.cwd(), "public", p.demo!, "index.html")), p.slug).toBe(true);
+      else expect(p.demo, p.slug).toMatch(/^https:\/\//);
       expect(p.demoLabel, p.slug).toBeTruthy();
     }
   });
@@ -108,6 +109,7 @@ describe("pinboard", () => {
       expect(s.links.filter((l) => l.primary), s.id).toHaveLength(1);
       for (const l of s.links) {
         if (l.href.startsWith("/projects/")) expect(caseStudyProjects.some((p) => l.href.endsWith(p.slug)), l.href).toBe(true);
+        else if (l.href.startsWith("/")) expect(publicFile(`${l.href}/index.html`), l.href).toBe(true);
         else expect(l.href).toMatch(/^https:\/\//);
       }
     }

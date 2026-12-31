@@ -119,13 +119,15 @@ export const projects: Project[] = [
     status: "prototype",
     year: "2026",
     stack: ["Python 3 (stdlib only)", "TypeScript", "React", "Tailwind CSS", "Vite"],
+    demo: "/soc-sentinel",
+    demoLabel: "Try it",
     repo: `${gh}/soc-sentinel`,
     cover: {
       src: "/projects/soc-sentinel-dashboard.webp",
-      alt: "SOC Sentinel dashboard showing a risk gauge, alert counts and a list of correlated incidents",
-      caption: "Triage dashboard: severity profile, top source IPs and incidents sorted by risk score.",
-      width: 1697,
-      height: 805,
+      alt: "SOC Sentinel dashboard: a risk score of 100, 7 alerts from 30 log lines, and the addresses behind them",
+      caption: "One made-up day: 30 log lines, 7 alerts, and the worst one scores 100.",
+      width: 1600,
+      height: 1000,
     },
     caseStudy: {
       problem:
@@ -135,6 +137,7 @@ export const projects: Project[] = [
         "Run six correlation rules over sliding windows: brute force, brute force followed by success, password spraying, impossible travel, privilege escalation and off-hours logons.",
         "Score each alert from a base severity plus context: attack outcome, admin target, external origin and repeat offenders.",
         "Emit a human-readable incident report and a JSON export, and mirror the same engine in a browser dashboard for exploration.",
+        "Test both versions against the same list of expected alerts, so the Python tool and the browser one always agree.",
       ],
       architecture: [
         { label: "Ingest", nodes: [{ name: "log_parser.py", detail: "CSV → normalised, time-sorted events" }] },
@@ -152,23 +155,37 @@ export const projects: Project[] = [
       screenshots: [
         {
           src: "/projects/soc-sentinel-dashboard.webp",
-          alt: "SOC Sentinel dashboard showing a risk gauge, alert counts and a list of correlated incidents",
-          caption: "Dashboard view against the bundled sample log set.",
-          width: 1697,
-          height: 805,
+          alt: "SOC Sentinel dashboard: a risk score of 100, 7 alerts from 30 log lines, and the addresses behind them",
+          caption: "The dashboard on the sample day: 30 log lines, 7 alerts.",
+          width: 1600,
+          height: 1000,
+        },
+        {
+          src: "/projects/soc-sentinel-incident.webp",
+          alt: "One opened incident: a brute force attack that got into the admin account, with its log lines and what to do next",
+          caption: "One opened incident: the log lines behind it, and what to do first.",
+          width: 1600,
+          height: 1000,
+        },
+        {
+          src: "/projects/soc-sentinel-rules.webp",
+          alt: "The rule page with three sliders, for failed logins, their time window and impossible travel, next to a count of active alarms",
+          caption: "The rules. Move a slider and the number of alarms changes.",
+          width: 1600,
+          height: 1000,
         },
       ],
       storyboard: [
         { title: "Load logs", description: "Open the Security Log Viewer; the bundled sample CSV is parsed and listed chronologically." },
         { title: "Run the scan", description: "Trigger the scan. Correlation rules fire and alerts appear with their rule ID and actor." },
-        { title: "Triage by risk", description: "The dashboard sorts incidents by score — an impossible-travel event leads, off-hours logons trail." },
+        { title: "Triage by risk", description: "The dashboard sorts incidents by score. A brute-force break-in into the admin account leads with 100." },
         { title: "Tune a rule", description: "Change a threshold in the Rule Configurator and watch alert counts respond." },
         { title: "Export the report", description: "Open the Triage Incident Report for the written summary and remediation steps." },
       ],
       limitations: [
         "A simulation: it analyses a bundled sample CSV, not live telemetry or a SIEM feed.",
         "Rules are deterministic heuristics, with no measured detection rate.",
-        "The repository ships a CI workflow that runs pytest, but no test suite exists yet.",
+        "The tests cover the parser, every rule, the scoring and the sample day. They show the rules do what they say, not how many real attacks they would catch.",
       ],
     },
   },
@@ -399,6 +416,62 @@ export const projects: Project[] = [
       width: 1280,
       height: 800,
     },
+    caseStudy: {
+      words: {
+        stack: "Made with",
+        parts: ["Behind the game", "How the parts connect"],
+        pictures: ["Pictures", "What it looks like"],
+        steps: ["One class", "How a game goes"],
+      },
+      problem:
+        "Most class quiz games are not in Malay and not about our subjects. I also remember how hard it was to revise for SPM, so I wanted a fun way to practise with real papers. I made it for someone I know. And honestly, I just love quiz games and wanted to see if I could build a live one alone.",
+      approach: [
+        "The server keeps the time, the answers and the points. No phone gets the right answer before the question closes, so nobody can peek.",
+        "If a student loses connection, they come back as the same student with the same points.",
+        "I test it with a full class first: 40 pretend students play 20 questions together, and one of them drops out on purpose.",
+        "There are 2,428 questions in 90 sets, from preschool to SPM. Every wrong choice has its own explanation, so a wrong answer still teaches you something.",
+        "Olli the owl is my own character. Every subject has its own colour and its own animal friend, all with a pixel look.",
+        "Preschool plays differently: big pictures, no timer, and after each answer a short guide for the parent or teacher.",
+      ],
+      architecture: [
+        {
+          label: "Screens",
+          nodes: [
+            { name: "public/app.js", detail: "The teacher's big screen, the student's phone and solo play" },
+            { name: "public/live.js", detail: "Stays connected to the class, and reconnects when the line drops" },
+          ],
+        },
+        {
+          label: "Class",
+          nodes: [
+            { name: "api/room.js", detail: "Opens a class and lets students in with the six-digit code" },
+            { name: "src/room.js", detail: "The rules of one class: time, points and places" },
+          ],
+        },
+        { label: "Questions", nodes: [{ name: "public/soalan/", detail: "90 sets, one file each, with a reason for every wrong choice" }] },
+        { label: "Database", nodes: [{ name: "src/db.js", detail: "Classes that are open now. A daily clean-up deletes the old ones and their answers" }] },
+      ],
+      architectureNote: "Students need no account, only a nickname. Teachers get in with an invitation link, and no email is stored.",
+      screenshots: [
+        { src: "/projects/tahoo-class.webp", alt: "The teacher's screen with a big six-digit code and forty nicknames, all of them fruits", caption: "A full class of 40. This one is a test, so everybody is a fruit.", width: 1600, height: 1000 },
+        { src: "/projects/tahoo-question.webp", alt: "A Form 5 History question in Malay with four answers, a pixel clock and Bibi the mousedeer", caption: "A Form 5 History question. Bibi the mousedeer looks after History.", width: 1600, height: 1000 },
+        { src: "/projects/tahoo-phones.webp", alt: "Three phones: a question, the choice between four levels of being sure, and the explanation after a wrong answer", caption: "On the phone: answer, say how sure you are, then see why.", width: 1600, height: 1000 },
+        { src: "/projects/tahoo-preschool.webp", alt: "A preschool question with five apples, two of them eaten, and a yellow guide for parents and teachers", caption: "Preschool: big pictures, and a guide for the adult.", width: 1600, height: 1000 },
+        { src: "/projects/tahoo-friends.webp", alt: "Olli the owl and eighteen Malaysian animals, each with a name and a subject", caption: "Olli and all the friends.", width: 1600, height: 1000 },
+      ],
+      storyboard: [
+        { title: "Open a class", description: "The teacher picks a level, a subject and a topic, and a six-digit code comes up on the big screen." },
+        { title: "Join", description: "Students type the code and a nickname. One class fits 40." },
+        { title: "Answer", description: "Everyone gets the same question at the same time. Pick an answer, then say how sure you are." },
+        { title: "See why", description: "The right answer lights up, and the subject's friend explains what went wrong with the others." },
+        { title: "Who's on top", description: "The top five go on the big screen. Everyone else sees their own place on their own phone." },
+      ],
+      limitations: [
+        "No teacher has checked the questions yet. The game says so under every answer.",
+        "Real exam papers are there for only two subjects so far, History Paper 1 and Mathematics Paper 1. Those questions belong to the Government of Malaysia.",
+        "Not there yet: Arabic, Chinese and Tamil, English for secondary school, and written answers.",
+      ],
+    },
   },
   {
     slug: "the-case-files",
@@ -424,20 +497,66 @@ export const projects: Project[] = [
     slug: "medin-fragrance",
     title: "MÉDIN Fragrance",
     summary:
-      "A website and online shop for a Malaysian perfume brand: spin the wheel of illustrated bottles, browse by scent, fill a bag. English and Malay.",
+      "My own idea for the online shop of a Malaysian perfume brand I know well. Spin the bottles, find a scent and see its art, in English and Malay. It is not the official shop.",
     category: "websites",
-    status: "shipped",
+    status: "prototype",
     year: "2026",
-    stack: ["HTML", "CSS", "JavaScript", "Vercel"],
+    stack: ["HTML", "CSS", "JavaScript", "GSAP", "Matter.js", "Vercel"],
     privateSource: true,
     demo: "https://medin-fragrance.vercel.app",
-    demoLabel: "Visit the shop",
+    demoLabel: "Look around",
     cover: {
       src: "/board/show-medin.webp",
       alt: "MÉDIN Harimau perfume bottle and tube in front of a tiger illustration",
       caption: "Harimau, one of the MÉDIN scents.",
       width: 700,
       height: 700,
+    },
+    caseStudy: {
+      words: {
+        stack: "Made with",
+        parts: ["Behind the shop", "How the parts connect"],
+        pictures: ["Pictures", "What it looks like"],
+        steps: ["Shopping", "From the wheel to the bottle"],
+      },
+      problem:
+        "Nobody asked me to make this one. I know the brand, and I had my own idea of how its shop could feel online. So I built it. It is not the official shop. Not yet, anyway.",
+      approach: [
+        "The bottles come first. You spin them like a wheel, the way you pick one up and look around in a real shop.",
+        "Every scent has its own art, like the tiger on Harimau. So I kept the page quiet and let the bottle be the loud one.",
+        "It has to be easy on a phone. Search a name or a note, tap a series, and the price stays at the bottom where your thumb is.",
+        "Prices and delivery fees are shown early, before you type anything about yourself.",
+        "Everything is in English and Malay. All the words and prices sit in one file, so changing them is easy.",
+      ],
+      architecture: [
+        { label: "Words", nodes: [{ name: "content.js", detail: "60 scents with their notes, stories and prices, in two languages" }] },
+        { label: "Rules", nodes: [{ name: "rules.js", detail: "Offers, delivery fees and postcodes. The page and the server use the same file" }] },
+        {
+          label: "Page",
+          nodes: [
+            { name: "shop.js", detail: "Search, series, sizes, the bag and the checkout" },
+            { name: "main.js", detail: "The wheel of bottles, and a pile of bottles you can throw around on the contact page" },
+          ],
+        },
+        { label: "Sound", nodes: [{ name: "sound.js", detail: "A small clink of glass when the bottles turn" }] },
+      ],
+      screenshots: [
+        { src: "/projects/medin-wheel.webp", alt: "Illustrated perfume bottles and tubes standing around a big red hibiscus, with Harimau in the middle", caption: "The wheel of bottles. Drag it, scroll it or use the arrow keys.", width: 1600, height: 1000 },
+        { src: "/projects/medin-harimau.webp", alt: "The Harimau page: a tilted bottle with a tiger in a flowered shirt on its label", caption: "Harimau, a tiger in a flowered shirt.", width: 1600, height: 1000 },
+        { src: "/projects/medin-zoo.webp", alt: "The shop with the Zoo Malaya series chosen: a tiger, an elephant, a horse and a civet on their bottles", caption: "The Zoo Malaya series. Point at a bottle and its art fills the card.", width: 1600, height: 1000 },
+        { src: "/projects/medin-phones.webp", alt: "Three phones: the wheel of bottles, the shop, and a scent with its price at the bottom of the screen", caption: "The same three steps on a phone.", width: 1600, height: 1000 },
+      ],
+      storyboard: [
+        { title: "Spin", description: "Turn the wheel until a bottle catches your eye." },
+        { title: "Look closer", description: "Each scent opens on its own page, with its art, its notes and a short story." },
+        { title: "Search", description: "Looking for something? Type a name or a note, like jasmine, or tap a series." },
+        { title: "Pick a size", description: "Choose a size and the price changes with it." },
+      ],
+      limitations: [
+        "It is my own idea and not the official MÉDIN shop.",
+        "The MÉDIN name, the logo, the photos and the art on the bottles belong to the brand, not to me.",
+        "Ordering is switched off. The bag and the checkout are built, but for now the button takes you to the brand's TikTok Shop.",
+      ],
     },
   },
   {

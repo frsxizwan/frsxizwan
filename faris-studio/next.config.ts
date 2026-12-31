@@ -28,6 +28,10 @@ const nextConfig: NextConfig = {
       { pathname: "/**", search: `?v=${stamp}` },
     ],
   },
+  async rewrites() {
+    // SOC Sentinel is a page of its own, built in its own repository (see the README)
+    return [{ source: "/soc-sentinel", destination: "/soc-sentinel/index.html" }];
+  },
   async headers() {
     // Only a stamped address may be kept. A bare one is checked with the server every time (the default for public/).
     // Not while developing, where art can change under a stamp until the server restarts.
