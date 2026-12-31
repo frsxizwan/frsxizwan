@@ -184,6 +184,26 @@ test.describe("board: clicking things", () => {
     await expect(dialog(page, "me")).toHaveCount(0);
   });
 
+  test("nothing lies on top of the buttons in the Me card, on any screen", async ({ page }) => {
+    for (const [width, height] of [[390, 844], [768, 1024], [844, 390], [1024, 768], [1440, 810]] as const) {
+      await page.setViewportSize({ width, height });
+      await openBoard(page, "/#me");
+      for (const name of ["See my photos", "Say hi"]) {
+        const button = dialog(page, "me").getByRole("button", { name });
+        await button.scrollIntoViewIfNeeded();
+        const free = await button.evaluate((el) => {
+          const r = el.getBoundingClientRect();
+          // the buttons are slanted, so at a corner the paper they lie on is right as well
+          return [0.03, 0.5, 0.97].every((x) => [0.1, 0.5, 0.9].every((y) => {
+            const top = document.elementFromPoint(r.left + r.width * x, r.top + r.height * y);
+            return el.contains(top) || !!top?.contains(el);
+          }));
+        });
+        expect(free, `${name} at ${width}x${height}`).toBe(true);
+      }
+    }
+  });
+
   test("the raptor opens my art, with every drawing shown whole", async ({ page }) => {
     await openBoard(page);
     await item(page, "raptor").click();
@@ -432,6 +452,21 @@ test.describe("play room", () => {
     const rest = await picture();
     await page.waitForTimeout(300);
     expect(await picture()).toBe(rest);
+  });
+
+  test("the names on the last shelf are never cut in half by the edge of the glass", async ({ page }) => {
+    for (const [width, height] of [[360, 640], [390, 844], [412, 915], [768, 1024], [844, 390], [1024, 768], [1440, 810], [1920, 1080]] as const) {
+      await page.setViewportSize({ width, height });
+      await openBoard(page, "/#pc");
+      const cut = await page.locator(".g-shelf").evaluate((shelf) => {
+        const glass = shelf.getBoundingClientRect();
+        return [...shelf.querySelectorAll(".g-tag")].filter((t) => {
+          const r = t.getBoundingClientRect();
+          return r.top < glass.bottom && r.bottom > glass.bottom + 0.5;
+        }).map((t) => t.textContent);
+      });
+      expect(cut, `${width}x${height}`).toEqual([]);
+    }
   });
 
   test("every game has a box on the shelf, a card, and a way to play", async ({ page }) => {

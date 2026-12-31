@@ -34,7 +34,7 @@ function ProjectCard({ project }: { project: Project }) {
   const study = caseHref(project);
   const main = project.demo ?? study ?? project.repo;
   const cover = project.cover ? (
-    <Image src={asset(project.cover.src)} alt={project.cover.alt} width={project.cover.width} height={project.cover.height} sizes="(min-width: 768px) 34rem, 100vw" className={`aspect-[16/10] w-full ${project.cover.height / project.cover.width > 0.9 ? "bg-white object-contain" : "object-cover object-top"}`} />
+    <Image src={asset(project.cover.src)} alt={project.cover.alt} width={project.cover.width} height={project.cover.height} sizes="(min-width: 768px) 34rem, 100vw" className={`aspect-[16/10] w-full ${project.cover.height / project.cover.width > 0.9 ? "bg-white object-contain" : `object-cover ${project.cover.focus === "left" ? "object-left-top" : "object-top"}`}`} />
   ) : null;
   return (
     <li data-testid="project-card" id={project.slug} className="flex flex-col bg-surface p-3 shadow-[0.35rem_0.45rem_0_rgb(74_32_19/0.28)]">
@@ -132,10 +132,10 @@ export default function Everything() {
             </li>
           ))}
           {resume.recognition.map((r) => (
-            <li key={r} className="border-b border-line-strong">
-              <Link href="/#start" className="flex flex-wrap items-baseline justify-between gap-x-6 py-3.5 hover:text-accent">
-                <span className="text-lg font-bold">{r}</span>
-                <span className="text-muted">High school award</span>
+            <li key={r.title} className="border-b border-line-strong">
+              <Link href={r.href} className="flex flex-wrap items-baseline justify-between gap-x-6 py-3.5 hover:text-accent">
+                <span className="text-lg font-bold">{r.title}</span>
+                <span className="text-muted">{r.detail}</span>
               </Link>
             </li>
           ))}

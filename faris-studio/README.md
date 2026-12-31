@@ -160,8 +160,10 @@ attacks that are missing or that nobody planned.
 [its own repository](https://github.com/frsxizwan/soc-sentinel). To bring over a new version, run this there:
 
 ```bash
-VITE_HOME_URL=/ VITE_HOME_LABEL="Back to Faris Studio" npx vite build --base=/soc-sentinel/ \
-  --outDir <this folder>/public/soc-sentinel --emptyOutDir
+VITE_HOME_URL=/ VITE_HOME_LABEL="Back to Faris Studio" \
+VITE_PAGE_URL=https://faris-studio-omega.vercel.app/soc-sentinel \
+VITE_SHARE_IMAGE=https://faris-studio-omega.vercel.app/projects/soc-sentinel-share.jpg \
+npx vite build --base=/soc-sentinel/ --outDir <this folder>/public/soc-sentinel --emptyOutDir
 ```
 
 **Move something on the board:** change its `wide` or `tall` position in `board.ts`. The wide board is 1440 x 810 units, the

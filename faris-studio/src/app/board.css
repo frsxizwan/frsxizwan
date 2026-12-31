@@ -959,7 +959,9 @@ html[data-motion="reduced"] .b-bubble > span {
 .d-lines { margin-top: 1.5rem; display: grid; gap: 1.1rem; }
 .d-lines dt { font-family: var(--font-hand); font-size: 1.75rem; line-height: 1; color: #a8331a; }
 .d-lines dd { margin-top: 0.15rem; font-size: 1.25rem; line-height: 1.4; }
+/* room for the player card on the corner */
 .d-me .d-lines > div:last-child { padding-right: 4rem; }
+.d-me .d-actions { padding-right: 6.5rem; }
 .d-card {
   position: absolute;
   right: -1.5rem;
@@ -1091,7 +1093,7 @@ html[data-motion="reduced"] .b-bubble > span {
   .d-pair, .d-me { grid-template-columns: minmax(0, 1fr); max-width: 26rem; gap: 1.75rem; }
   .d-me > div:first-child { width: 78%; margin-inline: auto; }
   .d-me .d-paper { padding-bottom: 12.5rem; }
-  .d-lines > div:last-child { padding-right: 0; }
+  .d-me .d-lines > div:last-child, .d-me .d-actions { padding-right: 0; }
   .d-card { right: 0.5rem; bottom: 0.75rem; width: 6.75rem; }
   .d-contact { grid-template-columns: minmax(0, 1fr); padding-top: 21vh; }
   .d-talk { grid-column: 1; }
@@ -1232,11 +1234,13 @@ html[data-motion="reduced"] .b-bubble > span {
 /* The shelf on the glass. Sizes follow the glass (cqw), so a phone shows three boxes in a row and a computer five. */
 .pc-glass { container: glass / inline-size; }
 .g-shelf {
-  --row: 47cqw;
+  /* four whole shelves when they nearly fit, else the next one peeks in. cqh: see container below */
+  --row: clamp(40cqw, 25cqh, 47cqw);
   --side: 4cqw;
   --box: 28.6cqw;
   position: absolute;
   inset: 0;
+  container: shelf / size;
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-color: #b9662f #2a1208;
@@ -1332,8 +1336,8 @@ html[data-motion="reduced"] .b-bubble > span {
   rotate: -2.5deg;
 }
 @container glass (min-width: 560px) {
-  /* three shelves of five fill the 4:3 glass: fifteen places without scrolling */
-  .g-shelf { --row: 25cqw; --side: 3cqw; --box: 17.2cqw; }
+  /* three shelves of five fill the glass exactly, so the names on the last one stay in sight */
+  .g-shelf { --row: calc(100cqh / 3); --side: 3cqw; --box: 17.2cqw; }
   .g-shelf ul { grid-template-columns: repeat(5, minmax(0, 1fr)); column-gap: 2cqw; }
 }
 /* a phone held sideways: shorter shelves, so the next row peeks in and people know to scroll */

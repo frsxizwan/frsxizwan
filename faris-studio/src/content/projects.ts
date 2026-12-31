@@ -14,7 +14,7 @@ import type { Category, Project } from "./types";
  */
 
 export const categories: Category[] = [
-  { id: "games", title: "Games", summary: "Play them right now, on a phone or a laptop." },
+  { id: "games", title: "Games", summary: "Play most of them right now, on a phone or a laptop." },
   { id: "websites", title: "Websites", summary: "Real pages for real people." },
   { id: "security", title: "Security", summary: "Finding trouble in logs and in labs." },
   { id: "inventions", title: "Inventions", summary: "Drawn on paper first, then built for real." },
@@ -27,7 +27,7 @@ export const projects: Project[] = [
     slug: "nexus-body-chronicles",
     title: "Nexus Body Chronicles",
     summary:
-      "An independent game I design, code and ship alone: a mobile-first anime fighting and adventure game for ages 9–14, in which Guardians of the human body fight germs and players pick up everyday health habits.",
+      "An independent game I design, code and ship alone: a mobile-first anime fighting and adventure game for ages 9 to 14, in which Guardians of the human body fight germs and players pick up everyday health habits.",
     category: "games",
     status: "in-progress",
     year: "2026",
@@ -114,7 +114,7 @@ export const projects: Project[] = [
     slug: "soc-sentinel",
     title: "SOC Sentinel",
     summary:
-      "A rule-based security log analyzer that correlates authentication events, scores risk from 0–100 and writes incident reports.",
+      "A rule-based security log analyzer that correlates authentication events, scores risk from 0 to 100 and writes incident reports.",
     category: "security",
     status: "prototype",
     year: "2026",
@@ -193,7 +193,7 @@ export const projects: Project[] = [
     slug: "home-security-lab",
     title: "Home security lab",
     summary:
-      "A virtualised practice environment — Kali Linux, Windows Server and Active Directory — for attack-and-detect exercises.",
+      "A few virtual machines at home, with Kali Linux, Windows Server and Active Directory, where I practise attacking and detecting.",
     category: "security",
     status: "in-progress",
     stack: ["Kali Linux", "Windows Server", "Active Directory", "Virtual machines"],
@@ -278,6 +278,7 @@ export const projects: Project[] = [
       caption: "The agenda: chore input, three complexity levels and a generated monologue panel.",
       width: 2000,
       height: 890,
+      focus: "left",
     },
     caseStudy: {
       problem:
@@ -285,7 +286,7 @@ export const projects: Project[] = [
       approach: [
         "Keep the API key server-side behind two Express endpoints, /api/diabolize and /api/monologue.",
         "Fix the villain's voice in one set of instructions and require JSON responses so the client renders typed fields rather than free text.",
-        "Let the user pick one of three complexity levels — petty, grand, cosmic — which shape the rewrite.",
+        "Let the user pick one of three complexity levels, petty, grand or cosmic, which shapes the rewrite.",
         "Persist tasks in localStorage so the list survives a reload without a database.",
       ],
       architecture: [
@@ -310,7 +311,7 @@ export const projects: Project[] = [
         },
       ],
       storyboard: [
-        { title: "Enter a chore", description: "Type something ordinary — “pay the electricity bill”." },
+        { title: "Enter a chore", description: "Type something ordinary, like “pay the electricity bill”." },
         { title: "Choose the malice", description: "Select Petty Revenge, Grand Malice or Cosmic Chaos." },
         { title: "Diabolize", description: "The server calls the text generator; the chore returns as a scheme with a villain's comment." },
         { title: "Request a monologue", description: "The current task list is summarised into a monologue with a threat level and plan phase." },
@@ -342,11 +343,11 @@ export const projects: Project[] = [
     },
     caseStudy: {
       problem:
-        "Combat feel — input buffering, hit-stop, knockback — is hard to judge on paper. The sandbox makes those values playable in a browser before committing them to engine code.",
+        "Combat feel (input buffering, hit-stop, knockback) is hard to judge on paper. The sandbox makes those values playable in a browser before committing them to engine code.",
       approach: [
         "Build a playable simulator with a dojo mode and a multi-phase boss encounter.",
         "Wire an upgrade store to the simulator so stat changes are felt immediately.",
-        "Keep ten C# reference scripts alongside it — player controller, combat, enemy and boss behaviour, camera, effects — each mapped to one responsibility.",
+        "Keep ten C# reference scripts alongside it, for the player controller, combat, enemy and boss behaviour, camera and effects, each with one job.",
         "Include a setup guide covering Unity project configuration and mobile export.",
       ],
       architecture: [
@@ -371,7 +372,7 @@ export const projects: Project[] = [
         {
           src: "/projects/shadow-zero-upgrades.webp",
           alt: "Upgrade screen listing four stat upgrades with coin costs",
-          caption: "Upgrade sandbox — purchases apply to the simulator immediately.",
+          caption: "Upgrade sandbox: purchases apply to the simulator immediately.",
           width: 1251,
           height: 657,
         },
@@ -385,7 +386,7 @@ export const projects: Project[] = [
       ],
       storyboard: [
         { title: "Enter the dojo", description: "Move with the virtual joystick; chain light attacks into a three-hit combo." },
-        { title: "Feel the weight", description: "Land a heavy attack — note the knockback and screen feedback. Block an incoming hit." },
+        { title: "Feel the weight", description: "Land a heavy attack and note the knockback and screen feedback. Block an incoming hit." },
         { title: "Start the boss battle", description: "Switch to Boss Battle; the boss has a larger health pool and a second, more aggressive phase." },
         { title: "Upgrade", description: "Spend earned coins in the Upgrade Sandbox and return to the fight with new stats." },
         { title: "Read the scripts", description: "Open Unity C# Scripts to see how each system maps to a component." },
@@ -491,6 +492,46 @@ export const projects: Project[] = [
       caption: "The dormitory from Case 001.",
       width: 900,
       height: 506,
+    },
+  },
+  {
+    slug: "night-shift",
+    title: "Night Shift",
+    summary:
+      "A short game about being the only one awake in the security team. Read the log, spot the attack and say what it is before six in the morning. The rules are the real ones from SOC Sentinel.",
+    category: "games",
+    status: "shipped",
+    year: "2026",
+    stack: ["JavaScript", "HTML Canvas", "CSS"],
+    repo: `${gh}/frsxizwan/tree/main/faris-studio/public/games/night-shift`,
+    demo: "/#pc/night-shift",
+    demoLabel: "Play now",
+    cover: {
+      src: "/board/shot-night-2.webp",
+      alt: "An analyst with headphones in front of two screens, with Penang at night outside the window",
+      caption: "Penang, eleven at night.",
+      width: 720,
+      height: 540,
+    },
+  },
+  {
+    slug: "kancil",
+    title: "Kancil",
+    summary:
+      "A small game for the NES, the console from the 80s. Sang Kancil the mousedeer crosses the river on the backs of the crocodiles, and you count them.",
+    category: "games",
+    status: "shipped",
+    year: "2026",
+    stack: ["C", "6502 assembly", "Python (art)"],
+    repo: `${gh}/frsxizwan/tree/main/faris-studio/games/kancil`,
+    demo: "/#pc/kancil",
+    demoLabel: "Play now",
+    cover: {
+      src: "/board/shot-kancil-1.webp",
+      alt: "Kancil running along a crocodile's back at sunset, with five crocs counted",
+      caption: "Five crocs so far.",
+      width: 720,
+      height: 540,
     },
   },
   {

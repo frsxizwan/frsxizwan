@@ -141,7 +141,7 @@ export const showcases: Showcase[] = [
     id: "case-files",
     title: "The Case Files",
     kind: "Detective game",
-    image: { src: "/board/show-case.webp", alt: "An abandoned school dormitory with rows of rusted beds", width: 900, height: 506 },
+    image: { src: "/board/show-case.webp", alt: "An abandoned school dormitory with rows of rusted beds and a chalk outline on the floor", width: 900, height: 506 },
     caption: "Case 001: The Thirteenth Bed",
     body: [
       ["Take a torch, search a ", ["3D evidence wall", "red"], ", and work out what happened in an old school dorm."],
@@ -202,7 +202,7 @@ export const showcases: Showcase[] = [
     caption: "2026, prototype",
     body: [
       ["A small ", ["ninja fighter", "red"], " I built to learn how a good hit should feel: timing, knockback and blocks."],
-      ["You can start a dojo round or a ", ["boss battle", "purple"], " in the browser."],
+      ["It has a dojo and a ", ["boss battle", "purple"], ". There is no online version yet, so for now you run it from the code."],
     ],
     links: [
       { label: "How I built it", href: "/projects/shadow-zero", primary: true },

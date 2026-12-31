@@ -25,6 +25,8 @@ export interface Screenshot {
   height: number;
   /** A drawing with small writing: the picture opens on its own, at full size. */
   zoom?: boolean;
+  /** What has to stay in sight where the picture is cut to fit a card. The middle, if this is left out. */
+  focus?: "left";
   /** Takes the whole row on the detail page. Without it, only the first of an odd number does. */
   wide?: boolean;
 }

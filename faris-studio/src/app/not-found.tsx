@@ -1,4 +1,7 @@
+import type { Metadata } from "next";
 import { Tag } from "@/components/tag";
+
+export const metadata: Metadata = { title: "Nothing here", description: "This page does not exist.", alternates: { canonical: null } };
 
 export default function NotFound() {
   return (

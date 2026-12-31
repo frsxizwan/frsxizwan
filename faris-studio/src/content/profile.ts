@@ -10,11 +10,11 @@ import type { SkillGroup, SkillLevel } from "./types";
 export const skillLevels: Record<SkillLevel, { label: string; description: string; steps: 1 | 2 | 3 }> = {
   demonstrated: {
     label: "Demonstrated",
-    description: "Used in a public repository linked from this site.",
+    description: "Used in a project you can open from this site.",
     steps: 3,
   },
   practiced: {
-    label: "Practiced",
+    label: "Practised",
     description: "Used in coursework, labs or work. Self-reported; no public artefact.",
     steps: 2,
   },
@@ -61,7 +61,7 @@ export const skillGroups: SkillGroup[] = [
     skills: [
       { name: "AutoCAD", level: "demonstrated", evidence: "Vienyx" },
       { name: "Canvas game loops & interaction", level: "demonstrated", evidence: "Shadow Zero" },
-      { name: "Three.js", level: "practiced" },
+      { name: "Three.js", level: "demonstrated", evidence: "Nexus Body Chronicles, The Case Files" },
       { name: "Unity · C#", level: "learning" },
     ],
   },
@@ -147,5 +147,8 @@ export const resume = {
     "BBVA — Data & Cybersecurity (2026)",
     "Edureka — Software Testing Life Cycle (2026)",
   ],
-  recognition: ["Best Computer Science Student, MRSM", "A+ in Reka Cipta (invention), SPM"] as string[],
+  recognition: [
+    { title: "Best Computer Science Student, MRSM", detail: "High school award", href: "/#start" },
+    { title: "A+ in Reka Cipta (invention), SPM", detail: "High school exam", href: "/projects/vienyx" },
+  ],
 };

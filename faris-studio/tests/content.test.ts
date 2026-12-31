@@ -54,9 +54,21 @@ describe("project configuration", () => {
     }
   });
 
+  it("lists every game of my own that is on the shelf", () => {
+    for (const g of arcade.filter((x) => x.developer?.startsWith("Faris"))) {
+      expect(projects.some((p) => p.category === "games" && p.title === g.title), g.title).toBe(true);
+    }
+  });
+
+  it("only names projects that exist as the place where a skill was used", () => {
+    const used = skillGroups.flatMap((g) => g.skills).flatMap((s) => s.evidence?.split(", ") ?? []);
+    for (const name of used) expect(projects.some((p) => p.title.startsWith(name)), name).toBe(true);
+  });
+
   it("gives every live link a button text, and https or a page that is here", () => {
     for (const p of projects.filter((x) => x.demo)) {
-      if (p.demo!.startsWith("/")) expect(existsSync(join(process.cwd(), "public", p.demo!, "index.html")), p.slug).toBe(true);
+      if (p.demo!.startsWith("/#pc/")) expect(arcade.map((g) => `/#pc/${g.id}`), p.slug).toContain(p.demo);
+      else if (p.demo!.startsWith("/")) expect(existsSync(join(process.cwd(), "public", p.demo!, "index.html")), p.slug).toBe(true);
       else expect(p.demo, p.slug).toMatch(/^https:\/\//);
       expect(p.demoLabel, p.slug).toBeTruthy();
     }
