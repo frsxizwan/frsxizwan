@@ -205,5 +205,32 @@
       485,
       142
     ]
+  },
+  "arctic-monkeys": {
+    "file": "arctic-monkeys-faris.webp",
+    "credit": "Arctic Monkeys — AM-era wordmark",
+    "source": "https://commons.wikimedia.org/wiki/File:Arctic_Monkeys.png",
+    "originalSize": [
+      970,
+      490
+    ]
+  },
+  "torpedo-crew": {
+    "file": "torpedo-crew-faris.webp",
+    "credit": "Patagonia — Torpedo Crew campaign sticker",
+    "source": "https://item.rakuten.co.jp/auc-mskamp/pg-2835/",
+    "originalSize": [
+      570,
+      570
+    ]
+  },
+  "patagonia-mountains": {
+    "file": "patagonia-mountains-faris.webp",
+    "credit": "Patagonia — Fitz Roy Boulders sticker",
+    "source": "https://item.rakuten.co.jp/auc-mskamp/pg-3141/",
+    "originalSize": [
+      487,
+      403
+    ]
   }
 }

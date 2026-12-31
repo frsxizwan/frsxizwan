@@ -38,3 +38,11 @@ The other 71 stickers still use the original photographic cutouts. All 94 positi
 - **patagonia-provisions:** Identical vintage rectangular label photographed by M’s Company; crop aligned against original.
 - **patagonia-ultimate-red:** Original vintage sticker photograph from M’s Company.
 - **patagonia-ultimate-blue:** Original vintage sticker photograph from M’s Company.
+
+## Third source batch
+
+- **arctic-monkeys:** Exact AM-era stacked slanted wordmark, Wikimedia Commons logo reproduction, 2981 × 1464 source. Visual logo only; not music.
+- **torpedo-crew:** Exact original Patagonia campaign sticker photographed by M’s Company; real lettering and skull/torpedoes, preserve the original round cut.
+- **patagonia-mountains:** Identified actual Fitz Roy Boulders sticker in vintage M’s Company product photograph; rectified sticker surface, retaining crop and placement.
+
+26 of 94 source-matched; other 68 remain unchanged. Source attribution does not establish redistribution permission.
