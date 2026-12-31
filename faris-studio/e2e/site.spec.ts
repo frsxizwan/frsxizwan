@@ -25,6 +25,11 @@ async function inView(page: Page, view: "cupboard" | "board" | "play") {
 async function openBoard(page: Page, path = "/") {
   await page.goto(path);
   await expect(room(page)).toHaveAttribute("data-stage", "lit", { timeout: 15_000 });
+  // The last pieces drop into place now. Playwright retries a click on something that moves by scrolling it to the edge
+  // of the window, and in a scroller that snaps this lands on the next view.
+  await page.locator(".b-late").evaluateAll((els) =>
+    Promise.all(els.flatMap((el) => el.getAnimations()).filter((a) => a instanceof CSSTransition).map((a) => a.finished.catch(() => undefined))),
+  );
 }
 
 /** Records which sounds the page asks for; headless browsers have no speakers. */
