@@ -204,6 +204,27 @@ test.describe("board: clicking things", () => {
     }
   });
 
+  test("every card fits on a laptop screen, so nothing is cut off at the bottom", async ({ page }) => {
+    for (const [width, height] of [[1280, 593], [1366, 641], [1536, 738], [1440, 789]] as const) {
+      await page.setViewportSize({ width, height });
+      await openBoard(page, "/#me");
+      for (const id of dialogIds.filter((x) => x !== "pc" && x !== "stickers")) {
+        await page.evaluate((x) => { location.hash = x; }, id);
+        await expect(dialog(page, id)).toBeVisible();
+        // it slides in from below, so wait for it to rest
+        await expect.poll(() => dialog(page, id).evaluate((d) => d.scrollHeight - d.clientHeight), { message: `${id} at ${width}x${height}` }).toBeLessThanOrEqual(1);
+      }
+    }
+  });
+
+  test("the sign back to the board is whole on every phone and tablet", async ({ page }) => {
+    for (const [width, height] of [[320, 568], [375, 553], [390, 664], [412, 760], [820, 1106]] as const) {
+      await page.setViewportSize({ width, height });
+      await page.goto("/#play");
+      await expect.poll(() => page.locator(".p-sign").evaluate((e) => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.left >= 0 && r.right <= innerWidth; }), { message: `${width}x${height}` }).toBe(true);
+    }
+  });
+
   test("the raptor opens my art, with every drawing shown whole", async ({ page }) => {
     await openBoard(page);
     await item(page, "raptor").click();
@@ -466,6 +487,24 @@ test.describe("play room", () => {
         }).map((t) => t.textContent);
       });
       expect(cut, `${width}x${height}`).toEqual([]);
+    }
+  });
+
+  test("the name and Play of every game are on the glass at once, and the print on its box ends before the box does", async ({ page }) => {
+    for (const [width, height] of [[1366, 641], [1280, 593], [390, 664], [375, 553], [320, 568]] as const) {
+      await page.setViewportSize({ width, height });
+      await openBoard(page, "/#pc");
+      for (const g of arcade) {
+        await page.evaluate((id) => { location.hash = `pc/${id}`; }, g.id);
+        await expect(page.locator(".g-about h2")).toHaveText(g.title);
+        // the card slides up when it opens, so wait for it to rest
+        await expect.poll(() => page.locator(".pc-glass").evaluate((glass) => {
+          const edge = glass.getBoundingClientRect().bottom - parseFloat(getComputedStyle(glass).borderBottomWidth);
+          const low = [...glass.querySelectorAll(".g-about h2, .g-about .g-play")].filter((e) => e.getBoundingClientRect().bottom > edge + 0.5).map((e) => e.textContent);
+          const back = glass.querySelector<HTMLElement>(".g-back")!;
+          return back.scrollHeight > back.clientHeight + 1 ? [...low, "print on the box"] : low;
+        }), { message: `${g.title} at ${width}x${height}` }).toEqual([]);
+      }
     }
   });
 

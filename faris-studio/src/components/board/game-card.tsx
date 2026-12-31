@@ -60,6 +60,18 @@ export function GameCard({ game, focusPlay, onPlay, onBack }: { game: ArcadeGame
   const play = useRef<HTMLButtonElement>(null);
   const photos = useRef<HTMLUListElement>(null);
   const start = startOf(game);
+  // on the card twice, and the width of the glass shows one of them
+  const credit = game.credit ? (
+    <p className="g-credit">
+      Made by {game.credit.by}.{" "}
+      {game.credit.licence ? (
+        <>
+          Shared under <a href={game.credit.licence.href} target="_blank" rel="noopener noreferrer">{game.credit.licence.name}<span className="sr-only"> (opens in a new tab)</span></a>.{" "}
+        </>
+      ) : null}
+      <a href={game.credit.href} target="_blank" rel="noopener noreferrer">Support them on their page<span className="sr-only"> (opens in a new tab)</span></a>
+    </p>
+  ) : null;
 
   useEffect(() => {
     // back from playing: ready for another go. Otherwise start reading at the top.
@@ -82,17 +94,7 @@ export function GameCard({ game, focusPlay, onPlay, onBack }: { game: ArcadeGame
             Photos
           </button>
         ) : null}
-        {game.credit ? (
-          <p className="g-credit">
-            Made by {game.credit.by}.{" "}
-            {game.credit.licence ? (
-              <>
-                Shared under <a href={game.credit.licence.href} target="_blank" rel="noopener noreferrer">{game.credit.licence.name}<span className="sr-only"> (opens in a new tab)</span></a>.{" "}
-              </>
-            ) : null}
-            <a href={game.credit.href} target="_blank" rel="noopener noreferrer">Support them on their page<span className="sr-only"> (opens in a new tab)</span></a>
-          </p>
-        ) : null}
+        {credit}
       </div>
       <div className="g-about">
         <h2>{game.title}</h2>
@@ -114,6 +116,7 @@ export function GameCard({ game, focusPlay, onPlay, onBack }: { game: ArcadeGame
         ) : null}
         {game.system ? <p className="g-hint g-keys">Arrow keys to move, {keys[game.system]}, Enter to start. On a phone, buttons appear on the screen.</p> : null}
         {game.note ? <p className="g-hint">{game.note}</p> : null}
+        {credit}
         {start ? null : <p className="g-hint">Only on my shelf, not playable here.</p>}
       </div>
       <dl className="g-facts">

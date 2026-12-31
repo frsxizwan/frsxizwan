@@ -295,7 +295,7 @@ html[data-motion="reduced"] .b-bubble > span {
 
 /* short windows, such as a phone on its side: one line, clear of the board's shadow */
 @media (min-aspect-ratio: 1/1) and (max-height: 560px) {
-  .b-foot { flex-direction: row; justify-content: center; gap: 1.25rem; bottom: calc(18 * var(--u)); }
+  .b-foot { flex-direction: row; justify-content: center; gap: 1.25rem; bottom: 0.125rem; }
   .b-foot p, .b-foot .switch { font-size: 0.6875rem; min-height: 1.5rem; line-height: 1.5rem; }
 }
 
@@ -504,6 +504,8 @@ html[data-motion="reduced"] .b-bubble > span {
     width: calc(var(--mw) * var(--u));
     height: calc(var(--mh) * var(--u));
   }
+  /* the painted room may begin above the screen, the sign may not */
+  .p-sign { top: max(calc(var(--my) * var(--u)), 0.75rem - var(--stage-top)); }
   .p-post { width: calc(9 * var(--u)); }
 }
 
@@ -1106,6 +1108,33 @@ html[data-motion="reduced"] .b-bubble > span {
   .d-gallery .d-polaroid figcaption { font-size: 0.875rem; }
 }
 
+/* the receiver hangs out of the screen on purpose: nothing down there to scroll to */
+.d-stage:has(.d-contact) { overflow: clip; }
+/* A laptop window is wide but not tall. The cross is beside the card there, not above it, so the card may start higher; and
+   everything on it gets a little smaller, so the last line and the buttons are on the screen without scrolling. */
+@media (min-width: 900px) and (min-height: 561px) and (max-height: 780px) {
+  .d-stage:has(.d-pair, .d-about, .d-gallery, .d-contact, .d-tear) { padding-block: clamp(1rem, 3.4vh, 2rem); }
+  .d-pair, .d-contact { max-width: min(66rem, 100vw - 10rem); }
+  .d-paper { padding: clamp(1.4rem, 3.8vh, 2.5rem); font-size: clamp(1rem, 2.8vh, 1.25rem); line-height: 1.45; }
+  .d-paper > p + p, .d-paper > p:not(.d-kind) { margin-top: clamp(0.6rem, 1.7vh, 1rem); }
+  .d-title { font-size: clamp(1.9rem, 5vh, 2.75rem); }
+  .d-actions, .d-roles { margin-top: clamp(0.9rem, 2.6vh, 1.5rem); }
+  .d-lines { margin-top: clamp(0.8rem, 2.4vh, 1.4rem); gap: clamp(0.55rem, 1.7vh, 1rem); }
+  .d-lines dt { font-size: clamp(1.4rem, 3.7vh, 1.7rem); }
+  .d-lines dd { font-size: clamp(1rem, 2.8vh, 1.25rem); }
+  .d-me .d-paper { padding-bottom: 2rem; }
+  .d-card { bottom: -0.75rem; width: 7rem; }
+  .d-me > div:first-child { justify-self: end; max-width: calc((100svh - 9rem) * 0.75); }
+  .d-gallery .d-title { margin-bottom: 0.5rem; }
+  .d-gallery ul { padding-block: 0.75rem 1.25rem; }
+  .d-gallery li { flex-basis: min(20.5rem, 43vh); }
+  .d-gallery li[data-landscape] { flex-basis: min(34rem, 80vh); }
+  .d-gallery .d-polaroid figcaption { padding-block: 0.6rem 0.7rem; font-size: 0.9375rem; }
+  .d-tear { padding-top: 1.25rem; }
+  .d-tear ul { margin-top: 1rem; }
+  .d-tear a { padding-block: 0.7rem; }
+}
+
 /* ---------- The sticker album ---------- */
 .s-album {
   position: relative;
@@ -1232,7 +1261,7 @@ html[data-motion="reduced"] .b-bubble > span {
   100% { filter: none; clip-path: inset(0 round 1rem); }
 }
 /* The shelf on the glass. Sizes follow the glass (cqw), so a phone shows three boxes in a row and a computer five. */
-.pc-glass { container: glass / inline-size; }
+.pc-glass { container: glass / size; }
 .g-shelf {
   /* four whole shelves when they nearly fit, else the next one peeks in. cqh: see container below */
   --row: clamp(40cqw, 25cqh, 47cqw);
@@ -1358,6 +1387,9 @@ html[data-motion="reduced"] .b-bubble > span {
   color: #2b211c;
   background: #ece3d0;
   scrollbar-color: #a8935f transparent;
+  /* how tall the box is: what the glass has left when the name and Play are on it as well */
+  --foot: min(2rem, 3.5cqh);
+  --h: clamp(7rem, min(58cqw, 100cqh - 16.6rem - var(--foot)), 17rem);
   animation: g-up 260ms cubic-bezier(0.16, 0.9, 0.3, 1) both;
 }
 .g-card:focus { outline: none; }
@@ -1404,14 +1436,16 @@ html[data-motion="reduced"] .b-bubble > span {
 .g-jump { grid-area: 2 / 1; }
 .g-reset { grid-area: 2 / 1 / auto / span 2; justify-content: flex-end; }
 .g-reset:has(+ .g-jump) { grid-area: 2 / 2; }
-/* who made a borrowed game, right under its box */
-.g-credit { grid-column: 1 / -1; padding: 0.7rem 1rem; font-size: 0.9375rem; line-height: 1.4; color: #5a4a3d; border-top: 1px solid #c9bb9f; }
+/* who made a borrowed game: under its box, or under Play on a narrow glass, where it would push Play off the screen */
+.g-show .g-credit { display: none; }
+.g-credit { grid-column: 1 / -1; font-size: 0.9375rem; line-height: 1.4; color: #5a4a3d; }
+.g-about .g-credit { margin-top: 0.8rem; }
 .g-stage {
   --depth: 2.5rem;
   grid-column: 1 / -1;
   display: grid;
   place-items: center;
-  padding: 2.4rem 1rem 2rem;
+  padding: 2.4rem 1rem var(--foot);
   overflow: hidden;
   perspective: 56rem;
   cursor: grab;
@@ -1430,7 +1464,7 @@ html[data-motion="reduced"] .b-bubble > span {
   animation: g-spin 900ms cubic-bezier(0.2, 0.8, 0.3, 1) both;
 }
 @keyframes g-spin { from { transform: rotateX(-4deg) rotateY(-250deg) scale(0.8); } }
-.g-box .g-cover { width: auto; height: clamp(13rem, 58cqw, 17rem); transform: translateZ(calc(var(--depth) / 2)); backface-visibility: hidden; }
+.g-box .g-cover { width: auto; height: var(--h); transform: translateZ(calc(var(--depth) / 2)); backface-visibility: hidden; }
 .g-box .g-plain { width: auto; }
 .g-side {
   position: absolute;
@@ -1440,18 +1474,19 @@ html[data-motion="reduced"] .b-bubble > span {
   backface-visibility: hidden;
 }
 .g-side span, .g-side strong { font-family: var(--font-display); text-transform: uppercase; line-height: 1; }
-.g-back { inset: 0; display: flex; flex-direction: column; gap: 0.5rem; padding: 0.8rem; transform: rotateY(180deg) translateZ(calc(var(--depth) / 2)); }
-.g-back strong { font-size: 1.125rem; }
+/* the print on the box grows and shrinks with it, so the story always ends before the box does */
+.g-back { inset: 0; display: flex; flex-direction: column; gap: calc(var(--h) * 0.025); padding: calc(var(--h) * 0.04); transform: rotateY(180deg) translateZ(calc(var(--depth) / 2)); }
+.g-back strong { font-size: calc(var(--h) * 0.062); }
 .g-back img { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; border: 2px solid rgb(255 255 255 / 0.7); }
-.g-back p { font-size: 0.5625rem; line-height: 1.35; }
+.g-back p { font-size: calc(var(--h) * 0.034); line-height: 1.35; }
 .g-left, .g-right { top: 0; bottom: 0; width: var(--depth); display: grid; place-items: center; }
 .g-left { left: calc(var(--depth) / -2); transform: rotateY(-90deg); }
 .g-right { right: calc(var(--depth) / -2); transform: rotateY(90deg); background: linear-gradient(rgb(0 0 0 / 0.3) 0 0), var(--c); }
-.g-left span, .g-right span { font-size: min(1.25rem, 20rem / var(--n)); white-space: nowrap; writing-mode: vertical-rl; letter-spacing: 0.04em; }
+.g-left span, .g-right span { font-size: min(1.25rem, var(--h) * 1.5 / var(--n)); white-space: nowrap; writing-mode: vertical-rl; letter-spacing: 0.04em; }
 .g-top, .g-bottom { left: 0; right: 0; height: var(--depth); }
 .g-top { top: calc(var(--depth) / -2); transform: rotateX(90deg); background: linear-gradient(rgb(255 255 255 / 0.3) 0 0), var(--c); }
 .g-bottom { bottom: calc(var(--depth) / -2); transform: rotateX(-90deg); background: linear-gradient(rgb(0 0 0 / 0.5) 0 0), var(--c); }
-.g-about h2 { font-family: var(--font-display); font-size: 2rem; line-height: 0.95; text-transform: uppercase; }
+.g-about h2 { font-family: var(--font-display); font-size: min(2rem, 10cqw); line-height: 0.95; text-transform: uppercase; }
 .g-play {
   display: grid;
   place-items: center;
@@ -1481,10 +1516,12 @@ html[data-motion="reduced"] .b-bubble > span {
   .g-card { grid-template: auto auto auto 1fr / minmax(0, 1.05fr) minmax(0, 1fr); padding: 1.25rem; gap: 1rem 1.25rem; }
   .g-tools, .g-photos { grid-column: 1 / -1; }
   .g-show { grid-area: 2 / 1 / span 3; align-self: start; }
+  .g-show .g-credit { display: block; padding: 0.7rem 1rem; border-top: 1px solid #c9bb9f; }
+  .g-about .g-credit { display: none; }
   .g-about { padding-right: 6.5rem; }
   .g-about .g-play { width: calc(100% + 6.5rem); }
   .g-about .g-hint { margin-right: -6.5rem; }
-  .g-box .g-cover { height: min(clamp(13rem, 38cqw, 20rem), 48svh); }
+  .g-card { --foot: 2rem; --h: clamp(9rem, min(38cqw, 100cqh - 9.5rem), 20rem); }
   .g-photos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .g-photos li:only-child { grid-column: 1 / -1; }
 }
@@ -1533,6 +1570,12 @@ html[data-motion="reduced"] .b-bubble > span {
 }
 /* no room for the name beside two buttons */
 @media (max-width: 380px) { .pc-chin:has(button) .pc-badge { visibility: hidden; width: 0; padding-inline: 0; } }
+/* a laptop window: the glass uses the width, so all shelves, or the name and Play of a game, are on it at once */
+@media (min-width: 900px) and (min-height: 561px) and (max-height: 720px) {
+  .d-stage:has(.pc) { padding-block: 1.25rem 0.5rem; }
+  .pc { width: min(100% - 7rem, 58rem); }
+  .pc-glass { aspect-ratio: auto; height: calc(100svh - 9.75rem); }
+}
 @media (max-height: 560px) and (min-width: 600px) {
   .d-stage:has(.pc) { padding-top: 1rem; padding-bottom: 0.5rem; }
   .pc { width: min(100% - 8rem, 50rem); }
