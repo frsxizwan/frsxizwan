@@ -990,7 +990,7 @@ html[data-motion="reduced"] .b-bubble > span {
 .d-portrait:is(:hover, :focus-visible), .d-card:is(:hover, :focus-visible) { scale: 1.03; }
 
 /* About */
-.d-about { max-width: 40rem; }
+.d-about { max-width: 46rem; }
 .d-roles { margin-top: 1.5rem; display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .d-roles li { padding: 0.3rem 0.7rem; font-weight: 600; font-size: 1rem; background: #f8d463; }
 
