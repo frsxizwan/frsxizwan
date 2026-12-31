@@ -88,15 +88,15 @@ export const resume = {
       organisation: "COEXRT.AI, Malaysia's Centre of Excellence for Extended Reality and AI",
       period: "Sep 2026 – Dec 2026" as string | null,
       points: [
-        "For Sihat AI, the company's AI health kiosk for preventive screening, live consultation and VR mental wellness, bridge business strategy and technical execution so product work stays aligned with company goals",
-        "Turn AI evaluation outcomes and content-operations data into leadership-ready recommendations, giving management a clear basis for product decisions",
+        "For Sihat AI, the company's AI health kiosk for preventive screening, live consultation and VR mental wellness, bridged business strategy and technical execution so product work stayed aligned with company goals",
+        "Turned AI evaluation outcomes and content-operations data into leadership-ready recommendations, giving management a clear basis for product decisions",
       ],
     },
     {
       title: "Information Technology Associate",
       organisation: "Spark Capital Development Berhad (contract, concurrent with COEXRT.AI)",
       period: "Sep 2026 – Dec 2026" as string | null,
-      points: ["Provide on-site computer assistance and IT infrastructure support for staff, resolving issues so daily operations keep running"],
+      points: ["Provided on-site computer assistance and IT infrastructure support for staff, resolving issues so daily operations kept running"],
     },
     {
       title: "Software Engineer",
