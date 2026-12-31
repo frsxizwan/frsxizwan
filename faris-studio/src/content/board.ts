@@ -39,7 +39,7 @@ export interface BoardItem {
 
 export const dialogIds = [
   "me", "about", "work", "life", "links", "contact",
-  "nexus", "tahoo", "case-files", "medin", "soc-sentinel", "shadow-zero", "villainous-agenda",
+  "nexus", "tahoo", "case-files", "medin", "soc-sentinel", "shadow-zero", "villainous-agenda", "vienyx",
   "art", "start", "pc",
 ] as const;
 export type DialogId = (typeof dialogIds)[number];
@@ -73,11 +73,12 @@ export const boardItems: BoardItem[] = [
   { art: "soc", label: "Security tool: SOC Sentinel", wide: [240, 380, 115], tall: null, z: 3, action: open("soc-sentinel") },
   { art: "shadowzero", label: "Prototype: Shadow Zero", wide: [880, 104, 108], tall: null, z: 4, action: open("shadow-zero") },
   { art: "villain", label: "App: Villainous Agenda", wide: [934, 392, 108], tall: null, z: 3, late: true, action: open("villainous-agenda") },
+  { art: "vienyx", label: "Invention: Vienyx, a rat trap", wide: [1040, 510, 112], tall: [175, 599, 70], z: 5, late: true, action: open("vienyx") },
 
   { art: "kopi", label: "Note: need kopi", wide: [992, 142, 78], tall: [284, 66, 56], z: 3, late: true, action: quip("Kurang manis, please.") },
   { art: "smiley", label: "Note: a smiley", wide: [926, 212, 76], tall: null, z: 4, action: quip("You're doing great.") },
   { art: "cat", label: "Note: a cat", wide: [1032, 456, 62], tall: null, z: 4, late: true, action: quip("Not my cat.") },
-  { art: "feed", label: "Note: feed the fish", wide: [1060, 540, 72], tall: [210, 604, 46], z: 3, late: true, action: quip("Tap the bowl.") },
+  { art: "feed", label: "Note: feed the fish", wide: [1148, 532, 68], tall: null, z: 3, late: true, action: quip("Tap the bowl.") },
   { art: "findme", label: "Find me on: GitHub, LinkedIn, email", wide: [878, 508, 160], tall: [46, 562, 122], z: 4, action: open("links") },
 ];
 
@@ -169,6 +170,18 @@ export const showcases: Showcase[] = [
       { label: "How I built it", href: "/projects/soc-sentinel", primary: true },
       { label: "Code", href: `${gh}/soc-sentinel` },
     ],
+  },
+  {
+    id: "vienyx",
+    title: "Vienyx",
+    kind: "My invention, A+ in SPM",
+    image: { src: "/projects/vienyx-show.webp", alt: "Coloured pencil drawing of the Vienyx rat trap, a long wooden box with a mesh roof and a ramp, next to its red bird logo", width: 2000, height: 1477 },
+    caption: "Adios raton, goodbye rat",
+    body: [
+      ["A ", ["rat trap", "red"], " I made for Reka Cipta, the invention subject in SPM. I got an ", ["A+", "gold"], " for it and I'm still proud of that."],
+      ["The rat climbs up for the peanut butter and steps on a rod. ", ["The rod spins, and down it goes.", "teal"], " I drew it by hand, then on the computer, then built the real one."],
+    ],
+    links: [{ label: "See the whole folio", href: "/projects/vienyx", primary: true }],
   },
   {
     id: "shadow-zero",

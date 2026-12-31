@@ -138,6 +138,9 @@ phone board 390 x 844. `npm test` fails if an item hangs off the board, and the 
 `caseStudy`, its own page and sitemap entry. To pin it on the board as well, add artwork (below), a `boardItems` entry and a
 `showcases` entry in `board.ts`.
 
+Something that is not software (category `inventions`, like Vienyx) needs no repository. Give its `caseStudy` its own headings
+with `words`, mark drawings with small writing as `zoom` so they open at full size, and `wide` to give one a whole row.
+
 **Skill levels** are based on evidence, not percentages: *Demonstrated* needs a project named in `evidence`, *Practiced* is
 self-reported from study or work, *Learning* is in progress.
 

@@ -603,13 +603,20 @@ test.describe("case studies", () => {
       if (project.privateSource) {
         await expect(page.getByTestId("repo-link")).toHaveCount(0);
         await expect(page.getByTestId("private-source")).toBeVisible();
+      } else if (!project.repo) {
+        await expect(page.getByTestId("repo-link")).toHaveCount(0);
+        await expect(page.getByTestId("private-source")).toHaveCount(0);
       } else {
         await expect(page.getByTestId("repo-link").locator("a")).toHaveAttribute("href", project.repo!);
       }
       for (const img of await page.getByTestId("screenshot").locator("img").all()) {
         await img.scrollIntoViewIfNeeded();
-        await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
+        // the first visitor waits for the server to resize the picture, so allow more than the usual 5 seconds
+        await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0), { timeout: 15_000 }).toBe(true);
       }
+      const big = page.getByTestId("screenshot").locator("a");
+      await expect(big).toHaveCount(project.caseStudy!.screenshots.filter((s) => s.zoom).length);
+      for (const a of await big.all()) expect((await page.request.get((await a.getAttribute("href"))!)).headers()["content-type"]).toBe("image/webp");
     });
   }
 

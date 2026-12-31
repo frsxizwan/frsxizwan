@@ -37,7 +37,7 @@ describe("project configuration", () => {
       expect(study.screenshots.length, p.slug).toBeGreaterThan(0);
       expect(study.storyboard.length, p.slug).toBeGreaterThan(2);
       expect(study.limitations.length, p.slug).toBeGreaterThan(0);
-      if (p.privateSource) expect(p.repo, p.slug).toBeUndefined();
+      if (p.privateSource || p.category === "inventions") expect(p.repo, p.slug).toBeUndefined(); // an invention is made of wood, not code
       else expect(p.repo, p.slug).toMatch(/^https:\/\/github\.com\//);
     }
   });

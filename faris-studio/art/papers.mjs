@@ -74,6 +74,9 @@ export const papers = [
   P("villain", 104, 112, paper("0,2 101,0 104,109 3,112", "#8d63b5") + paper("1,97 103,94 104,109 3,112", "#7a51a2") + hand(51, 24, 19, "Evil to-do", "#fff2c9") + [["buy milk", 1], ["steal moon", 0], ["laundry", 1]].map(([t, d], i) => `<g transform="translate(14 ${42 + i * 20})"><rect y="-9" width="10" height="10" fill="none" stroke="#fff2c9" stroke-width="1.8"/>${d ? '<path d="M1.5 -4.5 L5 -.5 L12 -12" fill="none" stroke="#c8f25a" stroke-width="2.6"/>' : ""}<text x="17" y="1" font-family="Grace" font-size="18" fill="#fff2c9">${t}</text></g>`).join("") + tape(52, 3, 32, 11, 2), { rot: 2 }),
 
 
+  // Reka Cipta: the trap from the presentation drawing, with its logo stuck on the corner
+  P("vienyx", 122, 92, paper("1,2 120,0 122,89 0,92", "#fdf9f1") + `<image href="src/vienyx-trap.webp" x="3" y="1" width="101" height="87"/><image href="src/vienyx-logo.webp" x="78" y="4" width="41" height="40"/>` + tape(30, 3, 32, 11, -5), { rot: -4, tex: 0.05, wob: 1.2, scale: 3 }),
+
   P("resume", 104, 128, paper("1,2 102,0 104,126 0,128", "#e9d5b4") + `<rect x="10" y="16" width="30" height="34" fill="#9d7b58"/><text x="45" y="30" font-family="Passion" font-weight="700" font-size="16" fill="${INK}">RESUME</text>` + bars(46, 37, 46, 2, 8, 4, "#b79a74", 1) + bars(10, 60, 82, 7, 9, 4.2, "#b79a74", 4) + pin(12, 8) + pin(91, 7), { rot: 2 }),
 
 

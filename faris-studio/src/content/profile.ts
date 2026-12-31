@@ -146,5 +146,5 @@ export const resume = {
     "BBVA — Data & Cybersecurity (2026)",
     "Edureka — Software Testing Life Cycle (2026)",
   ],
-  recognition: ["Best Computer Science Student, MRSM"] as string[],
+  recognition: ["Best Computer Science Student, MRSM", "A+ in Reka Cipta (invention), SPM"] as string[],
 };

@@ -17,6 +17,7 @@ export const categories: Category[] = [
   { id: "games", title: "Games", summary: "Play them right now, on a phone or a laptop." },
   { id: "websites", title: "Websites", summary: "Real pages for real people." },
   { id: "security", title: "Security", summary: "Finding trouble in logs and in labs." },
+  { id: "inventions", title: "Inventions", summary: "Drawn on paper first, then built for real." },
 ];
 
 const gh = "https://github.com/frsxizwan";
@@ -179,6 +180,70 @@ export const projects: Project[] = [
     category: "security",
     status: "in-progress",
     stack: ["Kali Linux", "Windows Server", "Active Directory", "Virtual machines"],
+  },
+  {
+    slug: "vienyx",
+    title: "Vienyx",
+    summary:
+      "A rat trap for restaurant kitchens. I drew it, built it and wrote its manual for Reka Cipta, the invention subject in SPM, and got an A+.",
+    category: "inventions",
+    status: "built",
+    year: "2018",
+    stack: ["Wood", "Wire mesh", "L-shaped plastic edging", "Metal rod", "Glue board", "Two wheels"],
+    cover: {
+      src: "/projects/vienyx-cover.webp",
+      alt: "Coloured pencil drawing of the Vienyx rat trap: a long wooden box with a wire mesh top, a rod inside and a small ramp with steps",
+      caption: "The presentation drawing, coloured by hand.",
+      width: 1600,
+      height: 1000,
+    },
+    caseStudy: {
+      words: {
+        stack: "Made of",
+        parts: ["Inside the box", "How the parts connect"],
+        pictures: ["The folio", "From pencil to wood"],
+        steps: ["The trick", "How it catches a rat"],
+      },
+      problem:
+        "Rats love restaurant kitchens, and they carry leptospirosis, a disease that spreads through their urine. The theme we were given was pest threats, so I went after the rat.",
+      approach: [
+        "Sketched the box three times. A spring door came first, then a spinning rod took over, and by the third sketch it had a mesh roof and a ramp.",
+        "Sketched the glue board three times too: just paper, then paper on wood, then wood with wheels and a handle so nobody has to reach inside.",
+        "Put the two best sketches together into one trap.",
+        "Drew the final trap in colour, then on the computer with real measurements: three views, one isometric and one with every part pulled apart.",
+        "Built it out of wood and wire mesh, then made the brochure and the user manual to go with it.",
+      ],
+      architecture: [
+        { label: "Way in", nodes: [{ name: "Ramp", detail: "Folds down, with four small steps to climb" }, { name: "Mesh front", detail: "Open in the middle, right at the rod" }] },
+        { label: "The trick", nodes: [{ name: "Spinning rod", detail: "The only way to the food, and it rolls" }, { name: "Bait shelf", detail: "Peanut butter at the far end, filled through a door in the roof" }] },
+        { label: "Below", nodes: [{ name: "Glue board", detail: "Catches whatever falls, up to 10 rats" }, { name: "Wheels and handle", detail: "The board rolls out to be changed" }] },
+      ],
+      architectureNote: "The box is 620 mm long, 370 mm high and 320 mm wide.",
+      screenshots: [
+        { src: "/projects/vienyx-ideas.webp", alt: "Three pencil sketches of the box, marked A, A1 and A2, each one closer to the final trap", caption: "The box, three tries: A, A1 and A2.", width: 2000, height: 856, zoom: true, wide: true },
+        { src: "/projects/vienyx-glue.webp", alt: "Three pencil sketches of the glue board, marked B, B1 and B2; the last one has wheels and a handle", caption: "The glue board, three tries: B, B1 and B2.", width: 2000, height: 1120, zoom: true, wide: true },
+        { src: "/projects/vienyx-final.webp", alt: "Pencil drawing that adds sketch A2 to sketch B2 to get sketch C, the whole trap with every part labelled in Malay", caption: "A2 plus B2 makes C, the trap I built.", width: 2000, height: 1229, zoom: true, wide: true },
+        { src: "/projects/vienyx-show.webp", alt: "Coloured pencil drawing of the trap with its shadow, the title The Vienyx, the line Adios Raton, goodbye rat, and the red Vienyx bird logo", caption: "The presentation drawing. Adios raton means goodbye rat.", width: 2000, height: 1477, zoom: true, wide: true },
+        { src: "/projects/vienyx-ortho.webp", alt: "Computer drawing of the trap from the top, the front and the side, with measurements of 620, 370 and 320 millimetres", caption: "Top, front and side, measured in millimetres.", width: 2000, height: 1725, zoom: true },
+        { src: "/projects/vienyx-iso.webp", alt: "Isometric computer drawing of the trap with its measurements and a ramp 200 millimetres long", caption: "The whole trap, with a 200 mm ramp.", width: 2000, height: 1893, zoom: true },
+        { src: "/projects/vienyx-exploded.webp", alt: "Exploded drawing of the trap: boards, mesh, rod, glue board, ramp and door pulled apart and labelled in Malay", caption: "Every part, pulled apart.", width: 2000, height: 1500, zoom: true },
+        { src: "/projects/vienyx-product.webp", alt: "Photo of the finished trap: a wooden box with a mesh roof and its ramp folded down on the left", caption: "The real one, finished.", width: 2000, height: 1036, zoom: true },
+        { src: "/projects/vienyx-brochure.webp", alt: "Inside of the Vienyx brochure in Malay: what it does, its size, how many rats it holds and how to use it", caption: "The brochure. I even gave it a price, RM 93.60.", width: 2000, height: 1574, zoom: true },
+        { src: "/projects/vienyx-manual.webp", alt: "Vienyx user manual in Malay: how to set it up, how to use it, safety tips and how to clean it", caption: "The user manual, safety tips included.", width: 2000, height: 1585, zoom: true },
+      ],
+      storyboard: [
+        { title: "Smell the food", description: "Peanut butter waits on a shelf at the far end of the box." },
+        { title: "Climb the ramp", description: "The rat walks up the steps and through the gap in the mesh." },
+        { title: "Step on the rod", description: "The rod is the only way across, and it spins as soon as there is weight on it." },
+        { title: "Adios, raton", description: "The rat loses its balance and drops onto the glue board." },
+        { title: "Roll it out", description: "Open the maintenance door, pull the board out by its handle and put in new glue." },
+      ],
+      limitations: [
+        "A school project and a one-off. It was never sold, and the price is only the one on the brochure.",
+        "The limit of 10 rats comes from my own brochure. I have no numbers on how many it caught.",
+        "The folio is in Malay. These are cleaned-up photos of the pages, with the small print typed again so you can read it.",
+      ],
+    },
   },
   {
     slug: "villainous-agenda",

@@ -1,4 +1,4 @@
-export type CategoryId = "games" | "websites" | "security";
+export type CategoryId = "games" | "websites" | "security" | "inventions";
 
 export interface Category {
   id: CategoryId;
@@ -23,9 +23,22 @@ export interface Screenshot {
   caption: string;
   width: number;
   height: number;
+  /** A drawing with small writing: the picture opens on its own, at full size. */
+  zoom?: boolean;
+  /** Takes the whole row on the detail page. Without it, only the first of an odd number does. */
+  wide?: boolean;
 }
 
-export type ProjectStatus = "shipped" | "prototype" | "in-progress";
+/** `built` is for things made by hand rather than released. */
+export type ProjectStatus = "shipped" | "prototype" | "in-progress" | "built";
+
+/** Headings of the detail page. The defaults suit software. */
+export interface CaseStudyWords {
+  stack: string;
+  parts: [label: string, title: string];
+  pictures: [label: string, title: string];
+  steps: [label: string, title: string];
+}
 
 export interface Project {
   slug: string;
@@ -46,6 +59,7 @@ export interface Project {
   cover?: Screenshot;
   /** Omit to render a card without a detail page (e.g. work in progress). */
   caseStudy?: {
+    words?: CaseStudyWords;
     problem: string;
     approach: string[];
     architecture: ArchitectureLayer[];

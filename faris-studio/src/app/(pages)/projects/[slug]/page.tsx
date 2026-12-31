@@ -8,6 +8,7 @@ import { ArrowLeft, ArrowRight } from "@/components/icons";
 import { Tag } from "@/components/tag";
 import { caseStudyProjects, categories, getProject } from "@/content/projects";
 import { site } from "@/content/site";
+import type { CaseStudyWords } from "@/content/types";
 import { statusLabel } from "@/lib/status";
 import { asset } from "@/lib/asset";
 
@@ -37,6 +38,13 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   };
 }
 
+const software: CaseStudyWords = {
+  stack: "Stack",
+  parts: ["Architecture", "How the parts connect"],
+  pictures: ["Screenshots", "What it looks like"],
+  steps: ["Demo", "Storyboard"],
+};
+
 function Part({ label, title, children }: { label: string; title: string; children: ReactNode }) {
   return (
     <section className="border-t border-line py-16 md:py-24">
@@ -54,6 +62,7 @@ export default async function ProjectPage({ params }: Params) {
   const project = getProject(slug);
   if (!project?.caseStudy) notFound();
   const study = project.caseStudy;
+  const words = study.words ?? software;
   const category = categories.find((c) => c.id === project.category);
   const index = caseStudyProjects.findIndex((p) => p.slug === project.slug);
   const next = caseStudyProjects[(index + 1) % caseStudyProjects.length];
@@ -104,7 +113,7 @@ export default async function ProjectPage({ params }: Params) {
                 </li>
               ))}
             </ol>
-            <h2 className="eyebrow mt-10">Stack</h2>
+            <h2 className="eyebrow mt-10">{words.stack}</h2>
             <ul className="mt-4 flex flex-wrap gap-2">
               {project.stack.map((s) => (
                 <li key={s} className="bg-butter px-3 py-1 text-sm font-semibold">
@@ -115,38 +124,48 @@ export default async function ProjectPage({ params }: Params) {
           </div>
         </section>
 
-        <Part label="Architecture" title="How the parts connect">
+        <Part label={words.parts[0]} title={words.parts[1]}>
           <ArchitectureDiagram layers={study.architecture} />
           {study.architectureNote ? <p className="mt-6 text-faint">{study.architectureNote}</p> : null}
         </Part>
 
-        <Part label="Screenshots" title="What it looks like">
+        <Part label={words.pictures[0]} title={words.pictures[1]}>
+          {study.screenshots.some((s) => s.zoom) ? <p className="-mt-4 mb-8 text-muted md:-mt-6">Tap any picture to see it big.</p> : null}
           <ul className={`grid gap-6 ${study.screenshots.length > 1 ? "md:grid-cols-2" : ""}`}>
-            {study.screenshots.map((shot, i) => (
-              <li key={shot.src} className={study.screenshots.length % 2 === 1 && i === 0 ? "md:col-span-2" : undefined}>
-                <div>
+            {study.screenshots.map((shot, i) => {
+              const wide = shot.wide ?? (study.screenshots.length % 2 === 1 && i === 0);
+              const picture = (
+                <Image
+                  src={asset(shot.src)}
+                  alt={shot.alt}
+                  width={shot.width}
+                  height={shot.height}
+                  quality={90}
+                  priority={i === 0}
+                  sizes={wide ? "(min-width: 1280px) 72rem, 100vw" : "(min-width: 768px) 50vw, 100vw"}
+                  className="h-auto w-full"
+                />
+              );
+              return (
+                <li key={shot.src} className={wide ? "md:col-span-2" : undefined}>
                   <figure data-testid="screenshot">
                     <div className="overflow-hidden border-8 border-surface bg-surface shadow-[0.35rem_0.45rem_0_rgb(74_32_19/0.3)]">
-                      <Image
-                        src={asset(shot.src)}
-                        alt={shot.alt}
-                        width={shot.width}
-                        height={shot.height}
-                        quality={90}
-                        priority={i === 0}
-                        sizes={study.screenshots.length % 2 === 1 && i === 0 ? "(min-width: 1280px) 72rem, 100vw" : "(min-width: 768px) 50vw, 100vw"}
-                        className="h-auto w-full"
-                      />
+                      {shot.zoom ? (
+                        <a href={asset(shot.src)} target="_blank" rel="noopener noreferrer" className="block cursor-zoom-in">
+                          {picture}
+                          <span className="sr-only"> (opens full size in a new tab)</span>
+                        </a>
+                      ) : picture}
                     </div>
                     <figcaption className="mt-3 text-faint">{shot.caption}</figcaption>
                   </figure>
-                </div>
-              </li>
-            ))}
+                </li>
+              );
+            })}
           </ul>
         </Part>
 
-        <Part label="Demo" title="Storyboard">
+        <Part label={words.steps[0]} title={words.steps[1]}>
           <ol className="grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-3" data-testid="storyboard">
             {study.storyboard.map((step, i) => (
               <li key={step.title}>
