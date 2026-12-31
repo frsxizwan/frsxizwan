@@ -40,7 +40,7 @@ export interface BoardItem {
 export const dialogIds = [
   "me", "about", "work", "life", "links", "contact",
   "nexus", "tahoo", "case-files", "medin", "soc-sentinel", "shadow-zero", "villainous-agenda", "vienyx",
-  "art", "start", "pc",
+  "art", "start", "pc", "stickers",
 ] as const;
 export type DialogId = (typeof dialogIds)[number];
 const open = (id: DialogId): BoardAction => ({ type: "dialog", id });

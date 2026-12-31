@@ -8,10 +8,11 @@ import { site } from "@/content/site";
 import { useReducedMotionPreference } from "@/lib/motion-preference";
 import { playSound, setSoundOn, useSoundOn } from "@/lib/sound";
 import { useHashDialog } from "@/lib/use-hash-dialog";
-import { hashOf, useRooms, viewOf } from "@/lib/use-rooms";
+import { hashOf, useRooms, viewOf, type View } from "@/lib/use-rooms";
 import { MotionToggle } from "../motion-toggle";
 import { Bowl } from "./bowl";
 import { Bubble, useBubble, type Spot } from "./bubble";
+import { Cupboard, cupboardPictures } from "./cupboard";
 import { BoardDialog } from "./dialogs";
 import { PlayRoom } from "./play-room";
 import { useRing } from "./use-ring";
@@ -80,16 +81,20 @@ export function Board() {
   const { said, say: speak, hush } = useBubble();
   const { current, open, close } = useHashDialog();
   const { pan, view, between, go, settle, panProps } = useRooms(reduced);
-  const { ringing, stop } = useRing({ busy: current !== null || view === "play", enabled: stage === "lit" && !reduced });
+  const { ringing, stop } = useRing({ busy: current !== null || view !== "board", enabled: stage === "lit" && !reduced });
 
   // 1. blank  2. the room in shade  3. the sun comes in
   useEffect(() => {
     let dead = false;
     const timers: number[] = [];
     const wait = (ms: number) => new Promise<void>((ok) => timers.push(window.setTimeout(ok, ms)));
-    // only the view people land on has to be ready; the other one loads behind it
+    // only the view people land on has to be ready; the others load behind it
     const first = viewOf(window.location.hash) ?? "board";
-    const images = [...(room.current?.querySelectorAll<HTMLImageElement>(`#${first} img`) ?? [])].map((i) => i.decode().catch(() => undefined));
+    const pictures =
+      first === "cupboard"
+        ? cupboardPictures.map((src) => Object.assign(new window.Image(), { src: asset(src) }))
+        : [...(room.current?.querySelectorAll<HTMLImageElement>(`#${first} img`) ?? [])];
+    const images = pictures.map((i) => i.decode().catch(() => undefined));
     const settled = Promise.race([Promise.all([...images, reduced ? undefined : wait(450)]), wait(5_000)]);
     void settled.then(async () => {
       if (dead) return;
@@ -108,24 +113,24 @@ export function Board() {
   const say = useCallback((item: Pin, text: string) => speak(text, ...beside(item)), [speak]);
 
   const show = useCallback(
-    (id: DialogId) => {
+    (id: DialogId, page?: string) => {
       stop();
       playSound(id === "contact" ? "pickup" : id === "pc" ? "boot" : "paper");
       hush();
       settle();
-      open(id);
+      open(id, page);
     },
     [hush, open, settle, stop],
   );
 
   /** Signs and the GAMES note are plain links, so they also work before the script has loaded. */
   const walk = useCallback(
-    (to: "board" | "play") => (e: MouseEvent<HTMLAnchorElement>) => {
+    (to: View) => (e: MouseEvent<HTMLAnchorElement>) => {
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       e.preventDefault();
       stop();
       playSound("tap");
-      go(to, { step: true });
+      go(to);
     },
     [go, stop],
   );
@@ -139,7 +144,7 @@ export function Board() {
   );
 
   const [pw, ph] = artSize("phone"), [cw, ch] = artSize("contact");
-  const [bw, bh] = artSize("board-wide"), [tw, th] = artSize("board-tall"), [sw, sh] = artSize("toplay");
+  const [bw, bh] = artSize("board-wide"), [tw, th] = artSize("board-tall"), [sw, sh] = artSize("toplay"), [lw, lh] = artSize("tostickers");
 
   return (
     <div ref={room} className="b-room" data-stage={stage} data-view={view} data-between={between}>
@@ -147,7 +152,7 @@ export function Board() {
         <h1 className="sr-only">
           {site.name}: {site.roles.join(", ")}
         </h1>
-        <section id="board" tabIndex={-1} aria-label="Pinboard" className="b-view" data-moving={view === "board" || between}>
+        <section id="board" tabIndex={-1} aria-label="Pinboard" className="b-view" data-stop="board" data-moving={view === "board" || between}>
           <div className="b-wall" aria-hidden="true" />
           <div className="b-stage">
             <div className="b-desk" aria-hidden="true" />
@@ -160,9 +165,12 @@ export function Board() {
               <Image src={asset("/board/phone.webp")} alt="" width={pw} height={ph} unoptimized loading="eager" />
               <Image src={asset("/board/contact.webp")} alt="" width={cw} height={ch} unoptimized loading="eager" className="b-phone-note" />
             </button>
-            <Bowl paused={current !== null || (view === "play" && !between)} onFed={onFed} />
+            <Bowl paused={current !== null || (view !== "board" && !between)} onFed={onFed} />
             <a href="#play" className="b-item b-late b-toplay" data-item="toplay" aria-label="To the play room" onClick={walk("play")} style={{ "--x": 1300, "--y": 236, "--w": 130, "--mx": 285, "--my": 654, "--mw": 98, zIndex: 9 } as CSSProperties}>
               <Image src={asset("/board/toplay.webp")} alt="" width={sw} height={sh} unoptimized loading="eager" draggable={false} />
+            </a>
+            <a href="#cupboard" className="b-item b-late b-tostickers" data-item="tostickers" aria-label="To my sticker cupboard" onClick={walk("cupboard")} style={{ "--x": 26, "--y": 378, "--w": 130, "--mx": 8, "--my": 652, "--mw": 98, zIndex: 9 } as CSSProperties}>
+              <Image src={asset("/board/tostickers.webp")} alt="" width={lw} height={lh} unoptimized loading="eager" draggable={false} />
             </a>
           </div>
           <div className="b-leaf" aria-hidden="true"><div /></div>
@@ -171,6 +179,8 @@ export function Board() {
           <Bubble said={said} />
         </section>
         <PlayRoom awake={stage === "lit" && current === null && (view === "play" || between)} onPc={() => show("pc")} onBoard={walk("board")} />
+        {/* last in the page and first on screen: the board stays the first thing people meet */}
+        <Cupboard show={stage === "lit" || view === "cupboard"} onSticker={(id) => show("stickers", id)} onAlbum={() => show("stickers")} onBoard={walk("board")} />
       </main>
       <div className="b-over">
         <footer className="b-foot">
@@ -182,7 +192,7 @@ export function Board() {
         </footer>
       </div>
       <div className="b-cover" aria-hidden="true"><p>© {site.copyrightYear} All Rights Reserved</p></div>
-      {current ? <BoardDialog key={current} id={current} onClose={() => close(hashOf(view))} go={show} /> : null}
+      {current ? <BoardDialog key={current} id={current} onClose={() => close(hashOf(view))} go={(id) => show(id)} /> : null}
     </div>
   );
 }

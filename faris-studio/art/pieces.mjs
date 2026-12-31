@@ -1,5 +1,6 @@
 import { bowl } from "./bowl.mjs";
 import { boxes } from "./boxes.mjs";
+import { cupboard } from "./cupboard.mjs";
 import { papers } from "./papers.mjs";
 
 const play = (name, what, quality) => ["wide", "tall"].map((l) => ({ name: `${name}-${l}`, module: "playroom.js", draw: `await PLAY.fonts(); return PLAY.${what}("${l}")`, quality }));
@@ -19,5 +20,6 @@ export const pieces = [
   { name: "play-art", module: "playroom.js", json: "PLAY.json()" },
   ...bowl,
   ...boxes,
+  ...cupboard,
   ...papers,
 ];

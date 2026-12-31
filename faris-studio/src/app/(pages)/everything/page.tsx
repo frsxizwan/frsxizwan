@@ -61,6 +61,7 @@ const photos = [
   { href: "/#work", src: "/photos/sihat-ai.webp", label: "At work" },
   { href: "/#life", src: "/photos/muay-thai.webp", label: "Off the clock" },
   { href: "/#art", src: "/photos/mural-komtar.webp", label: "My art" },
+  { href: "/#stickers", src: "/photos/cupboard.webp", label: "My stickers" },
   { href: "/#start", src: "/photos/small-me.webp", label: "How I started" },
 ];
 

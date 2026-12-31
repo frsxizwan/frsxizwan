@@ -1,15 +1,16 @@
 import type { NextConfig } from "next";
 import { createHash } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { join, relative } from "node:path";
 
-// Board art, photos and sounds keep their names from one release to the next. So their addresses carry a stamp made from
+// Board art, photos, stickers and sounds keep their names from one release to the next. So their addresses carry a stamp made from
 // what is in them (see src/lib/asset.ts): change a file and the addresses change, so nobody is shown a saved old picture.
-const STAMPED = ["board", "photos", "audio"];
+const STAMPED = ["board", "photos", "stickers", "audio"];
 const hash = createHash("sha256");
 for (const dir of STAMPED) {
-  for (const file of readdirSync(join(process.cwd(), "public", dir)).sort()) {
-    hash.update(`${dir}/${file}`).update(readFileSync(join(process.cwd(), "public", dir, file)));
+  const files = readdirSync(join(process.cwd(), "public", dir), { recursive: true, withFileTypes: true }).filter((f) => f.isFile());
+  for (const path of files.map((f) => relative(process.cwd(), join(f.parentPath, f.name))).sort()) {
+    hash.update(path).update(readFileSync(path));
   }
 }
 const stamp = hash.digest("hex").slice(0, 10);

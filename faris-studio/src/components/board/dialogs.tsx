@@ -9,6 +9,7 @@ import { playSound } from "@/lib/sound";
 import { Tag } from "../tag";
 import { RetroPc } from "./pc";
 import { PixelPortrait } from "./pixel-portrait";
+import { StickerBook } from "./sticker-book";
 import { asset } from "@/lib/asset";
 
 const EXIT = 280;
@@ -21,9 +22,16 @@ function Sheet({ id, label, onClose, children }: { id: DialogId; label: string; 
 
   // Layout effect: on the way out the dialog must close while still in the page, so focus returns to the pinned item.
   useLayoutEffect(() => {
-    const el = ref.current;
+    const el = ref.current, from = document.activeElement;
     if (el && !el.open) el.showModal();
-    return () => el?.close();
+    return () => {
+      el?.close();
+      // the back button can lead to an address with a view in it, and browsers then put the focus on that view a moment later
+      if (from instanceof HTMLElement && from !== document.body)
+        window.requestAnimationFrame(() => {
+          if (document.activeElement?.classList.contains("b-view")) from.focus({ preventScroll: true });
+        });
+    };
   }, []);
 
   const leave = () => {
@@ -273,5 +281,6 @@ export function BoardDialog({ id, onClose, go }: { id: DialogId; onClose: () => 
   if (id === "start") return <Sheet id={id} label={startStory.title} onClose={onClose}><StartDialog go={go} /></Sheet>;
   if (id === "links") return <Sheet id={id} label="Find me on" onClose={onClose}><LinksDialog /></Sheet>;
   if (id === "pc") return <Sheet id={id} label="Retro PC: my game shelf" onClose={onClose}><RetroPc /></Sheet>;
+  if (id === "stickers") return <Sheet id={id} label="My stickers" onClose={onClose}><StickerBook /></Sheet>;
   return <Sheet id="contact" label="Contact me" onClose={onClose}><ContactDialog /></Sheet>;
 }

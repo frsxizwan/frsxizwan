@@ -135,7 +135,7 @@ export function PlayRoom({ awake, onPc, onBoard }: { awake: boolean; onPc: () =>
   };
 
   return (
-    <section id="play" tabIndex={-1} aria-label="Play room" className="b-view p-view" data-moving={moving}>
+    <section id="play" tabIndex={-1} aria-label="Play room" className="b-view p-view" data-stop="play" data-moving={moving}>
       <div className="b-stage">
         <div className="p-at" style={place([-wide.stage[0]!, -wide.stage[1]!, ...wide.size], [-tall.stage[0]!, -tall.stage[1]!, ...tall.size])}>
           <Art name="play" />

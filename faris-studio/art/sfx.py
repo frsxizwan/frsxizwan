@@ -83,3 +83,17 @@ save("boot", boot, 0.6)
 t = T(0.24)
 f = 300 + 900 * (t / 0.24) ** 0.7
 save("hop", band(np.sign(np.sin(2 * np.pi * np.cumsum(f) / SR)), 200, 6000) * np.exp(-t / 0.12), 0.42)
+
+# A cupboard door: the latch lets go, the hinge gives a short squeak
+door = np.zeros(int(SR * 0.8))
+put(door, 0, ping([210, 505, 930], 0.05, 0.25) * 0.8 + 0.5 * np.pad(band(rng.normal(size=700), 700, 4200) * np.exp(-T(700 / SR) / 0.004), (0, round(SR * 0.25) - 700)))
+t = T(0.42)
+f = 330 + 240 * np.sin(np.pi * t / 0.42) + 12 * np.sin(2 * np.pi * 31 * t)
+put(door, 0.13, 0.22 * band(np.sign(np.sin(2 * np.pi * np.cumsum(f) / SR)), 500, 2600) * np.sin(np.pi * t / 0.42) ** 1.5 * (0.6 + 0.4 * np.sin(2 * np.pi * 27 * t)))
+save("door", door, 0.55)
+
+# ... and shut again: wood against wood, then the magnet
+shut = np.zeros(int(SR * 0.45))
+put(shut, 0, ping([92, 176, 310], 0.07, 0.4) + 0.35 * np.pad(band(rng.normal(size=1500), 150, 1500) * np.exp(-T(1500 / SR) / 0.01), (0, round(SR * 0.4) - 1500)))
+put(shut, 0.045, 0.35 * ping([640, 1510], 0.02, 0.12))
+save("shut", shut, 0.6)

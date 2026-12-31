@@ -5,6 +5,7 @@ import { artPhotos, boardItems, dialogIds, lifePhotos, showcases, startStory } f
 import { kidLines, playSpots } from "../src/content/playroom";
 import { caseStudyProjects, projects } from "../src/content/projects";
 import { site } from "../src/content/site";
+import { doors, insideSpots, stickers } from "../src/content/stickers";
 
 const isMobile = (page: Page) => (page.viewportSize()?.width ?? 0) < 768;
 const room = (page: Page) => page.locator(".b-room");
@@ -14,10 +15,11 @@ const dialog = (page: Page, id: string) => page.locator(`dialog[data-dialog="${i
 const spot = (page: Page, id: string) => page.locator(`[data-spot="${id}"]`);
 
 /** Waits until a view has stopped moving and fills the window. */
-async function inView(page: Page, view: "board" | "play") {
+async function inView(page: Page, view: "cupboard" | "board" | "play") {
   await expect(room(page)).toHaveAttribute("data-view", view);
   await expect(room(page)).toHaveAttribute("data-between", "false");
-  await expect.poll(() => page.locator(`#${view}`).evaluate((el) => Math.round(el.getBoundingClientRect().left))).toBe(0);
+  // at rest: one of the view's own stops fills the window
+  await expect.poll(() => page.locator(`[data-stop="${view}"]`).evaluateAll((els) => Math.min(...els.filter((e) => (e as HTMLElement).offsetWidth).map((e) => Math.abs(Math.round(e.getBoundingClientRect().left)))))).toBe(0);
 }
 
 async function openBoard(page: Page, path = "/") {
@@ -74,7 +76,7 @@ test.describe("board: load sequence", () => {
 test.describe("board: clicking things", () => {
   test("every visible item can really be hit, not covered by a neighbour", async ({ page }) => {
     await openBoard(page);
-    const covered = await page.locator("[data-item], .b-phone, .b-bowl").evaluateAll((els) =>
+    const covered = await page.locator("#board [data-item], .b-phone, .b-bowl").evaluateAll((els) =>
       els.flatMap((el) => {
         const r = el.getBoundingClientRect();
         if (!r.width) return [];
@@ -125,12 +127,12 @@ test.describe("board: clicking things", () => {
 
   test("a note tapped straight after swiping back from the play room closes back to the board", async ({ page }) => {
     await openBoard(page);
-    await page.locator(".b-pan").evaluate((el) => el.scrollTo({ left: el.clientWidth, behavior: "instant" }));
+    await page.locator(".b-pan").evaluate((el) => el.scrollTo({ left: el.scrollWidth, behavior: "instant" }));
     await inView(page, "play");
     await expect(page).toHaveURL(/#play$/);
     // back again and a tap in the same moment, before the address has caught up
     await page.locator(".b-pan").evaluate((el) => {
-      el.scrollTo({ left: 0, behavior: "instant" });
+      el.scrollTo({ left: el.scrollWidth - 2 * el.clientWidth, behavior: "instant" });
       document.querySelector<HTMLElement>('[data-item="nexus"]')!.click();
     });
     await expect(dialog(page, "nexus")).toBeVisible();
@@ -341,7 +343,7 @@ test.describe("play room", () => {
     }
     await item(page, "toplay").click();
     await inView(page, "play");
-    await page.getByRole("link", { name: "Back to the board" }).click();
+    await page.locator("#play").getByRole("link", { name: "Back to the board" }).click();
     await inView(page, "board");
     await expect(page).toHaveURL(/\/$/);
   });
@@ -555,6 +557,190 @@ test.describe("play room", () => {
   });
 });
 
+test.describe("sticker cupboard", () => {
+  const sticker = (page: Page, id: string) => page.locator(`.c-cup [data-sticker="${id}"]`);
+
+  test("stands to the left of the board: a sign leads there, a sign and the back button lead home", async ({ page }) => {
+    await openBoard(page);
+    await inView(page, "board");
+    await item(page, "tostickers").click();
+    await inView(page, "cupboard");
+    await expect(page).toHaveURL(/#cupboard$/);
+    await expect(page.locator("#cupboard")).toBeFocused();
+    await page.goBack();
+    await inView(page, "board");
+    await item(page, "tostickers").click();
+    await inView(page, "cupboard");
+    await page.locator("#cupboard").getByRole("link", { name: "Back to the board" }).click();
+    await inView(page, "board");
+    await expect(page).toHaveURL(/\/$/);
+  });
+
+  test("the arrow keys walk past it, on a phone one door at a time", async ({ page }) => {
+    await openBoard(page);
+    await inView(page, "board");
+    const door = () => page.locator(".c-stop").evaluateAll((els) => els.find((e) => (e as HTMLElement).offsetWidth && Math.abs(e.getBoundingClientRect().left) < 2)?.getAttribute("data-door"));
+    for (const side of isMobile(page) ? ["right", "middle", "left", "left"] : ["right", "right"]) {
+      await page.keyboard.press("ArrowLeft");
+      await inView(page, "cupboard");
+      await expect.poll(door).toBe(side);
+    }
+    for (let i = isMobile(page) ? 3 : 1; i > 0; i--) {
+      await page.keyboard.press("ArrowRight");
+      await page.waitForTimeout(700);
+    }
+    await inView(page, "board");
+    // two presses in a row go two views on, also while the first one is still moving
+    await page.keyboard.press("ArrowLeft");
+    await inView(page, "cupboard");
+    await page.keyboard.press("ArrowRight");
+    await page.waitForTimeout(60);
+    await page.keyboard.press("ArrowRight");
+    await inView(page, "play");
+  });
+
+  test("every sticker shows its own picture and can really be hit", async ({ page }) => {
+    await openBoard(page, "/#cupboard");
+    await inView(page, "cupboard");
+    await expect(page.locator(".c-cup [data-sticker]")).toHaveCount(stickers.length);
+    await expect.poll(() => page.locator(".c-cup img").evaluateAll((els) => (els as HTMLImageElement[]).filter((i) => i.offsetWidth && !i.closest(".c-inside") && !i.naturalWidth).length)).toBe(0);
+    const covered = await page.locator(".b-pan").evaluate((pan) => {
+      pan.style.scrollSnapType = "none";
+      return [...pan.querySelectorAll<HTMLElement>(".c-cup [data-sticker]")].flatMap((el) => {
+        pan.scrollLeft += el.getBoundingClientRect().left - innerWidth / 2;
+        const r = el.getBoundingClientRect();
+        let hits = 0;
+        for (let i = 1; i < 10; i++)
+          for (let j = 1; j < 10; j++) if (el.contains(document.elementFromPoint(r.x + (r.width * i) / 10, r.y + (r.height * j) / 10))) hits++;
+        return hits < 30 || r.width < 24 || r.height < 24 ? [`${el.dataset.sticker}: ${hits}/81, ${r.width}x${r.height}`] : [];
+      });
+    });
+    expect(covered).toEqual([]);
+  });
+
+  test("a sticker opens large, and leafs on by button and arrow key", async ({ page }) => {
+    await openBoard(page, "/#cupboard");
+    await inView(page, "cupboard");
+    const first = stickers.find((s) => s.id === "thrasher")!, next = stickers[stickers.indexOf(first) + 1]!, box = dialog(page, "stickers");
+    await sticker(page, first.id).click();
+    await expect(page).toHaveURL(new RegExp(`#stickers/${first.id}$`));
+    await expect(box.getByRole("heading", { name: first.name })).toBeFocused();
+    const picture = box.locator(".s-wood img");
+    await expect.poll(() => picture.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBe(first.size[0]);
+    await box.getByRole("button", { name: "Next sticker" }).click();
+    await expect(page).toHaveURL(new RegExp(`#stickers/${next.id}$`));
+    await expect(box.getByRole("status")).toHaveText(next.name);
+    await page.keyboard.press("ArrowLeft");
+    await expect(box.getByRole("heading", { name: first.name })).toBeVisible();
+    // leafing does not fill the history: back goes straight to the cupboard, and to the sticker that was tapped
+    await page.goBack();
+    await expect(box).toHaveCount(0);
+    await inView(page, "cupboard");
+    await expect(page).toHaveURL(/#cupboard$/);
+    await expect(sticker(page, first.id)).toBeFocused();
+    await expect(sticker(page, first.id)).toBeInViewport({ ratio: 1 });
+  });
+
+  test("a swipe leafs through the stickers on a phone", async ({ page }) => {
+    test.skip(!isMobile(page), "touch");
+    await openBoard(page, "/#stickers/koi");
+    const at = stickers.findIndex((s) => s.id === "koi"), wood = (await page.locator(".s-wood").boundingBox())!;
+    const cdp = await page.context().newCDPSession(page), y = wood.y + wood.height / 2;
+    const swipe = async (from: number, to: number) => {
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: from, y }] });
+      for (let i = 1; i <= 6; i++) await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: from + ((to - from) * i) / 6, y }] });
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    };
+    await swipe(300, 90);
+    await expect(page).toHaveURL(new RegExp(`#stickers/${stickers[at + 1]!.id}$`));
+    await swipe(90, 300);
+    await expect(page).toHaveURL(/#stickers\/koi$/);
+  });
+
+  test("the doors open and close, and the album inside has every sticker", async ({ page }) => {
+    const played = await spyOnSound(page);
+    await openBoard(page, "/#cupboard");
+    await inView(page, "cupboard");
+    for (const d of doors) {
+      const open = page.getByRole("button", { name: `Open the ${d.label}` }), shut = page.getByRole("button", { name: `Close the ${d.label}` });
+      await expect(shut).toBeHidden();
+      await open.click();
+      await expect(shut).toBeFocused();
+      // what is on the front has turned away: nobody can tab to it
+      await expect(page.locator(`.c-door[data-side="${d.side}"] .c-leaf`)).toHaveAttribute("inert", "");
+      await expect(page.locator(`.c-door[data-side="${d.side}"] .c-inside`)).not.toHaveAttribute("inert");
+      await page.waitForTimeout(800);
+      for (const s of insideSpots.filter((i) => i.side === d.side && i.text)) {
+        await spot(page, s.id).click({ position: { x: 30, y: 30 } });
+        await expect(page.locator(".c-cup .b-bubble")).toHaveText(s.text!);
+        const edges = await page.locator(".c-cup .b-bubble > span").evaluate((b) => [b.getBoundingClientRect().left, innerWidth - b.getBoundingClientRect().right]);
+        expect(Math.min(...edges), s.id).toBeGreaterThanOrEqual(-1);
+      }
+      if (d.side === "left") {
+        await spot(page, "album").click();
+        await expect(dialog(page, "stickers").locator("[data-sticker]")).toHaveCount(stickers.length);
+        await page.keyboard.press("Escape");
+        await expect(dialog(page, "stickers")).toHaveCount(0);
+        await expect(spot(page, "album")).toBeFocused();
+      }
+      await shut.click();
+      await expect(open).toBeFocused();
+      await page.waitForTimeout(800);
+    }
+    expect((await played()).filter((s) => s === "door" || s === "shut")).toEqual(["door", "shut", "door", "shut", "door", "shut"]);
+  });
+
+  test("the album and the back button agree on the way back", async ({ page }) => {
+    await openBoard(page, "/#cupboard");
+    await inView(page, "cupboard");
+    const box = dialog(page, "stickers"), all = box.getByRole("button", { name: "All stickers" });
+    await sticker(page, "spitfire").click();
+    // straight from the door there is no album behind it yet, so this opens one
+    await all.click();
+    await expect(page).toHaveURL(/#stickers$/);
+    await expect(box.locator('[data-sticker="spitfire"]')).toBeFocused();
+    await box.locator('[data-sticker="koi"]').click();
+    await expect(page).toHaveURL(/#stickers\/koi$/);
+    // from the album it goes back to it
+    await all.click();
+    await expect(page).toHaveURL(/#stickers$/);
+    await expect(box.locator('[data-sticker="koi"]')).toBeFocused();
+    await page.goBack();
+    await expect(page).toHaveURL(/#stickers\/spitfire$/);
+    await page.waitForTimeout(350);
+    await page.keyboard.press("Escape");
+    await expect(box).toHaveCount(0);
+    await expect(page).toHaveURL(/#cupboard$/);
+  });
+
+  test("a shared link to a sticker opens it, and closes to the cupboard", async ({ page }) => {
+    await openBoard(page, "/#stickers/faris");
+    await expect(dialog(page, "stickers").getByRole("heading", { name: "Me" })).toBeVisible();
+    await page.waitForTimeout(350);
+    await page.getByRole("button", { name: "Close", exact: true }).click();
+    await inView(page, "cupboard");
+    await expect(page).toHaveURL(/#cupboard$/);
+  });
+
+  test("resizing the window keeps the cupboard in view", async ({ page }) => {
+    await openBoard(page, "/#cupboard");
+    await inView(page, "cupboard");
+    for (const size of [{ width: 844, height: 390 }, { width: 390, height: 844 }, { width: 1600, height: 900 }]) {
+      await page.setViewportSize(size);
+      await inView(page, "cupboard");
+    }
+  });
+
+  test("the board does not wait for the cupboard's pictures", async ({ page }) => {
+    const early: string[] = [];
+    page.on("request", (r) => /\/(stickers|board\/cupboard)/.test(r.url()) && early.push(r.url()));
+    await page.route(/\/board\/cupboard/, () => undefined); // never answered
+    await openBoard(page);
+    expect(early.filter((u) => u.includes("/stickers/"))).toEqual([]);
+    await inView(page, "board");
+  });
+});
+
 test.describe("everything page", () => {
   test("lists every project, each with something to click", async ({ page }) => {
     await page.goto("/everything");
@@ -674,13 +860,14 @@ test.describe("accessibility and SEO", () => {
     await expect(dialog(page, "about")).toBeVisible();
   });
 
-  for (const path of ["/", "/#play", ...dialogIds.map((id) => `/#${id}`), `/#pc/${arcade[0]!.id}`, "/everything", `/projects/${caseStudyProjects[0]!.slug}`, "/nope"]) {
+  for (const path of ["/", "/#play", "/#cupboard", ...dialogIds.map((id) => `/#${id}`), `/#pc/${arcade[0]!.id}`, "/#stickers/koi", "/everything", `/projects/${caseStudyProjects[0]!.slug}`, "/nope"]) {
     test(`no WCAG A/AA violations on ${path}`, async ({ browser }) => {
       // Reduced motion shows the final state at once, so contrast is measured on what people read.
       const context = await browser.newContext({ reducedMotion: "reduce" });
       const page = await context.newPage();
       await page.goto(path);
       if (path === "/#play") await inView(page, "play");
+      else if (path === "/#cupboard") await inView(page, "cupboard");
       else if (path.startsWith("/#")) await expect(page.locator("dialog")).toBeVisible({ timeout: 10_000 });
       const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
       expect(results.violations.map((v) => `${v.id}: ${v.nodes.length} node(s), ${v.nodes[0]?.html}, ${v.nodes[0]?.failureSummary}`)).toEqual([]);
@@ -705,7 +892,7 @@ test.describe("accessibility and SEO", () => {
     expect((await request.get("/robots.txt")).ok()).toBe(true);
   });
 
-  for (const path of ["/", "/#play", "/#pc", `/#pc/${arcade[0]!.id}`, "/#me", "/#life", "/#art", "/#start", "/#contact", "/everything", `/projects/${caseStudyProjects[0]!.slug}`]) {
+  for (const path of ["/", "/#play", "/#cupboard", "/#stickers", "/#stickers/hikari-riders", "/#pc", `/#pc/${arcade[0]!.id}`, "/#me", "/#life", "/#art", "/#start", "/#contact", "/everything", `/projects/${caseStudyProjects[0]!.slug}`]) {
     test(`no sideways scrolling on ${path}`, async ({ page }) => {
       await page.goto(path);
       const over = await page.evaluate(() => {
@@ -722,12 +909,12 @@ test("a changed picture gets a new address, so nobody is shown a saved old one",
   page.on("request", (r) => {
     const url = new URL(r.url());
     const path = url.pathname === "/_next/image" ? url.searchParams.get("url")! : url.pathname + url.search;
-    if (/^\/(board|photos|audio)\//.test(path)) asked.add(path);
+    if (/^\/(board|photos|stickers|audio)\//.test(path)) asked.add(path);
   });
 
   await openBoard(page);
   await Promise.all([page.waitForRequest(/\/audio\//), item(page, "about").click()]);
-  for (const path of ["/#me", "/#work", "/#life", "/#art", "/#start", "/#contact", "/#nexus", "/#tahoo", "/#play", "/#pc/nexus"]) {
+  for (const path of ["/#me", "/#work", "/#life", "/#art", "/#start", "/#contact", "/#nexus", "/#tahoo", "/#play", "/#pc/nexus", "/#cupboard", "/#stickers/koi"]) {
     await page.goto("about:blank");
     await page.goto(path, { waitUntil: "networkidle" });
   }

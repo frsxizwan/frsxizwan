@@ -54,6 +54,9 @@ await shoot(desktop, "/#pc", "10-game-shelf");
 await shoot(desktop, "/#pc/kancil", "12-game-card");
 await shoot(phone, "/#pc", "13-game-shelf-phone");
 await shoot(phone, "/#play", "11-play-room-phone");
+await shoot(desktop, "/#cupboard", "14-cupboard");
+await shoot(desktop, "/#stickers/koi", "15-sticker");
+await shoot(phone, "/#cupboard", "16-cupboard-phone");
 
 const preview = await shoot({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 2 }, "/");
 await sharp(preview).resize(1200, 630).jpeg({ quality: 86, mozjpeg: true }).toFile(new URL("../src/app/opengraph-image.jpg", import.meta.url).pathname);

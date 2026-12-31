@@ -2,18 +2,41 @@
 
 import { useCallback, useEffect, useRef, useState, type MouseEvent, type PointerEvent } from "react";
 
-/** Two views side by side: the board, and the play room to its right. */
-export type View = "board" | "play";
-const INDEX: Record<View, number> = { board: 0, play: 1 };
+/** Three views side by side: the sticker cupboard, the board, and the play room. */
+export type View = "cupboard" | "board" | "play";
+const HASH: Record<View, string> = { cupboard: "#cupboard", board: "", play: "#play" };
 
 /** The view a hash belongs to. A dialog that is pinned on the board says nothing, so the view stays as it is. */
-export const viewOf = (hash: string): View | null => (hash === "" || hash === "#board" ? "board" : hash === "#play" || /^#pc(\/|$)/.test(hash) ? "play" : null);
-export const hashOf = (view: View) => (view === "play" ? "#play" : "");
+export const viewOf = (hash: string): View | null => {
+  if (hash === "" || hash === "#board") return "board";
+  if (hash === "#play" || /^#pc(\/|$)/.test(hash)) return "play";
+  if (hash === "#cupboard" || /^#stickers(\/|$)/.test(hash)) return "cupboard";
+  return null;
+};
+export const hashOf = (view: View) => HASH[view];
 
 const dialogOpen = () => document.querySelector("dialog[open]") !== null;
-/** The view that fills most of the window. */
-const seen = (el: HTMLElement): View => (el.scrollLeft / (el.clientWidth || 1) > 0.5 ? "play" : "board");
 const url = (view: View) => window.location.pathname + window.location.search + hashOf(view);
+
+/** A place where the scroller comes to rest. A view has one, or several when it is wider than the window (`data-stop`). */
+interface Stop {
+  el: HTMLElement;
+  view: View;
+  left: number;
+}
+const stopsOf = (pan: HTMLElement): Stop[] => {
+  const zero = pan.getBoundingClientRect().left - pan.scrollLeft, end = pan.scrollWidth - pan.clientWidth;
+  return [...pan.querySelectorAll<HTMLElement>("[data-stop]")]
+    .filter((el) => el.offsetWidth > 0)
+    .map((el) => ({ el, view: el.dataset.stop as View, left: Math.max(0, Math.min(end, el.getBoundingClientRect().left - zero)) }))
+    .sort((a, b) => a.left - b.left);
+};
+const nearest = (stops: Stop[], left: number) => stops.reduce((a, b) => (Math.abs(b.left - left) < Math.abs(a.left - left) ? b : a));
+/** Where you walk into a view: the stop on the side of the board, which is where everything starts. */
+const entrance = (stops: Stop[], view: View) => {
+  const board = stops.find((s) => s.view === "board")?.left ?? 0, own = stops.filter((s) => s.view === view);
+  return own.length ? nearest(own, board) : undefined;
+};
 
 /**
  * The views sit in a native scroller that snaps, so a finger or a trackpad swipes between them without any script.
@@ -22,9 +45,12 @@ const url = (view: View) => window.location.pathname + window.location.search + 
 export function useRooms(reduced: boolean) {
   const pan = useRef<HTMLElement>(null);
   const [view, setView] = useState<View>("board");
-  /** Both views are on screen, halfway through a swipe. */
+  /** Halfway through a swipe, with two stops on screen. */
   const [between, setBetween] = useState(false);
-  const now = useRef<View>("board");
+  /** Where we are, once the scroller has been placed for the first time. */
+  const now = useRef<Pick<Stop, "el" | "view"> | null>(null);
+  /** Where a smooth scroll is heading, so a second press of the arrow key goes on from there. */
+  const target = useRef<HTMLElement | null>(null);
   const settleTimer = useRef(0);
   const drag = useRef<{ x: number; left: number; moved: boolean } | null>(null);
   const dragged = useRef(false);
@@ -37,9 +63,10 @@ export function useRooms(reduced: boolean) {
     const el = pan.current;
     if (!el) return;
     delete el.dataset.dragging;
-    now.current = seen(el);
+    target.current = null;
+    const at = (now.current = nearest(stopsOf(el), el.scrollLeft));
     const said = viewOf(window.location.hash);
-    if (said && said !== now.current && !dialogOpen()) window.history.replaceState(window.history.state, "", url(now.current));
+    if (said && said !== at.view && !dialogOpen()) window.history.replaceState(window.history.state, "", url(at.view));
   }, []);
 
   const settleSoon = useCallback(() => {
@@ -48,37 +75,51 @@ export function useRooms(reduced: boolean) {
   }, [settle]);
 
   const scrollTo = useCallback(
-    (to: View, instant = false) => {
-      const el = pan.current;
-      el?.scrollTo({ left: INDEX[to] * el.clientWidth, behavior: instant || reduced ? "instant" : "smooth" });
+    (to: Stop | undefined, instant = false) => {
+      if (!to) return;
+      target.current = instant ? null : to.el;
+      pan.current?.scrollTo({ left: to.left, behavior: instant || reduced ? "instant" : "smooth" });
     },
     [reduced],
   );
 
-  /** Walk to a view from a link or a key. A link leaves a step in the history, so the back button returns. */
+  /** Walk to a view from a link. That leaves a step in the history, so the back button returns. */
   const go = useCallback(
-    (to: View, { step = false } = {}) => {
-      if (step && viewOf(window.location.hash) !== to) window.history.pushState(window.history.state, "", url(to));
-      scrollTo(to);
+    (to: View) => {
+      if (viewOf(window.location.hash) !== to) window.history.pushState(window.history.state, "", url(to));
+      if (pan.current) scrollTo(entrance(stopsOf(pan.current), to));
       document.getElementById(to)?.focus({ preventScroll: true });
     },
     [scrollTo],
   );
 
-  // Follow the scroller, and keep the same view when the window changes size
+  /** One stop to the left (-1) or to the right (1) of where we are, or of where we are already heading. */
+  const step = useCallback(
+    (by: -1 | 1) => {
+      const el = pan.current;
+      if (!el) return;
+      const stops = stopsOf(el), from = stops.find((s) => s.el === target.current) ?? nearest(stops, el.scrollLeft), to = stops[stops.indexOf(from) + by];
+      if (!to) return;
+      scrollTo(to);
+      if (to.view !== from.view) document.getElementById(to.view)?.focus({ preventScroll: true });
+    },
+    [scrollTo],
+  );
+
+  // Follow the scroller, and keep the same place in view when the window changes size
   useEffect(() => {
     const el = pan.current;
     if (!el) return;
-    now.current = viewOf(window.location.hash) ?? now.current;
     const read = () => {
-      const at = el.scrollLeft / (el.clientWidth || 1);
-      now.current = seen(el);
-      setView(now.current);
-      setBetween(at > 0.01 && at < 0.99);
+      const at = nearest(stopsOf(el), el.scrollLeft);
+      now.current = at;
+      setView(at.view);
+      setBetween(Math.abs(at.left - el.scrollLeft) > el.clientWidth * 0.01);
       settleSoon();
     };
     const size = new ResizeObserver(() => {
-      el.scrollTo({ left: INDEX[now.current] * el.clientWidth, behavior: "instant" });
+      const stops = stopsOf(el), was = now.current;
+      scrollTo(stops.find((s) => s.el === was?.el) ?? entrance(stops, was?.view ?? viewOf(window.location.hash) ?? "board"), true);
       read();
     });
     size.observe(el);
@@ -88,19 +129,18 @@ export function useRooms(reduced: boolean) {
       size.disconnect();
       el.removeEventListener("scroll", read);
     };
-  }, [settleSoon]);
+  }, [scrollTo, settleSoon]);
 
   useEffect(() => {
     const back = () => {
       const to = viewOf(window.location.hash);
-      if (to && to !== now.current) scrollTo(to);
+      if (to && to !== now.current?.view && pan.current) scrollTo(entrance(stopsOf(pan.current), to));
     };
     const key = (e: KeyboardEvent) => {
       if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || dialogOpen()) return;
       if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
       e.preventDefault();
-      const to: View = e.key === "ArrowRight" ? "play" : "board";
-      if (to !== now.current) go(to);
+      step(e.key === "ArrowRight" ? 1 : -1);
     };
     window.addEventListener("popstate", back);
     window.addEventListener("keydown", key);
@@ -108,7 +148,7 @@ export function useRooms(reduced: boolean) {
       window.removeEventListener("popstate", back);
       window.removeEventListener("keydown", key);
     };
-  }, [go, scrollTo]);
+  }, [scrollTo, step]);
 
   const release = (e: PointerEvent<HTMLElement>) => {
     const d = drag.current;
@@ -116,8 +156,8 @@ export function useRooms(reduced: boolean) {
     if (!d?.moved) return;
     dragged.current = true;
     window.setTimeout(() => (dragged.current = false), 0);
-    const dx = e.clientX - d.x, from: View = d.left > e.currentTarget.clientWidth / 2 ? "play" : "board";
-    scrollTo(Math.abs(dx) < 90 ? from : dx < 0 ? "play" : "board");
+    const dx = e.clientX - d.x, stops = stopsOf(e.currentTarget), from = stops.indexOf(nearest(stops, d.left));
+    scrollTo((Math.abs(dx) < 90 ? undefined : stops[from + (dx < 0 ? 1 : -1)]) ?? stops[from]);
     settleSoon();
   };
 

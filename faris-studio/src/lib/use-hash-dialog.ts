@@ -5,7 +5,8 @@ import { dialogIds, type DialogId } from "@/content/board";
 
 /**
  * The open dialog lives in the URL hash (/#nexus), so it can be linked to and the phone's back button closes it.
- * A dialog can have pages of its own after a slash: /#pc is the shelf in the retro PC, /#pc/tahoo is one game on it.
+ * A dialog can have pages of its own after a slash: /#pc is the shelf in the retro PC, /#pc/tahoo is one game on it,
+ * /#stickers is the album and /#stickers/koi one sticker in it.
  *
  * Every page that is opened from here adds a step to the history. Its number is kept in the history entry itself, so it
  * stays right whichever way people go back.
@@ -20,8 +21,16 @@ const read = (): DialogId | null => {
 };
 const readPage = () => hash()[1] ?? "";
 
-const steps = () => (window.history.state as { steps?: number } | null)?.steps ?? 0;
-const push = (to: string) => window.history.pushState({ ...window.history.state, steps: steps() + 1 }, "", to);
+interface Step {
+  /** How many pages of dialogs were opened to get here. */
+  steps?: number;
+  /** The page before this one is the first page of the same dialog. */
+  fromFirst?: boolean;
+}
+const state = () => (window.history.state ?? {}) as Step;
+const steps = () => state().steps ?? 0;
+const push = (to: string, fromFirst = false) => window.history.pushState({ ...window.history.state, steps: steps() + 1, fromFirst } satisfies Step, "", to);
+const path = (id: string, page = "") => (page ? `#${id}/${page}` : `#${id}`);
 const replace = (to: string) => window.history.replaceState(window.history.state, "", to);
 
 const subscribe = (cb: () => void) => {
@@ -38,9 +47,9 @@ const subscribe = (cb: () => void) => {
 export function useHashDialog() {
   const current = useSyncExternalStore(subscribe, read, () => null);
 
-  const open = useCallback((id: DialogId) => {
-    if (read()) replace(`#${id}`);
-    else push(`#${id}`);
+  const open = useCallback((id: DialogId, page = "") => {
+    if (read()) replace(path(id, page));
+    else push(path(id, page));
     notify();
   }, []);
 
@@ -66,9 +75,26 @@ export function useHashDialog() {
 export function useDialogPage() {
   const page = useSyncExternalStore(subscribe, readPage, () => "");
 
+  /** Opens a page; the back button returns to the one before. */
   const turn = useCallback((to: string) => {
-    push(`#${hash()[0]}/${to}`);
+    push(path(hash()[0]!, to), !readPage());
     notify();
+  }, []);
+
+  /** Shows another page in place of this one, as in leafing through pictures: the back button still leaves them all. */
+  const swap = useCallback((to: string) => {
+    replace(path(hash()[0]!, to));
+    notify();
+  }, []);
+
+  /** The first page, also for people who came straight to this one and have never seen it. */
+  const first = useCallback(() => {
+    if (!readPage()) return;
+    if (state().fromFirst) window.history.back();
+    else {
+      push(path(hash()[0]!));
+      notify();
+    }
   }, []);
 
   const back = useCallback(() => {
@@ -81,5 +107,5 @@ export function useDialogPage() {
     }
   }, []);
 
-  return { page, turn, back };
+  return { page, turn, swap, first, back };
 }

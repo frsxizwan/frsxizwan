@@ -75,6 +75,38 @@
     202,
     177
   ],
+  "cupboard-inside-left": [
+    928,
+    2156
+  ],
+  "cupboard-inside-middle": [
+    1003,
+    2156
+  ],
+  "cupboard-inside-right": [
+    904,
+    2156
+  ],
+  "cupboard-left": [
+    1266,
+    2940
+  ],
+  "cupboard-middle": [
+    1368,
+    2940
+  ],
+  "cupboard-panel": [
+    3906,
+    258
+  ],
+  "cupboard-right": [
+    1233,
+    2940
+  ],
+  "cupboard-wood": [
+    900,
+    1224
+  ],
   "desk": [
     2600,
     260
@@ -243,11 +275,19 @@
     247,
     282
   ],
+  "toboard-right": [
+    264,
+    141
+  ],
   "toboard": [
     264,
     141
   ],
   "toplay": [
+    320,
+    148
+  ],
+  "tostickers": [
     320,
     148
   ],

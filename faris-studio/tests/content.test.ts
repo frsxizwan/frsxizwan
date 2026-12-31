@@ -7,7 +7,11 @@ import { aboutCard, artPhotos, artSize, boardItems, dialogIds, lifePhotos, me, s
 import { kidFrames, playArt, playSpots } from "@/content/playroom";
 import { caseStudyProjects, categories, projects } from "@/content/projects";
 import { site } from "@/content/site";
+import { doors, insideSpots, panel, stickerFile, stickerGroups, stickers } from "@/content/stickers";
+import stickerArt from "@/content/stickers-art.json";
 import { quadMatrix, type Point } from "@/lib/quad";
+import { hashOf, viewOf } from "@/lib/use-rooms";
+import sharp from "sharp";
 
 /**
  * Guards the content configuration: a malformed project entry should fail here,
@@ -95,7 +99,7 @@ describe("pinboard", () => {
 
   it("can reach every dialog from the board or from inside another dialog", () => {
     const pinned = new Set(boardItems.flatMap((i) => (i.action.type === "dialog" ? [i.action.id] : [])));
-    for (const id of dialogIds) if (id !== "contact" && id !== "pc") expect(pinned.has(id), id).toBe(true); // the phone and the PC are not pinned
+    for (const id of dialogIds) if (!["contact", "pc", "stickers"].includes(id)) expect(pinned.has(id), id).toBe(true); // the phone, the PC and the cupboard are not pinned
   });
 
   it("shows real images and valid links in every dialog", () => {
@@ -189,6 +193,41 @@ describe("play room", () => {
     expect(startOf({ title: "Web", href: "/games/web.html" })).toEqual({ on: "monitor", src: "/games/web.html", own: false });
     expect(startOf({ title: "Far", href: "https://example.com" })).toEqual({ on: "tab", src: "https://example.com" });
     expect(startOf({ title: "Look" })).toBeNull();
+  });
+});
+
+describe("sticker cupboard", () => {
+  it("names every sticker once and puts it on one page of the album", () => {
+    expect(stickers.map((s) => s.id).sort()).toEqual(Object.keys(stickerArt).sort());
+    expect(new Set(stickers.map((s) => s.name)).size).toBe(stickers.length);
+    for (const g of stickerGroups) expect(g.stickers.length, g.title).toBeGreaterThan(3);
+    for (const s of stickers) expect(s.id, "used in the address").toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
+  });
+
+  it("has a large and a small picture of each, the large one in the size that is written down", async () => {
+    for (const s of stickers) {
+      const [large, small] = await Promise.all([sharp(join(process.cwd(), "public", stickerFile(s.id))).metadata(), sharp(join(process.cwd(), "public", stickerFile(s.id, true))).metadata()]);
+      expect([large.width, large.height], s.id).toEqual(s.size);
+      expect(Math.max(small.width, small.height), s.id).toBeLessThanOrEqual(260);
+    }
+  });
+
+  it("keeps every sticker and everything inside on its own door", () => {
+    const size = { panel: panel.slice(2), ...Object.fromEntries(doors.map((d) => [d.side, d.box.slice(2)])) } as Record<string, number[]>;
+    for (const s of [...stickers, ...insideSpots.map((i) => ({ ...i, on: i.side }))]) {
+      const [x, y, w, h] = s.box, [dw, dh] = size[s.on]!;
+      expect(x >= -20 && y >= -20 && x + w <= dw! + 36 && y + h <= dh! + 20, `${s.id} on ${s.on}: ${s.box.join(",")}`).toBe(true);
+    }
+  });
+});
+
+describe("addresses of the views", () => {
+  it("knows which view an address belongs to, and back", () => {
+    for (const view of ["cupboard", "board", "play"] as const) expect(viewOf(hashOf(view))).toBe(view);
+    expect(viewOf("#pc/tahoo")).toBe("play");
+    expect(viewOf("#stickers/koi")).toBe("cupboard");
+    expect(viewOf("#stickersandmore")).toBeNull();
+    expect(viewOf("#nexus")).toBeNull();
   });
 });
 
