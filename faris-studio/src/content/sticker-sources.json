@@ -151,5 +151,59 @@
       424,
       573
     ]
+  },
+  "crows-zero": {
+    "file": "crows-zero-faris.webp",
+    "credit": "© 2009 Hiroshi Takahashi / CROWS2 Film Partners",
+    "source": "https://media.senscritique.com/media/000006919254/0/crows_zero_2.jpg",
+    "originalSize": [
+      683,
+      955
+    ]
+  },
+  "spitfire": {
+    "file": "spitfire-faris.webp",
+    "credit": "Spitfire Wheels — Bighead",
+    "source": "https://stokedrideshop.com/products/spitfire-bighead-logo-sticker",
+    "originalSize": [
+      562,
+      745
+    ]
+  },
+  "rolling-stones": {
+    "file": "rolling-stones-faris.webp",
+    "credit": "The Rolling Stones / John Pasche tongue emblem",
+    "source": "https://www.mido.com/en/exhibitor-news/exhibitor-news-opal",
+    "originalSize": [
+      490,
+      493
+    ]
+  },
+  "patagonia-provisions": {
+    "file": "patagonia-provisions-faris.webp",
+    "credit": "Patagonia Provisions — original sticker",
+    "source": "https://item.rakuten.co.jp/auc-mskamp/pg-2879/",
+    "originalSize": [
+      422,
+      241
+    ]
+  },
+  "patagonia-ultimate-red": {
+    "file": "patagonia-ultimate-red-faris.webp",
+    "credit": "Patagonia — Ultimate red sticker",
+    "source": "https://item.rakuten.co.jp/auc-mskamp/pg-4140/",
+    "originalSize": [
+      447,
+      122
+    ]
+  },
+  "patagonia-ultimate-blue": {
+    "file": "patagonia-ultimate-blue-faris.webp",
+    "credit": "Patagonia — Ultimate blue sticker",
+    "source": "https://item.rakuten.co.jp/auc-mskamp/pg-3793/",
+    "originalSize": [
+      485,
+      142
+    ]
   }
 }

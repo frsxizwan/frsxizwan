@@ -21,5 +21,20 @@ The -faris filename suffix identifies a sticker in Faris’s collection, not its
 | hausboom-lychee | Adam Abdullah / Beauty Monster — Haus Boom | [hausboom-lychee-faris.webp](https://www.behance.net/gallery/92395291/Haus-Boom-Design-Label) |
 | hausboom-guava | Adam Abdullah / Beauty Monster — Haus Boom | [hausboom-guava-faris.webp](https://www.behance.net/gallery/92395291/Haus-Boom-Design-Label) |
 | hausboom-mango | Adam Abdullah / Beauty Monster — Haus Boom | [hausboom-mango-faris.webp](https://www.behance.net/gallery/92395291/Haus-Boom-Design-Label) |
+| crows-zero | © 2009 Hiroshi Takahashi / CROWS2 Film Partners | [crows-zero-faris.webp](https://media.senscritique.com/media/000006919254/0/crows_zero_2.jpg) |
+| spitfire | Spitfire Wheels — Bighead | [spitfire-faris.webp](https://stokedrideshop.com/products/spitfire-bighead-logo-sticker) |
+| rolling-stones | The Rolling Stones / John Pasche tongue emblem | [rolling-stones-faris.webp](https://www.mido.com/en/exhibitor-news/exhibitor-news-opal) |
+| patagonia-provisions | Patagonia Provisions — original sticker | [patagonia-provisions-faris.webp](https://item.rakuten.co.jp/auc-mskamp/pg-2879/) |
+| patagonia-ultimate-red | Patagonia — Ultimate red sticker | [patagonia-ultimate-red-faris.webp](https://item.rakuten.co.jp/auc-mskamp/pg-4140/) |
+| patagonia-ultimate-blue | Patagonia — Ultimate blue sticker | [patagonia-ultimate-blue-faris.webp](https://item.rakuten.co.jp/auc-mskamp/pg-3793/) |
 
-The other 77 stickers still use the original photographic cutouts. All 94 positions and hit regions are unchanged.
+The other 71 stickers still use the original photographic cutouts. All 94 positions and hit regions are unchanged.
+
+## Second source batch
+
+- **crows-zero:** Official 4.11 OUT poster confirmed in 2009 TBS and Happinet reports: https://www.happinet.co.jp/happinet_english/financial/pdf/200903kessansiryou.pdf#page=14; cleaner exact mirror used.
+- **spitfire:** Exact Bighead red logo from skate retailer; align it within original white die-cut border.
+- **rolling-stones:** Official partnership graphic; exact script and tongue placed in original square sticker positions. Visual art only.
+- **patagonia-provisions:** Identical vintage rectangular label photographed by M’s Company; crop aligned against original.
+- **patagonia-ultimate-red:** Original vintage sticker photograph from M’s Company.
+- **patagonia-ultimate-blue:** Original vintage sticker photograph from M’s Company.
