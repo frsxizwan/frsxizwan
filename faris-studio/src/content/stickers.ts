@@ -1,5 +1,6 @@
 import inside from "./cupboard-art.json";
 import art from "./stickers-art.json";
+import sources from "./sticker-sources.json";
 
 /**
  * THE STICKER CUPBOARD
@@ -148,4 +149,6 @@ export const stickers: Sticker[] = stickerGroups.flatMap((g) =>
   })),
 );
 export const stickersOn = (where: Sticker["on"]) => stickers.filter((s) => s.on === where).sort((a, b) => Math.round(a.box[1] / 90) - Math.round(b.box[1] / 90) || a.box[0] - b.box[0]);
-export const stickerFile = (id: StickerId, small = false) => `/stickers/${small ? "small/" : ""}${id}.webp`;
+/** Refreshed files carry the collection suffix; this is not a claim of authorship. */
+export const stickerSource = (id: StickerId) => (sources as Partial<Record<StickerId, { file: string; credit: string; source: string; originalSize: number[] }>>)[id];
+export const stickerFile = (id: StickerId, small = false) => `/stickers/${small ? "small/" : ""}${stickerSource(id)?.file ?? `${id}.webp`}`;
