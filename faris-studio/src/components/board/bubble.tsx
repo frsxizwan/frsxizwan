@@ -33,6 +33,19 @@ export function useBubble() {
   return { said, say, hush };
 }
 
+const EDGE = 8;
+
+/** What the bubble points at can be close to an edge of the screen: then the words move inwards, and the tail stays where it was. */
+function keepOnScreen(words: HTMLSpanElement | null) {
+  if (!words) return;
+  // the parent has no size and no animation, it is the spot itself
+  const spot = words.parentElement!.getBoundingClientRect(), screen = document.documentElement.clientWidth;
+  const left = spot.left + words.offsetLeft, right = left + words.offsetWidth, top = spot.top - words.offsetHeight;
+  const dx = left < EDGE ? EDGE - left : Math.min(0, screen - EDGE - right);
+  words.style.setProperty("--dx", `${spot.left < 0 || spot.left > screen ? 0 : dx}px`);
+  words.style.setProperty("--dy", `${Math.max(0, EDGE - top)}px`);
+}
+
 export function Bubble({ said }: { said: Said | null }) {
   return (
     <div className="b-over">
@@ -45,7 +58,7 @@ export function Bubble({ said }: { said: Said | null }) {
           data-flip-tall={said.tall.flip}
           style={{ "--x": said.wide.x, "--y": said.wide.y, "--mx": said.tall.x, "--my": said.tall.y } as CSSProperties}
         >
-          <span>{said.text}</span>
+          <span ref={keepOnScreen}>{said.text}</span>
         </span>
       ) : null}
       <span className="sr-only" role="status">{said?.text ?? ""}</span>

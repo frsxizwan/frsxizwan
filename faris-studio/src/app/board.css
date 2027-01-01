@@ -240,27 +240,32 @@
   width: max-content;
   z-index: 20;
 }
+/* The letters grow with the board, so everything that has to fit around them is measured in letters (em) as well, never in
+   rem or in a part of the height. --tip is what the tail points at, --mid where the tail leaves the bubble; --dx and --dy
+   are how far bubble.tsx moved the words to keep them on the screen. */
 .b-bubble > span {
+  --tip: calc(0px - var(--dx, 0px));
+  --mid: clamp(1.2em, var(--tip) + 1.3em, 100% - 1.2em);
   position: absolute;
-  bottom: 0;
-  left: 0;
+  bottom: calc(0px - var(--dy, 0px));
+  left: var(--dx, 0px);
   width: max-content;
-  max-width: 15rem;
-  padding: 0.7em 1.1em 1.15em 1em;
+  max-width: min(9.6em, 100vw - 1rem);
+  padding: 0.7em 1.1em 1.3em 1em;
   font-family: var(--font-hand);
   font-size: max(1.25rem, calc(27 * var(--u)));
   line-height: 1.05;
   color: #2f1613;
   background: #fff6df;
-  clip-path: polygon(3% 8%, 40% 0, 97% 6%, 100% 74%, 52% 80%, 20% 82%, 0 100%, 6% 78%);
-  transform-origin: 0 100%;
+  clip-path: polygon(3% 0.32em, 40% 0, 97% 0.24em, 100% calc(100% - 1.03em), calc(var(--mid) + 0.7em) calc(100% - 0.75em), var(--tip) 100%, calc(var(--mid) - 0.7em) calc(100% - 0.85em), 2% calc(100% - 0.9em));
+  transform-origin: var(--tip) 100%;
   animation: bubble 2.2s ease-out both;
 }
 .b-bubble[data-flip="true"] > span {
+  --tip: calc(100% - var(--dx, 0px));
+  --mid: clamp(1.2em, var(--tip) - 1.3em, 100% - 1.2em);
   left: auto;
-  right: 0;
-  clip-path: polygon(0 6%, 60% 0, 97% 8%, 94% 78%, 100% 100%, 80% 82%, 48% 80%, 1% 74%);
-  transform-origin: 100% 100%;
+  right: calc(0px - var(--dx, 0px));
 }
 @keyframes bubble {
   from { opacity: 0; transform: scale(0); }
@@ -378,16 +383,16 @@ html[data-motion="reduced"] .b-bubble > span {
     top: calc(var(--my) * var(--u));
   }
   .b-bubble[data-flip-tall="false"] > span {
-    left: 0;
+    --tip: calc(0px - var(--dx, 0px));
+    --mid: clamp(1.2em, var(--tip) + 1.3em, 100% - 1.2em);
+    left: var(--dx, 0px);
     right: auto;
-    clip-path: polygon(3% 8%, 40% 0, 97% 6%, 100% 74%, 52% 80%, 20% 82%, 0 100%, 6% 78%);
-    transform-origin: 0 100%;
   }
   .b-bubble[data-flip-tall="true"] > span {
+    --tip: calc(100% - var(--dx, 0px));
+    --mid: clamp(1.2em, var(--tip) - 1.3em, 100% - 1.2em);
     left: auto;
-    right: 0;
-    clip-path: polygon(0 6%, 60% 0, 97% 8%, 94% 78%, 100% 100%, 80% 82%, 48% 80%, 1% 74%);
-    transform-origin: 100% 100%;
+    right: calc(0px - var(--dx, 0px));
   }
   .b-over { inset: 0; width: auto; height: auto; }
   .b-foot { bottom: 0.15rem; }

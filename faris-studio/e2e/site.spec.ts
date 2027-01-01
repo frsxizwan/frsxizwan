@@ -217,6 +217,54 @@ test.describe("board: clicking things", () => {
     }
   });
 
+  // 980 wide and tall is what a phone makes of the page when its browser asks for the desktop site
+  for (const [width, height] of [[980, 2101], [360, 640], [820, 1106], [1280, 593], [2560, 1300]] as const) {
+    test(`every speech bubble shows all of its words at ${width}x${height}`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      for (const view of ["board", "play", "cupboard"] as const) {
+        await openBoard(page, view === "board" ? "/" : `/#${view}`);
+        await inView(page, view);
+        const [said, wrong] = await page.locator(`#${view}`).evaluate(async (root) => {
+          const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
+          const wrong: string[] = [], said = new Set<string>();
+          const look = () => {
+            const box = root.querySelector<HTMLElement>(".b-bubble > span");
+            if (!box) return;
+            said.add(box.textContent ?? "");
+            const words = document.createRange();
+            words.selectNodeContents(box);
+            box.style.pointerEvents = "auto"; // a click only lands on the part of the bubble that is painted
+            const lines = [...words.getClientRects()];
+            const whole = lines.every((l) => [l.left, l.right - 2].every((x) => [0.15, 0.92].every((part) => document.elementFromPoint(x, l.top + l.height * part) === box)));
+            box.style.pointerEvents = "";
+            if (!whole || lines.length > 4) wrong.push(`${box.textContent} (${lines.length} lines)`);
+          };
+          const press = async (e: HTMLElement) => {
+            const door = e.dataset.spot ? [...root.querySelectorAll<HTMLElement>(".c-stop")].filter((d) => d.offsetWidth) : [];
+            const middle = (d: Element) => d.getBoundingClientRect().left + d.getBoundingClientRect().width / 2;
+            door.sort((a, b) => Math.abs(middle(a) - middle(e)) - Math.abs(middle(b) - middle(e)))[0]?.scrollIntoView({ inline: "start", block: "nearest", behavior: "instant" });
+            await wait(60);
+            e.click();
+            await wait(30);
+            look();
+          };
+          const mirror = root.querySelector<HTMLElement>('[data-spot="mirror"]');
+          if (mirror) await press(mirror); // it hangs on a door, so before that door is opened
+          for (const b of root.querySelectorAll<HTMLElement>('button[aria-label^="Open the"]')) b.click();
+          await wait(300);
+          for (const e of root.querySelectorAll<HTMLElement>("button[data-item], button[data-spot]")) {
+            if (e === mirror || !e.checkVisibility() || e.hasAttribute("aria-haspopup")) continue;
+            for (let i = 0; i < (e.matches(".p-kid") ? 5 : 1); i++) await press(e);
+          }
+          return [[...said], wrong] as const;
+        });
+        expect(said.length, `${view}: bubbles seen`).toBeGreaterThanOrEqual(view === "board" ? 1 : 3);
+        expect(wrong, view).toEqual([]);
+      }
+    });
+  }
+
   test("the sign back to the board is whole on every phone and tablet", async ({ page }) => {
     for (const [width, height] of [[320, 568], [375, 553], [390, 664], [412, 760], [820, 1106]] as const) {
       await page.setViewportSize({ width, height });
