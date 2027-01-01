@@ -87,6 +87,7 @@ Requires Node.js 20.9 or newer.
 | `npm run lint`, `npm run typecheck` | ESLint, TypeScript |
 | `npm test` | Content checks (Vitest) |
 | `npm run test:e2e` | Browser tests (Playwright) on the production build, desktop and phone sizes |
+| `npm run pictures` | Make the smaller copies of the cupboard and the large stickers (also runs before a build) |
 | `npm run screenshots` | Regenerate `docs/screenshots` and the link-preview picture from a running site |
 
 First-time Playwright setup on a new machine: `npx playwright install chromium`.
@@ -188,6 +189,9 @@ The photos are not in the repository, and the mirror shows the play room instead
 
 The addresses of all these carry a stamp of what is in them, so a rebuilt picture shows at once instead of the copy a browser
 saved: show them through `asset()` from `src/lib/asset.ts`, and in CSS use a relative `url()`.
+
+The front of the cupboard and the heaviest stickers also have smaller copies in a `sizes` folder next to them, and a browser takes the one that
+fits its screen. After changing one of those pictures, run `npm run pictures` and commit the copies with it.
 
 To rebuild:
 

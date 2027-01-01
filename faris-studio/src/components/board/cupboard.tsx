@@ -7,11 +7,16 @@ import { CUPBOARD, doors, insideSpots, mirror, note, panel, stickerFile, sticker
 import { asset } from "@/lib/asset";
 import { playSound } from "@/lib/sound";
 import { Bubble, useBubble } from "./bubble";
-
-/** Pictures that have to be there before the cover lifts, for people who come straight to the cupboard. */
-export const cupboardPictures = ["panel", ...doors.map((d) => d.side)].map((n) => `/board/cupboard-${n}.webp`);
+import { blurOf, SizedPicture, SPARE } from "./sized-picture";
 
 const place = ([x, y, w, h]: Box) => ({ "--x": x, "--y": y, "--w": w, "--h": h }) as CSSProperties;
+
+/** How much of the cupboard to fetch: nothing yet, a blurred look at it, or all of it. */
+export type Fetch = "nothing" | "blur" | "all";
+
+/** How wide to fetch something on the cupboard. The same sums as --cu in board.css. */
+const wide = (w: number) => `(max-aspect-ratio: 1/1) calc(${Math.round(w * SPARE)} * min(100vw / 920, 100svh / 1900)), calc(${((w * SPARE * 0.488) / 1440).toFixed(4)} * min(100vw, 177.778svh))`;
+const blurred = (fetch: Fetch, path: string) => ({ "--blur": fetch === "nothing" ? undefined : blurOf(path) }) as CSSProperties;
 
 /** The sticker itself is part of the door's picture. Its own cut-out only shows when the mouse or the keyboard is on it, coming loose. */
 function OnDoor({ sticker, onOpen }: { sticker: Sticker; onOpen: (id: StickerId) => void }) {
@@ -30,11 +35,14 @@ function OnDoor({ sticker, onOpen }: { sticker: Sticker; onOpen: (id: StickerId)
   );
 }
 
-function Door({ door, show, onSticker, onAlbum, say }: { door: (typeof doors)[number]; show: boolean; onSticker: (id: StickerId) => void; onAlbum: () => void; say: (text: string, side: Side, box: Box) => void }) {
+function Door({ door, fetch, onSticker, onAlbum, say }: { door: (typeof doors)[number]; fetch: Fetch; onSticker: (id: StickerId) => void; onAlbum: () => void; say: (text: string, side: Side, box: Box) => void }) {
   const [open, setOpen] = useState(false);
+  /** What is behind the door is fetched from the moment somebody reaches for the handle. */
+  const [reached, setReached] = useState(false);
+  const reach = () => setReached(true);
   const handle = useRef<HTMLButtonElement>(null), shut = useRef<HTMLButtonElement>(null);
   const moved = useRef(false);
-  const { side, box } = door;
+  const { side, box } = door, front = `/board/cupboard-${side}.webp`, [fw, fh] = artSize(`cupboard-${side}`);
 
   const turn = (to: boolean) => {
     playSound(to ? "door" : "shut");
@@ -49,7 +57,7 @@ function Door({ door, show, onSticker, onAlbum, say }: { door: (typeof doors)[nu
   return (
     <div className="c-door" data-side={side} data-open={open} style={place(box)}>
       <div id={`cupboard-${side}`} className="c-inside" inert={!open}>
-        {show ? <Image src={asset(`/board/cupboard-inside-${side}.webp`)} alt="" width={box[2]} height={box[3]} unoptimized loading="lazy" draggable={false} /> : null}
+        {reached || open ? <Image src={asset(`/board/cupboard-inside-${side}.webp`)} alt="" width={box[2]} height={box[3]} unoptimized loading="eager" draggable={false} /> : null}
         {insideSpots.filter((s) => s.side === side).map((s) => (
           <button
             key={s.id}
@@ -67,8 +75,9 @@ function Door({ door, show, onSticker, onAlbum, say }: { door: (typeof doors)[nu
         </button>
       </div>
       <div className="c-leaf" data-hinge={door.hinge} inert={open}>
-        <div className="c-front">
-          {show ? <Image src={asset(`/board/cupboard-${side}.webp`)} alt="" width={artSize(`cupboard-${side}`)[0]} height={artSize(`cupboard-${side}`)[1]} unoptimized loading="lazy" draggable={false} /> : null}
+        <div className="c-front" style={blurred(fetch, front)}>
+          {/* the door beside the board is the first one people see, and on a phone the only one */}
+          {fetch === "all" ? <SizedPicture path={front} sizes={wide(box[2])} alt="" width={fw} height={fh} fetchPriority={side === "right" ? "high" : "auto"} /> : null}
           {side === "middle" ? <button type="button" className="c-at c-spot" aria-label={mirror.label} data-spot="mirror" style={place(mirror.box)} onClick={() => say(mirror.text, side, mirror.box)} /> : null}
           {stickersOn(side).map((s) => <OnDoor key={s.id} sticker={s} onOpen={onSticker} />)}
           {side === "right" ? (
@@ -79,7 +88,7 @@ function Door({ door, show, onSticker, onAlbum, say }: { door: (typeof doors)[nu
             </div>
           ) : null}
           {door.lock ? <span className="c-lock" aria-hidden="true" style={place([...door.lock, 0, 0])} /> : null}
-          <button ref={handle} type="button" className="c-handle" aria-label={`Open the ${door.label}`} aria-expanded={open} aria-controls={`cupboard-${side}`} style={place([...door.handle, 0, 0])} onClick={() => turn(true)}>
+          <button ref={handle} type="button" className="c-handle" aria-label={`Open the ${door.label}`} aria-expanded={open} aria-controls={`cupboard-${side}`} style={place([...door.handle, 0, 0])} onPointerEnter={reach} onFocus={reach} onClick={() => turn(true)}>
             <span aria-hidden="true" />
           </button>
         </div>
@@ -90,15 +99,14 @@ function Door({ door, show, onSticker, onAlbum, say }: { door: (typeof doors)[nu
 }
 
 interface CupboardProps {
-  /** Pictures are fetched once the board is ready and there is time, or when somebody comes here. */
-  show: boolean;
+  fetch: Fetch;
   onSticker: (id: StickerId) => void;
   onAlbum: () => void;
   onBoard: (e: MouseEvent<HTMLAnchorElement>) => void;
 }
 
 /** Faris's own cupboard, to the left of the board. Every sticker on it can be opened, and so can its three doors. */
-export function Cupboard({ show, onSticker, onAlbum, onBoard }: CupboardProps) {
+export function Cupboard({ fetch, onSticker, onAlbum, onBoard }: CupboardProps) {
   const { said, say, hush } = useBubble();
   const [sw, sh] = artSize("toboard-right"), [pw, ph] = artSize("cupboard-panel");
 
@@ -120,15 +128,15 @@ export function Cupboard({ show, onSticker, onAlbum, onBoard }: CupboardProps) {
       {doors.map((d) => <span key={d.side} className="c-stop" data-stop="cupboard" data-door={d.side} style={place(d.box)} aria-hidden="true" />)}
       <div className="c-cup" style={{ "--w": CUPBOARD.width, "--h": CUPBOARD.height } as CSSProperties}>
         <div className="c-crown" aria-hidden="true" />
-        <div className="c-at c-panel" style={place(panel)}>
-          {show ? <Image src={asset("/board/cupboard-panel.webp")} alt="" width={pw} height={ph} unoptimized loading="lazy" draggable={false} /> : null}
+        <div className="c-at c-panel" style={{ ...place(panel), ...blurred(fetch, "/board/cupboard-panel.webp") }}>
+          {fetch === "all" ? <SizedPicture path="/board/cupboard-panel.webp" sizes={wide(panel[2])} alt="" width={pw} height={ph} fetchPriority="high" /> : null}
           {stickersOn("panel").map((s) => <OnDoor key={s.id} sticker={s} onOpen={open} />)}
         </div>
         {doors.map((d) => (
           <Door
             key={d.side}
             door={d}
-            show={show}
+            fetch={fetch}
             say={speak}
             onSticker={open}
             onAlbum={() => {

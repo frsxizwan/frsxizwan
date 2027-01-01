@@ -1,11 +1,14 @@
+import { execFile } from "node:child_process";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
+import { promisify } from "node:util";
 import { describe, expect, it } from "vitest";
 import { skillGroups, skillLevels } from "@/content/profile";
 import { arcade, startOf } from "@/content/arcade";
 import { aboutCard, artPhotos, artSize, boardItems, dialogIds, lifePhotos, me, showcases, startStory, workPhotos } from "@/content/board";
 import { kidFrames, playArt, playSpots } from "@/content/playroom";
 import { caseStudyProjects, categories, projects } from "@/content/projects";
+import pictureSizes from "@/content/picture-sizes.json";
 import { site } from "@/content/site";
 import { doors, insideSpots, panel, stickerFile, stickerGroups, stickers } from "@/content/stickers";
 import stickerArt from "@/content/stickers-art.json";
@@ -224,6 +227,18 @@ describe("sticker cupboard", () => {
       const [large, small] = await Promise.all([sharp(join(process.cwd(), "public", stickerFile(s.id))).metadata(), sharp(join(process.cwd(), "public", stickerFile(s.id, true))).metadata()]);
       expect([large.width, large.height], s.id).toEqual(s.size);
       expect(Math.max(small.width, small.height), s.id).toBeLessThanOrEqual(260);
+    }
+  });
+
+  it("has up-to-date smaller copies of its heavy pictures (if not: npm run pictures)", async () => {
+    for (const n of ["panel", "left", "middle", "right"]) expect(Object.keys(pictureSizes)).toContain(`/board/cupboard-${n}.webp`);
+    const said = await promisify(execFile)("node", ["scripts/pictures.mjs", "--check"]).then(() => "up to date", (e: { stderr: string }) => e.stderr);
+    expect(said).toBe("up to date");
+    for (const [path, made] of Object.entries(pictureSizes)) {
+      for (const w of "blur" in made ? [made.blur, ...made.widths] : made.widths) {
+        const copy = await sharp(join(process.cwd(), "public", `${path.replace(/\/([^/]+)\.webp$/, "/sizes/$1")}-${w}.avif`)).metadata();
+        expect([copy.width, copy.compression], path).toEqual([w, "av1"]);
+      }
     }
   });
 

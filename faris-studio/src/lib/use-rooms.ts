@@ -47,6 +47,8 @@ export function useRooms(reduced: boolean) {
   const [view, setView] = useState<View>("board");
   /** Halfway through a swipe, with two stops on screen. */
   const [between, setBetween] = useState(false);
+  /** Some of the cupboard is on screen, or about to be. */
+  const [atCupboard, setAtCupboard] = useState(false);
   /** Where we are, once the scroller has been placed for the first time. */
   const now = useRef<Pick<Stop, "el" | "view"> | null>(null);
   /** Where a smooth scroll is heading, so a second press of the arrow key goes on from there. */
@@ -111,9 +113,10 @@ export function useRooms(reduced: boolean) {
     const el = pan.current;
     if (!el) return;
     const read = () => {
-      const at = nearest(stopsOf(el), el.scrollLeft);
+      const stops = stopsOf(el), at = nearest(stops, el.scrollLeft), board = stops.find((s) => s.view === "board")?.left ?? 0;
       now.current = at;
       setView(at.view);
+      setAtCupboard(board - el.scrollLeft > el.clientWidth * 0.01);
       setBetween(Math.abs(at.left - el.scrollLeft) > el.clientWidth * 0.01);
       settleSoon();
     };
@@ -188,5 +191,5 @@ export function useRooms(reduced: boolean) {
     onDragStart: (e: { preventDefault: () => void }) => e.preventDefault(),
   };
 
-  return { pan, view, between, go, settle, panProps };
+  return { pan, view, between, atCupboard, go, settle, panProps };
 }

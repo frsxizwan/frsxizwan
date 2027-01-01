@@ -6,6 +6,7 @@ import { note, stickerFile, stickerSource, stickerGroups, stickers, type Sticker
 import { asset } from "@/lib/asset";
 import { playSound } from "@/lib/sound";
 import { useDialogPage } from "@/lib/use-hash-dialog";
+import { SizedPicture, SPARE } from "./sized-picture";
 
 const byId = new Map(stickers.map((s) => [s.id as string, s]));
 const beside = (sticker: Sticker, by: number) => stickers[(stickers.indexOf(sticker) + by + stickers.length) % stickers.length]!;
@@ -41,9 +42,33 @@ const Arrow = ({ back = false }: { back?: boolean }) => (
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d={back ? "M15 4 7 12l8 8" : "m9 4 8 8-8 8"} /></svg>
 );
 
+/**
+ * As large as the wood allows, but never larger than the sticker is sharp. board.css does that with the height that is really
+ * left; the sums here come close, and only choose which copy to fetch: on a phone on its side, on a phone, and on the rest.
+ */
+function Large({ sticker, ...img }: { sticker: Sticker; alt: string; onLoad?: () => void }) {
+  const [w, h] = sticker.size, ratio = w / h, px = stickerSource(sticker.id)?.originalSize[0] ?? w;
+  const fit = (width: string, height: string) => `calc(${SPARE} * min(${width}, ${ratio.toFixed(3)} * ${height}, ${px}px))`;
+  const sizes = [
+    `(max-height: 560px) and (min-width: 600px) ${fit("50vw", "(100svh - 3.5rem)")}`,
+    `(max-width: 599px) ${fit("100vw - 4.5rem", "(100svh - 22rem)")}`,
+    fit("min(100vw - 4.5rem, 57rem)", "clamp(15rem, 58svh, 44rem)"),
+  ].join(", ");
+  return (
+    <SizedPicture
+      {...img}
+      path={stickerFile(sticker.id)}
+      sizes={sizes}
+      width={w}
+      height={h}
+      style={{ "--ratio": ratio, "--px": `${px}px` } as CSSProperties}
+    />
+  );
+}
+
 /** One sticker, large, on the wood of the door it is stuck to. Leaf through with the buttons, the arrow keys or a swipe. */
 function CloseUp({ sticker, onLeaf, onAll }: { sticker: Sticker; onLeaf: (to: Sticker) => void; onAll: () => void }) {
-  const [w, h] = sticker.size;
+  const [loaded, setLoaded] = useState("");
   const title = useRef<HTMLHeadingElement>(null);
   const start = useRef<{ x: number; y: number } | null>(null);
 
@@ -59,11 +84,6 @@ function CloseUp({ sticker, onLeaf, onAll }: { sticker: Sticker; onLeaf: (to: St
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
   }, [onLeaf, sticker]);
-
-  // the neighbours are ready before anyone asks for them
-  useEffect(() => {
-    for (const by of [1, -1]) new window.Image().src = asset(stickerFile(beside(sticker, by).id));
-  }, [sticker]);
 
   const lift = (e: PointerEvent) => {
     const from = start.current;
@@ -81,8 +101,10 @@ function CloseUp({ sticker, onLeaf, onAll }: { sticker: Sticker; onLeaf: (to: St
         onPointerUp={lift}
         onPointerCancel={() => (start.current = null)}
       >
-        <Image key={sticker.id} src={asset(stickerFile(sticker.id))} alt={`${sticker.name} sticker`} width={w} height={h} unoptimized loading="eager" draggable={false} style={{ "--ratio": w / h, "--px": `${stickerSource(sticker.id)?.originalSize[0] ?? w}px` } as CSSProperties} />
+        <Large key={sticker.id} sticker={sticker} alt={`${sticker.name} sticker`} onLoad={() => setLoaded(sticker.id)} />
       </div>
+      {/* the neighbours are fetched before anyone asks for them, but after the one people are waiting for */}
+      {loaded === sticker.id ? <div hidden>{[1, -1].map((by) => <Large key={by} sticker={beside(sticker, by)} alt="" />)}</div> : null}
       <div className="s-label">
         <div>
           <h2 ref={title} tabIndex={-1} className="d-title"><span>{sticker.name}</span></h2>

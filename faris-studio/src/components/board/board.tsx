@@ -13,7 +13,7 @@ import { useSpareTime } from "@/lib/use-spare-time";
 import { MotionToggle } from "../motion-toggle";
 import { Bowl } from "./bowl";
 import { Bubble, useBubble, type Spot } from "./bubble";
-import { Cupboard, cupboardPictures } from "./cupboard";
+import { Cupboard } from "./cupboard";
 import { BoardDialog } from "./dialogs";
 import { PlayRoom, playPictures } from "./play-room";
 import { useRing } from "./use-ring";
@@ -82,8 +82,12 @@ export function Board() {
   const [stage, setStage] = useState<Stage>("wait");
   const { said, say: speak, hush } = useBubble();
   const { current, open, close } = useHashDialog();
-  const { pan, view, between, go, settle, panProps } = useRooms(reduced);
+  const { pan, view, between, atCupboard, go, settle, panProps } = useRooms(reduced);
   const near = useSpareTime(stage === "lit", view !== "board" || between);
+  /** The cupboard is the heaviest thing here, so it is only fetched for people who go there, from the moment they reach for its sign. */
+  const [wanted, setWanted] = useState(false);
+  if (atCupboard && !wanted) setWanted(true);
+  const reach = () => setWanted(true);
   const { ringing, stop } = useRing({ busy: current !== null || view !== "board", enabled: stage === "lit" && !reduced });
 
   // 1. blank  2. the room in shade  3. the sun comes in
@@ -93,14 +97,21 @@ export function Board() {
     const wait = (ms: number) => new Promise<void>((ok) => timers.push(window.setTimeout(ok, ms)));
     // only what people land on has to be ready, and only what they can see of it; the rest loads behind it
     const first = viewOf(window.location.hash) ?? "board";
-    const pictures =
-      first === "board"
-        ? [...(room.current?.querySelectorAll<HTMLImageElement>("#board img") ?? [])].filter((i) => i.getClientRects().length)
-        : (first === "cupboard" ? cupboardPictures : playPictures()).map((src) => Object.assign(new window.Image(), { src: asset(src) }));
+    const onScreen = (i: HTMLImageElement) => [...i.getClientRects()].some((r) => r.right > 0 && r.left < window.innerWidth);
+    const pictures = async (): Promise<HTMLImageElement[]> => {
+      if (first === "play") return playPictures().map((src) => Object.assign(new window.Image(), { src: asset(src) }));
+      if (first === "board") return [...(room.current?.querySelectorAll<HTMLImageElement>("#board img") ?? [])].filter((i) => i.getClientRects().length);
+      // the cupboard's are put in the page as soon as the scroller stands in front of it
+      for (;;) {
+        const found = [...(room.current?.querySelectorAll<HTMLImageElement>("#cupboard :is(.c-panel, .c-front) img") ?? [])];
+        if (found.length || dead) return found.filter(onScreen);
+        await wait(16);
+      }
+    };
     const ready = (some: HTMLImageElement[]) => Promise.all(some.map((i) => i.decode().catch(() => undefined)));
     // what pops up with the light has until then
     const pops = (i: HTMLImageElement) => i.closest(".b-late") !== null;
-    const early = ready(pictures.filter((i) => !pops(i))), late = ready(pictures.filter(pops));
+    const all = pictures(), early = all.then((some) => ready(some.filter((i) => !pops(i)))), late = all.then((some) => ready(some.filter(pops)));
     // the blank wall is only held for people whose page was there at once
     const enough = wait(5_000);
     void (async () => {
@@ -155,7 +166,7 @@ export function Board() {
   const [bw, bh] = artSize("board-wide"), [tw, th] = artSize("board-tall"), [sw, sh] = artSize("toplay"), [lw, lh] = artSize("tostickers");
 
   return (
-    <div ref={room} className="b-room" data-stage={stage} data-view={view} data-between={between} data-near={near}>
+    <div ref={room} className="b-room" data-stage={stage} data-view={view} data-between={between} data-cupboard={wanted}>
       <main id="main" ref={pan} tabIndex={-1} className="b-pan" {...panProps}>
         <h1 className="sr-only">
           {site.name}: {site.roles.join(", ")}
@@ -179,7 +190,7 @@ export function Board() {
             <a href="#play" className="b-item b-late b-toplay" data-item="toplay" aria-label="To the play room" onClick={walk("play")} style={{ "--x": 1300, "--y": 236, "--w": 130, "--mx": 285, "--my": 654, "--mw": 98, zIndex: 9 } as CSSProperties}>
               <Image src={asset("/board/toplay.webp")} alt="" width={sw} height={sh} unoptimized loading="eager" fetchPriority="low" draggable={false} />
             </a>
-            <a href="#cupboard" className="b-item b-late b-tostickers" data-item="tostickers" aria-label="To my sticker cupboard" onClick={walk("cupboard")} style={{ "--x": 26, "--y": 378, "--w": 130, "--mx": 8, "--my": 652, "--mw": 98, zIndex: 9 } as CSSProperties}>
+            <a href="#cupboard" className="b-item b-late b-tostickers" data-item="tostickers" aria-label="To my sticker cupboard" onClick={walk("cupboard")} onPointerEnter={reach} onFocus={reach} style={{ "--x": 26, "--y": 378, "--w": 130, "--mx": 8, "--my": 652, "--mw": 98, zIndex: 9 } as CSSProperties}>
               <Image src={asset("/board/tostickers.webp")} alt="" width={lw} height={lh} unoptimized loading="eager" fetchPriority="low" draggable={false} />
             </a>
           </div>
@@ -190,7 +201,7 @@ export function Board() {
         </section>
         <PlayRoom show={near} awake={stage === "lit" && current === null && (view === "play" || between)} onPc={() => show("pc")} onBoard={walk("board")} />
         {/* last in the page and first on screen: the board stays the first thing people meet */}
-        <Cupboard show={near} onSticker={(id) => show("stickers", id)} onAlbum={() => show("stickers")} onBoard={walk("board")} />
+        <Cupboard fetch={wanted ? "all" : near ? "blur" : "nothing"} onSticker={(id) => show("stickers", id)} onAlbum={() => show("stickers")} onBoard={walk("board")} />
       </main>
       <div className="b-over">
         <footer className="b-foot">

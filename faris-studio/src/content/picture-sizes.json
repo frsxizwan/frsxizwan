@@ -1,0 +1,18 @@
+{
+  "/board/cupboard-left.webp": {"from":"eeff9b5a81e257a4","blur":127,"widths":[633,1076,1266]},
+  "/board/cupboard-middle.webp": {"from":"c8d90b63ca5d0631","blur":137,"widths":[684,1163,1368]},
+  "/board/cupboard-panel.webp": {"from":"7970cda6a2adf84e","blur":391,"widths":[1953,3320,3906]},
+  "/board/cupboard-right.webp": {"from":"b68f7acb2b71f01c","blur":123,"widths":[617,1048,1233]},
+  "/stickers/acdc-faris.webp": {"from":"b985e4fe5ec14491","widths":[360,673,948]},
+  "/stickers/bape-faris.webp": {"from":"48985c23e48d57f0","widths":[276,516,727]},
+  "/stickers/crows-zero-faris.webp": {"from":"c30651106c871326","widths":[454,848,1195]},
+  "/stickers/spitfire-faris.webp": {"from":"dd5cf80e786aa10d","widths":[427,798,1124]},
+  "/stickers/thrasher-faris.webp": {"from":"dba5bdaa82a27725","widths":[695,1299,1830]},
+  "/stickers/valorant-killjoy-raze-faris.webp": {"from":"0bbbde69de7d2fdd","widths":[487,910,1282]},
+  "/stickers/valorant-legion-faris.webp": {"from":"cb5ea8420f097e84","widths":[484,905,1274]},
+  "/stickers/valorant-omen-faris.webp": {"from":"488433277948f560","widths":[473,883,1244]},
+  "/stickers/valorant-war-dawgs-faris.webp": {"from":"19a9b3fa917eec60","widths":[491,917,1292]},
+  "/stickers/valorant-warm-up-faris.webp": {"from":"b5b901860a47d05b","widths":[491,917,1292]},
+  "/stickers/valorant-yoru-action-faris.webp": {"from":"3761da8d5a66f301","widths":[652,1218,1716]},
+  "/stickers/valorant-yoru-faris.webp": {"from":"f12449d6ac406dd1","widths":[537,1004,1414]}
+}

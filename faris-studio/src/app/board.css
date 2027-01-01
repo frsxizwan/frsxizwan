@@ -567,15 +567,17 @@ html[data-motion="reduced"] .b-bubble > span {
   width: calc(var(--w) * var(--cu));
   height: calc(var(--h) * var(--cu));
 }
-.c-cup :is(.c-panel, .c-inside, .c-front) > img {
+.c-inside > img,
+.c-cup picture > img {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   max-width: none;
-  background: #6f5d51;
 }
-.c-cup .c-inside > img { background: none; }
+/* a blurred look at the doors, until the real picture is there */
+.c-panel,
+.c-front { background: #6f5d51 var(--blur, none) 0 0 / 100% 100%; }
 .c-cup :focus-visible { outline-offset: 2px; }
 .c-panel { z-index: 1; }
 /* an open door hangs over the one beside it, and keeps doing so until it is shut */
@@ -608,7 +610,7 @@ html[data-motion="reduced"] .b-bubble > span {
   background: linear-gradient(rgb(25 14 9 / 0.5), rgb(25 14 9 / 0.5)), var(--wood, none) center / 100% auto;
 }
 /* the wood is fetched together with the cupboard's other pictures */
-.b-room[data-near="true"] { --wood: url("../../public/board/cupboard-wood.webp"); }
+.b-room[data-cupboard="true"] { --wood: url("../../public/board/cupboard-wood.webp"); }
 .c-spot { border-radius: calc(16 * var(--cu)); }
 
 /* Never smaller than 24 pixels, however small the sticker is on this screen */
@@ -1177,22 +1179,32 @@ html[data-motion="reduced"] .b-bubble > span {
 .s-album li button:is(:hover, :focus-visible) img { scale: 1.12; }
 .s-album :focus-visible { outline-color: #b32a1b; }
 
-.d-stage:has(.s-one) { padding: clamp(4.5rem, 9vh, 6rem) clamp(0.75rem, 4vw, 4rem) 1.5rem; }
-.s-one { width: 100%; max-width: 60rem; box-shadow: 0 1.5rem 3rem rgb(10 3 2 / 0.5); }
+.d-stage:has(.s-one) { --above: clamp(4.5rem, 9vh, 6rem); --below: 1.5rem; padding: var(--above) clamp(0.75rem, 4vw, 4rem) var(--below); }
+/* The card is never taller than the screen: the wood gives way, so the name, the credit and the buttons are always in sight */
+.s-one {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 60rem;
+  max-height: calc(100svh - var(--above) - var(--below));
+  box-shadow: 0 1.5rem 3rem rgb(10 3 2 / 0.5);
+}
 .s-wood {
-  --tall: clamp(15rem, 58svh, 44rem);
+  container-type: size;
   display: grid;
   place-items: center;
-  height: calc(var(--tall) + 3rem);
+  flex: 0 1 calc(clamp(15rem, 58svh, 44rem) + 3rem);
+  min-height: 11rem;
   padding: 1.5rem;
   overflow: hidden;
   touch-action: pan-y;
   user-select: none;
   background: radial-gradient(ellipse at 45% 40%, transparent 45%, rgb(20 10 6 / 0.45)), url("../../public/board/cupboard-wood.webp") center / cover;
 }
+.s-wood picture { display: contents; }
 .s-wood img {
   /* as large as the wood allows, but never larger than the picture is sharp */
-  width: min(100%, var(--tall) * var(--ratio), var(--px));
+  width: min(100%, 100cqh * var(--ratio), var(--px));
   height: auto;
   max-width: none;
   filter: drop-shadow(0 1px 1px rgb(15 6 4 / 0.75)) drop-shadow(0 5px 9px rgb(15 6 4 / 0.45));
@@ -1200,6 +1212,7 @@ html[data-motion="reduced"] .b-bubble > span {
 }
 @keyframes s-stick { from { transform: scale(1.12) rotate(-3deg); opacity: 0; } }
 .s-label {
+  flex: none;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -1217,6 +1230,29 @@ html[data-motion="reduced"] .b-bubble > span {
 .s-turn > button:not(.d-tag):is(:hover, :focus-visible) { scale: 1.08; }
 .s-turn svg { width: 1.6rem; fill: none; stroke: #33201a; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 .s-one :focus-visible { outline-color: #b32a1b; }
+@media (max-width: 599px) {
+  .s-label { gap: 0.8rem 1.5rem; padding: 1.5rem 1.25rem 1.1rem; }
+  .s-label p { margin-top: 0.3rem; }
+  .s-label .s-credit { line-height: 1.3; }
+}
+/* on a laptop the cross is beside the card, as it is with the other cards */
+@media (min-width: 900px) and (min-height: 561px) and (max-height: 780px) {
+  .d-stage:has(.s-one) { --above: clamp(1rem, 3.4vh, 2rem); }
+  .s-one { max-width: min(60rem, 100vw - 10rem); }
+  .s-label { padding-block: 1.6rem 1.1rem; }
+}
+/* a phone on its side: the label goes beside the wood, so the sticker gets the full height */
+@media (max-height: 560px) and (min-width: 600px) {
+  .d-stage:has(.s-one) { --above: 0.75rem; --below: 0.75rem; }
+  .s-one { flex-direction: row; max-width: min(60rem, 100vw - 10rem); height: calc(100svh - var(--above) - var(--below)); }
+  .s-wood { flex: 1 1 0; padding: 1rem; }
+  .s-label { flex: 0 0 min(18rem, 54%); flex-flow: column; align-items: flex-start; justify-content: center; gap: 0.9rem; padding: 0.75rem 1rem; }
+  .s-label .d-title { font-size: 1.6rem; }
+  .s-label p { margin-top: 0.3rem; font-size: 1rem; }
+  .s-label .s-credit { font-size: 0.8rem; line-height: 1.3; }
+  .s-turn { flex-wrap: wrap; gap: 0.6rem; }
+  .s-turn .d-tag { white-space: nowrap; }
+}
 
 /* ---------- The retro PC, close up ---------- */
 .d-stage:has(.pc) { padding: clamp(4.5rem, 9vh, 6rem) clamp(0.5rem, 3vw, 4rem) 1.5rem; }

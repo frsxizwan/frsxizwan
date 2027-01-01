@@ -5,7 +5,8 @@ import { artPhotos, boardItems, dialogIds, lifePhotos, showcases, startStory } f
 import { kidLines, playSpots } from "../src/content/playroom";
 import { caseStudyProjects, projects } from "../src/content/projects";
 import { site } from "../src/content/site";
-import { doors, insideSpots, stickers } from "../src/content/stickers";
+import pictureSizes from "../src/content/picture-sizes.json" with { type: "json" };
+import { doors, insideSpots, stickerFile, stickers, stickerSource } from "../src/content/stickers";
 
 const isMobile = (page: Page) => (page.viewportSize()?.width ?? 0) < 768;
 const room = (page: Page) => page.locator(".b-room");
@@ -817,7 +818,9 @@ test.describe("sticker cupboard", () => {
     await expect(page).toHaveURL(new RegExp(`#stickers/${first.id}$`));
     await expect(box.getByRole("heading", { name: first.name })).toBeFocused();
     const picture = box.locator(".s-wood img");
-    await expect.poll(() => picture.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBe(first.size[0]);
+    // its own picture, whole, in whichever size fits the screen
+    await expect.poll(() => picture.evaluate((i: HTMLImageElement) => i.naturalWidth / i.naturalHeight)).toBeCloseTo(first.size[0] / first.size[1], 1);
+    expect(await picture.evaluate((i: HTMLImageElement) => i.currentSrc)).toContain(`/${stickerFile(first.id).split("/").pop()!.replace(".webp", "")}`);
     await box.getByRole("button", { name: "Next sticker" }).click();
     await expect(page).toHaveURL(new RegExp(`#stickers/${next.id}$`));
     await expect(box.getByRole("status")).toHaveText(next.name);
@@ -930,6 +933,72 @@ test.describe("sticker cupboard", () => {
     expect(early.filter((u) => u.includes("/stickers/"))).toEqual([]);
     await inView(page, "board");
   });
+
+  test("the cupboard is only fetched for people who go there, in the size that fits their screen", async ({ page }) => {
+    const asked: string[] = [], real = () => asked.filter((u) => /\/board\/(sizes\/)?cupboard-(inside-)?(panel|left|middle|right)(-\d{3,4})?\./.test(u) && !blurs.some((b) => u.includes(b)));
+    const blurs = Object.entries(pictureSizes).flatMap(([path, made]) => ("blur" in made ? [[path, made.blur] as const] : [])).map(([path, blur]) => `${path.replace("/board/", "/board/sizes/").replace(".webp", "")}-${blur}.avif`);
+    let bytes = 0;
+    page.on("request", (r) => asked.push(r.url()));
+    page.on("requestfinished", async (r) => (bytes += (await r.sizes().catch(() => null))?.responseBodySize ?? 0));
+    await openBoard(page);
+    // the blurred look comes by itself, when there is time
+    await expect.poll(() => blurs.filter((b) => asked.some((u) => u.includes(b))).length).toBe(4);
+    await page.waitForLoadState("networkidle");
+    expect(real()).toEqual([]);
+    expect(Math.round(bytes / 1024), "KB for the board and the play room").toBeLessThan(1_700);
+
+    await item(page, "tostickers").hover();
+    await expect.poll(() => new Set(real()).size).toBe(4);
+    expect(real().filter((u) => !u.includes(".avif")), "the large originals").toEqual([]);
+    await item(page, "tostickers").click();
+    await inView(page, "cupboard");
+    const doors = page.locator(".c-front > picture > img");
+    await expect.poll(() => doors.evaluateAll((els) => (els as HTMLImageElement[]).filter((i) => i.complete && i.naturalWidth).length)).toBe(3);
+    // never fewer pixels than the screen shows
+    expect(await doors.evaluateAll((els) => (els as HTMLImageElement[]).map((i) => Number(/-(\d+)\.avif/.exec(i.currentSrc)![1]) / (i.getBoundingClientRect().width * devicePixelRatio)).filter((share) => share < 1))).toEqual([]);
+
+    // and what is behind a door when somebody reaches for its handle
+    await page.getByRole("button", { name: "Open the right door" }).focus();
+    await expect.poll(() => new Set(real()).size).toBe(5);
+    expect(real().filter((u) => u.includes("inside"))).toEqual([expect.stringContaining("/board/cupboard-inside-right.webp")]);
+  });
+
+  test("a sticker comes first, and the ones beside it after that", async ({ page }) => {
+    const i = stickers.findIndex((s) => s.id === "valorant-legion"), name = (by: number) => stickerFile(stickers[i + by]!.id).replace(/^.*\/|\.webp$/g, "");
+    const asked: string[] = [];
+    let release = () => {};
+    const held = new Promise<void>((ok) => (release = ok));
+    page.on("request", (r) => asked.push(r.url()));
+    await page.route(new RegExp(`/stickers/sizes/${name(0)}-`), async (r) => { await held; await r.continue(); });
+    await page.goto("/#stickers/valorant-legion");
+    await expect.poll(() => asked.some((u) => u.includes(`/stickers/sizes/${name(0)}-`))).toBe(true);
+    const beside = () => [1, -1].filter((by) => asked.some((u) => new RegExp(`/stickers/(sizes/)?${name(by)}[-.]`).test(u))).length;
+    await page.waitForTimeout(500);
+    expect(beside()).toBe(0);
+    release();
+    await expect.poll(beside).toBe(2);
+  });
+
+  // the longest credit, a long name, a wide and a tall picture, and one without a credit
+  const longest = [...stickers].sort((a, b) => (stickerSource(b.id)?.credit.length ?? 0) - (stickerSource(a.id)?.credit.length ?? 0))[0]!;
+  for (const id of [longest.id, "patagonia-ultimate-blue", "thrasher", "deadpool", "koi"] as const) {
+    test(`the whole card of the sticker ${id} fits on every screen`, async ({ page }) => {
+      await openBoard(page, `/#stickers/${id}`);
+      const card = dialog(page, "stickers"), parts = [".s-wood img", ".d-title", ".s-turn", ...(stickerSource(id) ? [".s-credit"] : [])];
+      for (const [width, height] of [[1280, 593], [1366, 641], [1536, 738], [1920, 953], [390, 664], [360, 640], [360, 772], [820, 1106], [980, 2101], [844, 390], [667, 375]] as const) {
+        const at = `${width}x${height}`;
+        await page.setViewportSize({ width, height });
+        await expect.poll(() => card.locator(".s-wood img").evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0), { message: at }).toBe(true);
+        await expect.poll(() => card.evaluate((d) => d.scrollHeight - d.clientHeight), { message: `${at} needs scrolling` }).toBeLessThanOrEqual(0);
+        for (const part of parts) await expect(card.locator(part), `${part} at ${at}`).toBeInViewport({ ratio: 1 });
+        // the picture is whole, and still large enough to enjoy
+        const [img, wood] = await Promise.all([card.locator(".s-wood img").boundingBox(), card.locator(".s-wood").boundingBox()]);
+        expect(img!.y >= wood!.y && img!.y + img!.height <= wood!.y + wood!.height, at).toBe(true);
+        expect(wood!.height, at).toBeGreaterThan(height < 500 ? 140 : 200);
+        expect(Math.abs(img!.x + img!.width / 2 - wood!.x - wood!.width / 2), `${at}: in the middle`).toBeLessThan(1.5);
+      }
+    });
+  }
 });
 
 test.describe("everything page", () => {
