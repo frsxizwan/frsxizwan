@@ -970,7 +970,8 @@ test.describe("sticker cupboard", () => {
     const held = new Promise<void>((ok) => (release = ok));
     page.on("request", (r) => asked.push(r.url()));
     await page.route(new RegExp(`/stickers/sizes/${name(0)}-`), async (r) => { await held; await r.continue(); });
-    await page.goto("/#stickers/valorant-legion");
+    // the page counts as loaded only when the sticker is there, and that one is held back
+    await page.goto("/#stickers/valorant-legion", { waitUntil: "domcontentloaded" });
     await expect.poll(() => asked.some((u) => u.includes(`/stickers/sizes/${name(0)}-`))).toBe(true);
     const beside = () => [1, -1].filter((by) => asked.some((u) => new RegExp(`/stickers/(sizes/)?${name(by)}[-.]`).test(u))).length;
     await page.waitForTimeout(500);
